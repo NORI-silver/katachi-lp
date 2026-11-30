@@ -16,6 +16,7 @@ from capwords import infer_caps
 GB, SUB = load_gbiz(root)
 import profiles
 PF = profiles.load(root)  # 公式サイトから集めた会社ごとの品目・材料・条件（tools/profiles.py）
+profiles.FOOD.update(i for i, c in enumerate(codes) if c.split('.')[0] == 'food')
 rows = []
 for x in csv.DictReader(open(src, encoding='utf-8-sig')):
     caps = []

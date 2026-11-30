@@ -1369,3 +1369,37 @@ T.update({
 })
 T.update({'絞り込み・並べ替え': ('Filter & sort', '筛选・排序')})
 T.update({'認証': ('Certifications', '认证')})
+
+# ---- カードの項目を足す・項目で絞る（Nori 2026-11-30）
+T.update({
+'料金の目安': ('Price guide', '价格参考'),
+'実績・作例': ('Past work', '业绩・案例'),
+'精度': ('Precision', '精度'),
+'設備': ('Equipment', '设备'),
+'金型': ('Molds', '模具'),
+'認証の申請': ('Certification support', '认证申请支持'),
+'許可・届出': ('Licenses', '许可・备案'),
+'充填・容器': ('Filling & containers', '灌装・容器'),
+'OEM（自社ブランドで作る）': ('OEM (your own brand)', 'OEM（贴自有品牌）'),
+'営業許可など': ('Business licenses', '营业许可等'),
+'化粧品の製造業許可': ('Cosmetics manufacturing license', '化妆品生产许可'),
+'そのほか': ('Other', '其他'),
+'絞り込みをすべて外す': ('Clear all filters', '清除全部筛选'),
+'記載あり': ('Stated', '有记载'),
+'部品も手配': ('Sources parts', '可采购零部件'),
+'Webで注文できる': ('Order online', '可网上下单'),
+'1個から': ('From 1 unit', '1个起'),
+'1,000個以下から': ('From 1,000 units or fewer', '1,000个以下起订'),
+'扱う': ('Yes', '有'),
+'扱わない': ('No', '无'),
+'〜20人': ('Up to 20', '20人以下'),
+'21〜100人': ('21–100', '21〜100人'),
+'101〜300人': ('101–300', '101〜300人'),
+'301人〜': ('301+', '301人以上'),
+'樹脂': ('Plastic', '树脂'),
+'ゴム・シリコーン': ('Rubber & silicone', '橡胶・硅胶'),
+'ガラス・陶磁器': ('Glass & ceramics', '玻璃・陶瓷'),
+'食品の原料': ('Food ingredients', '食品原料'),
+'化粧品の原料': ('Cosmetic ingredients', '化妆品原料'),
+'技適・電波法': ('Japan radio certification', '日本无线认证'),
+})
