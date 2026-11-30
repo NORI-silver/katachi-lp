@@ -152,6 +152,7 @@
 - [広島県の板金加工の会社44社｜小ロット・試作の頼み先](https://katachi.shiokonbu.com/factory/sheet-metal/hiroshima/)
 - [東京都の射出成形の会社132社｜小ロット・試作の頼み先](https://katachi.shiokonbu.com/factory/injection-molding/tokyo/)
 - [神奈川県の射出成形の会社52社｜小ロット・試作の頼み先](https://katachi.shiokonbu.com/factory/injection-molding/kanagawa/)
+- [京都府の射出成形の会社49社｜小ロット・試作の頼み先](https://katachi.shiokonbu.com/factory/injection-molding/kyoto/)
 - [大阪府の射出成形の会社154社｜小ロット・試作の頼み先](https://katachi.shiokonbu.com/factory/injection-molding/osaka/)
 - [埼玉県の試作（3Dプリント・簡易型）の会社14社｜小ロット・試作の頼み先](https://katachi.shiokonbu.com/factory/rapid-prototype/saitama/)
 - [東京都の試作（3Dプリント・簡易型）の会社33社｜小ロット・試作の頼み先](https://katachi.shiokonbu.com/factory/rapid-prototype/tokyo/)
