@@ -34,6 +34,7 @@ MAT_FAM = {
     'cosme': r'化粧品|精油|植物エキス|界面活性|美容成分|(?<![ァ-ヶ])オイル(?![ァ-ヶ])',
 }
 _RX = {k: re.compile(v, re.I) for k, v in MAT_FAM.items()}
+FOOD = set()  # 食品の工程の番号（companies.json の caps から入れる）
 NODRAW = re.compile(r'図面(が|は)?(無|な)|図面なし|アイデア|イメージ|ラフ|ポンチ絵|手書き|イラスト|構想|あやふや|決まっていない|コンセプト|写真')
 LOT = re.compile(r'(\d[\d,]*)\s*(個|枚|点|台|着|本|セット|pcs)\s*(から|〜|~|以上)')
 
@@ -111,7 +112,11 @@ def apply(row, o):
     # 品目が2つ以下のページは一部しか読めていないことが多いので、品目で上げ下げしない
     t = '／'.join(o.get('items') or []) if len(o.get('items') or []) >= 3 else ''
     pf = {'t': t[:240], 'src': o.get('url'), 'd': o.get('checked')}
-    f = fams(o.get('mats'))
+    mats = o.get('mats') or []
+    if row[5] and FOOD and all(c in FOOD for c in row[5]):
+        # 食品の会社の「生地」は布ではなくパン・菓子の生地
+        mats = [w.replace('生地', '') for w in mats]
+    f = fams(mats)
     if f:
         pf['m'] = f
     if o.get('elec') is True:
@@ -147,6 +152,7 @@ if __name__ == '__main__':
     root, path = sys.argv[1:3]
     P = load(root)
     d = json.load(open(path, encoding='utf-8'))
+    FOOD.update(i for i, c in enumerate(d['caps']) if c.split('.')[0] == 'food')
     n = 0
     for r in d['c']:
         x = r[14] if len(r) > 14 and isinstance(r[14], dict) else None
