@@ -32,21 +32,26 @@ async function ctx(b,opt,lang){const c=await b.newContext(opt);
     await p.goto(BASE+'#factories/'+k);await p.waitForSelector('.fcc,.empty',{timeout:20000});
     const c=await p.evaluate(k=>{const {FCF,GDB,fcCat}=window.__FC();const C=fcCat(k);const cards=[...document.querySelectorAll('.fcc')].slice(0,20);
       const miss=[];const fake=[];
-      cards.forEach((li,i)=>{const n=li.querySelector('.gname b').textContent;const row=GDB.c.find(r=>r[0]===n);
+      cards.forEach((li,i)=>{const n=li.querySelector('.gname b').textContent;const rows=GDB.c.filter(r=>r[0]===n);/* 同じ名前の会社が2つ以上あれば、どれかの行と合えばよい */
         const dts=[...li.querySelectorAll('.fcf>div>dt')].map(d=>d.textContent);
         C.f.forEach(f=>{if(!dts.includes((C.lab&&C.lab[f])||FCF[f][0]))miss.push(n+':'+f)});
         /* 値は会社の行から作ったものだけ（いつも出す項目で値が無ければ「見積で確認」） */
         [...li.querySelectorAll('.fcf>div')].forEach((d,j)=>{const key=[...C.f,...C.o].find(f=>((C.lab&&C.lab[f])||FCF[f][0])===d.querySelector('dt').textContent);
-          const v=FCF[key][1](row,C);const q=d.querySelector('dd').textContent.includes('見積で確認');if(!v!==q)fake.push(n+':'+key)})});
+          const q=d.querySelector('dd').textContent.includes('見積で確認');if(!rows.some(row=>!FCF[key][1](row,C)===q))fake.push(n+':'+key)})});
       return {n:cards.length,miss,fake,cnt:document.querySelector('.fccnt')?.textContent}},k);
     ok(c.n>0,k+' カードが出ない');ok(!c.miss.length,k+' いつも出す項目が無い '+c.miss.slice(0,3));ok(!c.fake.length,k+' 値と表示が合わない '+c.fake.slice(0,3));}
   // 絞り込み → 件数が減る・0件にならない、選ぶ → 見積の依頼書
   await p.goto(BASE+'#factories/metal');await p.waitForSelector('.fcc');
   const n0=await p.$eval('.fccnt',e=>parseInt(e.textContent.replace(/\D/g,'')));
-  await p.click('[data-fchip="proto"]');await p.waitForTimeout(200);
+  await p.click('[data-fg="proto"]');await p.waitForTimeout(200);
   const n1=await p.$eval('.fccnt',e=>parseInt(e.textContent.replace(/\D/g,'')));
-  const n1c=await p.$eval('[data-fchip="proto"] small',e=>parseInt(e.textContent.replace(/\D/g,'')));
+  const n1c=await p.$eval('[data-fg="proto"] small',e=>parseInt(e.textContent.replace(/\D/g,'')));
   ok(n1>0&&n1<n0&&n1===n1c,`絞り込みの件数 ${n0}→${n1}（ボタンの件数 ${n1c}）`);
+  // カードの項目で絞る（Nori 2026-11-30「カードで表示する内容は、ユーザがつかうフィルターにも追加してよ」）：どのカテゴリでも、いつも出す項目の絞り込みがある
+  const fg=await p.evaluate(()=>{const {FCAT}=window.__FC();const out=[];for(const c of FCAT)out.push(c.k);return out});
+  for(const k of fg){await p.goto(BASE+'#factories/'+k);await p.waitForSelector('.fcc');
+    const g=await p.$$eval('[data-fg]',a=>[...new Set(a.map(x=>x.dataset.fg))]);ok(g.includes('cap')&&g.length>=3,`${k} 絞り込みの項目が少ない ${g}`)}
+  await p.goto(BASE+'#factories/metal');await p.waitForSelector('.fcc');
   await p.click('.fcc input[type=checkbox]');ok(await p.$eval('#fcRfq',e=>!e.disabled),'選んでもボタンが押せない');
   await p.click('#fcRfq');await p.waitForSelector('#rf',{timeout:5000}).catch(()=>{});ok(await p.$('#rf'),'見積の依頼書が開かない');
   // トップの入口

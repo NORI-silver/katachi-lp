@@ -759,6 +759,7 @@ details.grp>.in{display:grid;gap:12px;padding:0 14px 14px}
 .fcin{display:grid;gap:10px;padding:0 14px 12px}
 .fcrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .fcl{font-size:12px;color:var(--dim);flex-basis:100%}
+@media (min-width:761px){.fcrow{padding-left:150px}.fcrow .fcl{flex:0 0 150px;margin-left:-150px;margin-right:-6px}}
 .fcflt .axchip small{margin-left:6px;color:var(--dim);font-size:11px}
 .fcf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;margin:2px 0 0;padding:8px 10px;border-radius:9px;background:var(--bg2);font-size:12.5px}
 .fcf>div{min-width:0}
@@ -3083,51 +3084,76 @@ const FCF={
  order:['Webで注文',r=>(r[14]||{}).ord?{v:'Webの見積・注文フォームから頼める',s:'掲載情報'}:null],
  ship:['日本への発送',r=>r[1]!=='JP'&&(r[14]||{}).sh?{v:'日本へ発送できる',s:'掲載情報'}:null],
  scale:['会社の規模',r=>(r[14]||{}).em?{v:'従業員 '+fmt(r[14].em)+'人',s:'国の公開データ'}:null],
+ /* 2026-11-30 Nori「それでほんとに十分かな？」→ 依頼先を決めるのに要る点を足す（公式サイトに書いてあるときだけ） */
+ price:['料金の目安',r=>pfv(r,'pc')],
+ works:['実績・作例',r=>pfv(r,'wk')],
+ tol:['精度',r=>pfv(r,'tl')],
+ equip:['設備',r=>pfv(r,'eq')],
+ mold:['金型',r=>pfv(r,'mo')],
+ certsup:['認証の申請',r=>pfv(r,'cg')],
+ lic:['許可・届出',r=>pfv(r,'lc')],
+ fill:['充填・容器',r=>pfv(r,'fl')],
+ oem:['OEM（自社ブランドで作る）',r=>pfv(r,'oe')],
 };
+/* 絞り込み：カードの項目はどれも絞り込みに使える（Nori 2026-11-30「カードで表示する内容は、ユーザがつかうフィルターにも追加してよ」）。
+   項目ごとに「その会社に当てはまる選択肢」を返す。同じ項目の中はどれか（OR）、項目どうしは全部（AND） */
+const MATN={metal:'金属',resin:'樹脂',rubber:'ゴム・シリコーン',fabric:'布',leather:'革',wood:'木',paper:'紙',glass:'ガラス・陶磁器',food:'食品の原料',cosme:'化粧品の原料'};
+const CERTS=[['ISO9001',/ISO\s*9001/i],['ISO14001',/ISO\s*14001/i],['ISO13485',/13485/],['IATF16949',/IATF|16949/i],['ISO22000・FSSC',/22000|FSSC/i],['HACCP',/HACCP/i],['GMP・ISO22716',/GMP|22716/i],['技適・電波法',/技適|電波法|TELEC|技術基準適合/i],['PSE',/PSE|電気用品安全法/i],['CE・FCC',/\bCE\b|CE-|FCC/i],['RoHS',/RoHS/i]];
+const FBOOL={proto:'試作に対応',nodraw:'図面なしで相談',supply:'材料も手配',parts:'部品も手配',install:'設置工事も受ける',ind:'個人の依頼を受ける',cs:'相談できる',order:'Webで注文できる',ship:'日本へ発送できる'};
+const FFAC={
+ mats:r=>(pfOf(r).m||[]).map(x=>MATN[x]||x),
+ lot:r=>{const l=LOTMAX(r);return l==null?[]:[l<=1&&'1個から',l<=100&&'100個以下から',l<=1000&&'1,000個以下から'].filter(Boolean)},
+ cert:r=>{const x=r[14]||{},t=[...(pfOf(r).ce||[]),...(x.iso||[])].join(' ');return CERTS.filter(([,rx])=>rx.test(t)).map(([n])=>n)},
+ scale:r=>{const e=(r[14]||{}).em;return !e?[]:[e<=20?'〜20人':e<=100?'21〜100人':e<=300?'101〜300人':'301人〜']},
+ elec:r=>{const e=pfOf(r).el;return e===1?['扱う']:e===0?['扱わない']:[]},
+ lead:r=>{const x=r[14]||{},p=pfOf(r);const t=(x.lt||'')+' '+(p.ld||'');return [...(x.lt||p.ld||x.sp?['記載あり']:[]),...(x.sp||/最短|即日|翌日|短納期|\d+\s*(日|営業日)/.test(t)?['短納期の記載']:[])]},
+};
+const FORD={lot:['1個から','100個以下から','1,000個以下から'],scale:['〜20人','21〜100人','101〜300人','301人〜'],elec:['扱う','扱わない'],lead:['記載あり','短納期の記載']};
+const fFac=(k,r,c)=>FFAC[k]?FFAC[k](r):FCF[k][1](r,c)?[FBOOL[k]||'記載あり']:[];
 /* カテゴリの定義表。caps＝入る工程、f＝いつも出す項目、o＝書いてあれば出す項目、lab＝このカテゴリでの見出しの言い換え、rx＝工程コードのほかに説明文で入れる言葉 */
 const FCAT=[
  {k:'elec',t:'電子機器・基板',d:'回路設計、基板の実装、組立・検査、IoT機器',
   caps:['sensing','sensing.biosignal','sensing.biosignal.ppg','sensing.biosignal.ecg','sensing.biosignal.radar','sensing.temperature','sensing.motion','sensing.position','sensing.environment','sensing.algorithm','electronics.pcb_design','electronics.low_power','electronics.wireless','electronics.firmware','electronics.pcba','electronics.flexible','manufacturing.assembly','software.mobile_app','software.cloud','software.ml'],
-  f:['proc','proto','lot','parts','quote'],o:['cert','lead','nodraw','cs','order','ship','scale']},
+  f:['proc','proto','lot','parts','certsup','quote'],o:['cert','price','works','equip','lead','nodraw','cs','oem','order','ship','scale']},
  {k:'metal',t:'金属加工',d:'切削（CNC）、板金、溶接、鋳造、金属の部品',
   caps:['manufacturing.cnc','manufacturing.sheet_metal','crafts.metal_goods'],
-  f:['proc','mats','size','proto','lot'],o:['lead','quote','cert','nodraw','supply','elec','install','order','ship','scale']},
+  f:['proc','mats','size','tol','proto','lot'],o:['price','equip','works','lead','quote','cert','nodraw','supply','elec','install','order','ship','scale']},
  {k:'resin',t:'樹脂・ゴム成形',d:'射出成形、シリコーン・ゴム成形、樹脂の部品・ケース',
   caps:['manufacturing.injection_molding','manufacturing.silicone_molding'],
-  f:['proc','mats','proto','lot','lead'],o:['size','quote','cert','nodraw','supply','order','ship','scale']},
+  f:['proc','mats','mold','proto','lot','lead'],o:['price','tol','equip','works','size','quote','cert','nodraw','supply','oem','order','ship','scale']},
  {k:'proto',t:'試作・3Dプリント・設計',d:'1個からの試作、3Dプリント、筐体・機構の設計',
   caps:['manufacturing.rapid_proto','mechanical.enclosure_design','mechanical.waterproof','mechanical.wearable_fit','mechanical.industrial_design'],
-  f:['proc','proto','nodraw','mats','lead'],o:['size','lot','quote','cs','elec','ind','order','ship','scale']},
+  f:['proc','proto','nodraw','mats','lead','price'],o:['tol','equip','works','mold','size','lot','quote','cs','elec','ind','order','ship','scale']},
  {k:'apparel',t:'衣類・布製品',d:'服・ユニフォーム、ニット、プリント・刺繍、縫製',
   caps:['apparel.garment_oem','apparel.knit','apparel.print_embroidery','apparel.smart_textile','manufacturing.textile'],
-  f:['proc','items','mats','lot','nodraw'],o:['proto','lead','supply','ind','cert','quote','order','ship','scale'],lab:{nodraw:'デザイン画からの相談'}},
+  f:['proc','items','mats','lot','nodraw'],o:['price','works','oem','proto','lead','supply','equip','ind','cert','quote','order','ship','scale'],lab:{nodraw:'デザイン画からの相談'}},
  {k:'leather',t:'革製品・バッグ・靴',d:'バッグ、財布、靴、革小物',
   caps:['apparel.leather'],
-  f:['proc','items','mats','lot','nodraw'],o:['proto','lead','supply','ind','quote','ship','scale'],lab:{nodraw:'デザイン画からの相談'}},
+  f:['proc','items','mats','lot','nodraw'],o:['price','works','oem','proto','lead','supply','ind','quote','ship','scale'],lab:{nodraw:'デザイン画からの相談'}},
  {k:'food',t:'食品・飲料',d:'お菓子、調味料、レトルト、飲料、健康食品',
   caps:['food.processed_oem','food.beverage_oem'],
-  f:['proc','items','lot','cert','supply'],o:['proto','lead','nodraw','ind','quote','scale'],lab:{supply:'原料の手配',proto:'試作（サンプル）',cert:'衛生・品質の認証',nodraw:'レシピからの相談'}},
+  f:['proc','items','lot','lic','cert','supply','fill'],o:['oem','price','works','proto','lead','nodraw','ind','quote','scale'],lab:{supply:'原料の手配',proto:'試作（サンプル）',cert:'衛生・品質の認証',nodraw:'レシピからの相談',lic:'営業許可など'}},
  {k:'pet',t:'ペットフード・ペット用品',d:'ペットフード、おやつ、首輪・服などペット用品',
   caps:['food.pet_food'],rx:/ペット用品|ペットフード|ペットグッズ|犬用|猫用|ドッグウェア|首輪|リード|ハーネス/,
-  f:['proc','items','lot','mats'],o:['cert','supply','proto','nodraw','ind','lead','quote','scale'],lab:{proto:'試作（サンプル）'}},
+  f:['proc','items','lot','mats'],o:['lic','fill','oem','cert','supply','price','works','proto','nodraw','ind','lead','quote','scale'],lab:{proto:'試作（サンプル）'}},
  {k:'cosme',t:'化粧品',d:'スキンケア、ヘアケア、ボディケア、香り',
   caps:['cosmetics.oem'],
-  f:['proc','items','lot','cert','nodraw'],o:['supply','proto','lead','ind','quote','scale'],lab:{nodraw:'処方の開発から相談',cert:'製造の認証（GMPなど）',proto:'試作（サンプル）',supply:'原料・容器の手配'}},
+  f:['proc','items','lot','lic','cert','nodraw','fill'],o:['oem','supply','price','works','proto','lead','ind','quote','scale'],lab:{nodraw:'処方の開発から相談',cert:'製造の認証（GMPなど）',proto:'試作（サンプル）',supply:'原料・容器の手配',lic:'化粧品の製造業許可'}},
  {k:'goods',t:'日用品・雑貨',d:'洗剤、キャンドル、生活雑貨、ノベルティ',
   caps:['cosmetics.household'],
-  f:['proc','items','mats','lot'],o:['proto','nodraw','supply','ind','lead','cert','quote','scale']},
+  f:['proc','items','mats','lot'],o:['oem','fill','price','works','proto','nodraw','supply','ind','lead','cert','quote','scale']},
  {k:'pkg',t:'パッケージ・印刷',d:'化粧箱、ラベル・シール、ボトル・容器',
   caps:['packaging.box','packaging.label_print','packaging.container'],
-  f:['proc','items','mats','lot','lead'],o:['size','proto','nodraw','cert','quote','order','ship','scale'],lab:{nodraw:'デザインからの相談'}},
+  f:['proc','items','mats','lot','lead'],o:['price','equip','works','size','proto','nodraw','cert','quote','order','ship','scale'],lab:{nodraw:'デザインからの相談'}},
  {k:'craft',t:'木工・家具・陶磁器',d:'家具、店舗の什器、木の小物、食器、ガラス',
   caps:['crafts.wood_furniture','crafts.ceramics_glass'],
-  f:['proc','items','mats','size','lot'],o:['install','proto','nodraw','lead','ind','quote','scale']},
+  f:['proc','items','mats','size','lot'],o:['install','price','works','equip','proto','nodraw','lead','ind','quote','scale']},
  {k:'test',t:'試験・認証',d:'技適・EMC、防水・落下などの試験、動物・人での評価',
   caps:['testing','testing.radio_cert','testing.battery_safety','testing.environmental','testing.animal_trial','testing.human_trial'],
-  f:['proc','items','lead','quote'],o:['cert','cs','scale']},
+  f:['proc','items','lead','quote'],o:['price','equip','cert','cs','scale']},
 ];
 /* よく使われる絞り込み（どのカテゴリでも同じ物差し）。カテゴリの「できる加工」の絞り込みは、そのカテゴリの工程から作る */
-const FCHIP=[['proto','試作に対応',r=>!!r[6]],['nodraw','図面なしで相談',r=>!!r[7]],['lot100','100個以下から',r=>{const l=LOTMAX(r);return l!=null&&l<=100}],['ind','個人の依頼を受ける',r=>!!pfOf(r).ind],['pub','公式サイト等で確認',r=>r[10]==='pub'],['jp','国内の会社',r=>r[1]==='JP']];
+const FETC=r=>[r[10]==='pub'&&'公式サイト等で確認',r[1]==='JP'&&'国内の会社'].filter(Boolean);
 const FSORT=[['rec','標準'],['info','書いてある項目が多い順'],['lot','最小ロットが小さい順']];
 const fcIn=(r,c)=>{if(r[5].some(i=>c.caps.includes(GDB.caps[i])))return true;return !!(c.rx&&c.rx.test((r[11]||'')+' '+(pfOf(r).it||[]).join(' ')))};
 let FCM=null;/* カテゴリ → 会社の行 */
@@ -3148,7 +3174,7 @@ function fcCard(r,c){const[n,ct,pref,city,web,caps,proto,nodraw,ml,mat,lv,sum,sr
     ${sum?`<p class="gsumtxt" translate="no">${esc(sum)}</p>`:''}
     <div class="glinks">${web?`<a href="${esc(web)}" target="_blank" rel="noopener">公式サイト</a>`:''}${src&&src!==web?`<a href="${esc(src)}" target="_blank" rel="noopener">出典</a>`:''}${pfOf(r).src&&pfOf(r).src!==web?`<a href="${esc(pfOf(r).src)}" target="_blank" rel="noopener">項目の出典</a>`:''}${typeof gmapA==='function'?gmapA(r,'list'):''}</div></div></li>`}
 /* ②・選んで探すのカードに足す、そのカテゴリの項目（工程・所在地・試作・図面なし・最小ロット・料金・品質・納期は上に出ているので、それ以外で書いてあるものだけ） */
-const FC_MINI=['items','mats','size','cert','quote','install','ind','elec'];
+const FC_MINI=['items','mats','size','tol','mold','cert','certsup','lic','fill','oem','price','works','equip','quote','install','ind','elec'];
 function fcMini(r,codes){const c=fcOfCodes(codes)||FCAT.find(x=>fcIn(r,x));if(!c)return'';
   const h=[...c.f,...c.o].filter(k=>FC_MINI.includes(k)).map(k=>fcRow(r,c,k,0)).join('');return h?`<dl class="fcf mini">${h}</dl>`:''}
 function fcSort(list,c,k){if(k==='lot')return list.map((r,i)=>[LOTMAX(r),i,r]).sort((a,b)=>(a[0]??1e12)-(b[0]??1e12)||a[1]-b[1]).map(x=>x[2]);
@@ -3160,7 +3186,7 @@ function fcDock(){$('#dock').innerHTML=`<div class="dock gut"><div class="wrap">
     S.src='cat';S.planPick='';S.gsel=S.fsel.slice();S.gstep=Object.assign({},S.gstep,S.fstep);track('form_cta',{form:'factories',category:c?c.k:'',selected:S.gsel.length});gRfq()}}
 async function renderFactories(k){
   $('#dock').innerHTML='';S.fsel=S.fsel||[];S.fstep=S.fstep||{};
-  S.fc=S.fc&&S.fc.k===k?S.fc:{k:k||'',area:'',chips:[],sort:'rec',show:20};
+  S.fc=S.fc&&S.fc.k===k?S.fc:{k:k||'',area:'',sel:{},sort:'rec',show:20};
   $('#app').innerHTML=`<section class="gut build"><div><div class="eyebrow">Factories</div><h2 style="margin-top:10px">会社の一覧を読み込んでいます</h2></div></section>`;
   const db=await loadGDB();
   if(!db){$('#app').innerHTML=`<section class="gut"><div class="wrap" style="padding:60px 0"><h2>会社の一覧を読み込めませんでした</h2><p class="muted">通信の状態を確かめて、もう一度お試しください。</p><button class="btn" onclick="location.reload()">再読み込み</button></div></section>`;return}
@@ -3171,23 +3197,27 @@ async function renderFactories(k){
       <p class="muted fcnote">一覧は公開情報から集めた会社です（国の登録情報は Gビズインフォ〈経済産業省〉をもとにKATACHI作成）。1社が複数のカテゴリに入ることがあります。何を作るか決まっていれば、トップで書くほうが工程に合う会社をすすめられます。</p></div></section>`;
     $('[data-fhome]').onclick=()=>{location.hash=''};
     $$('[data-fcat]').forEach(a=>a.onclick=()=>track('factory_category',{category:a.dataset.fcat}));return}
-  const f=S.fc,base=M[c.k];
-  const procs=c.caps.map(x=>[x,base.filter(r=>r[5].includes(GDB.caps.indexOf(x))).length]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
-  const chipsAll=[...procs.map(([x,n])=>['cap:'+x,CAPN[x]||x,r=>r[5].includes(GDB.caps.indexOf(x))]),...FCHIP];
+  const f=S.fc,base=M[c.k];f.sel=f.sel||{};
+  /* 会社ごとの選択肢を先に作る（できる加工・カードの項目・そのほか） */
+  const groups=['cap',...[...c.f,...c.o].filter(k=>k!=='proc'),'etc'];
+  const FC=new Map(base.map(r=>[r,Object.fromEntries(groups.map(g=>[g,g==='cap'?[...new Set(r[5].map(i=>GDB.caps[i]).filter(x=>c.caps.includes(x)))]:g==='etc'?FETC(r):fFac(g,r,c)]))]));
   const inArea=r=>!f.area||(f.area==='JP'?r[1]==='JP':f.area==='ABROAD'?r[1]!=='JP':(r[1]==='JP'?r[2]===f.area:r[1]===f.area));
-  const pass=(r,skip)=>inArea(r)&&f.chips.every(id=>id===skip||(chipsAll.find(x=>x[0]===id)||[,,()=>true])[2](r));
-  const all=fcSort(base.filter(r=>pass(r)),c,f.sort);const list=all.slice(0,f.show);
-  const areas=gAreas(base.filter(r=>f.chips.every(id=>(chipsAll.find(x=>x[0]===id)||[,,()=>true])[2](r))));
-  const nOf=id=>{const fn=(chipsAll.find(x=>x[0]===id)||[])[2];return base.filter(r=>pass(r,id)&&fn(r)).length};
-  const chipB=([id,t])=>{const n=nOf(id),on=f.chips.includes(id);return n||on?`<button type="button" class="axchip" data-fchip="${esc(id)}" aria-pressed="${on}"><span>${esc(t)}</span><small class="mono">${fmt(n)}</small></button>`:''};
+  const pass=(r,skip)=>{const F=FC.get(r);return Object.entries(f.sel).every(([g,vs])=>g===skip||!vs.length||vs.some(v=>(F[g]||[]).includes(v)))};
+  const all=fcSort(base.filter(r=>inArea(r)&&pass(r)),c,f.sort);const list=all.slice(0,f.show);
+  const areas=gAreas(base.filter(r=>pass(r)));
+  const tally=g=>{const m=new Map();for(const r of base){if(!inArea(r)||!pass(r,g))continue;for(const v of FC.get(r)[g])m.set(v,(m.get(v)||0)+1)}return m};
+  const nSel=Object.values(f.sel).reduce((a,v)=>a+v.length,0);
+  const glab=g=>g==='cap'?'できる加工':g==='etc'?'そのほか':((c.lab&&c.lab[g])||FCF[g][0]);
+  const rows=groups.map(g=>{const m=tally(g),on=f.sel[g]||[];const ord=FORD[g],vals=[...new Set([...m.keys(),...on])].sort((a,b)=>ord?ord.indexOf(a)-ord.indexOf(b):(m.get(b)||0)-(m.get(a)||0));
+    const chips=vals.filter(v=>m.get(v)||on.includes(v)).map(v=>`<button type="button" class="axchip" data-fg="${esc(g)}" data-fv="${esc(v)}" aria-pressed="${on.includes(v)}"><span>${esc(g==='cap'?CAPN[v]||v:v)}</span><small class="mono">${fmt(m.get(v)||0)}</small></button>`).join('');
+    return chips?`<div class="fcrow"><span class="fcl">${esc(glab(g))}</span>${chips}</div>`:''}).join('');
   const legend=[...c.f,...c.o.slice(0,3)].map(k=>`<span class="chip">${esc((c.lab&&c.lab[k])||FCF[k][0])}</span>`).join('');
   $('#app').innerHTML=`<section class="gut"><div class="wrap gpick fcpg">${back}
     <div class="eyebrow">Factories</div><h1 class="gh1">${esc(c.t)}<span>${esc(c.d)}</span></h1>
     <div class="fctabs" role="tablist" aria-label="カテゴリ">${FCAT.map(x=>`<a role="tab" href="#factories/${x.k}" aria-selected="${x.k===c.k}">${esc(x.t)}</a>`).join('')}</div>
     <div class="fcleg"><span class="muted">カードで比べる点</span>${legend}</div>
-    <details class="fcflt" id="fcFlt" ${f.open??matchMedia('(min-width:761px)').matches?'open':''}><summary><b>絞り込み・並べ替え</b>${f.chips.length||f.area?`<span class="chip">${fmt(f.chips.length+(f.area?1:0))}</span>`:''}<span class="sp"></span><span class="fccnt mono">${fmt(all.length)}社</span></summary>
-      <div class="fcin"><div class="fcrow"><span class="fcl">できる加工</span>${procs.map(([x])=>chipB(['cap:'+x,CAPN[x]||x])).join('')}</div>
-      <div class="fcrow"><span class="fcl">よく使われる条件</span>${FCHIP.map(chipB).join('')}</div>
+    <details class="fcflt" id="fcFlt" ${f.open??matchMedia('(min-width:761px)').matches?'open':''}><summary><b>絞り込み・並べ替え</b>${nSel||f.area?`<span class="chip">${fmt(nSel+(f.area?1:0))}</span>`:''}<span class="sp"></span><span class="fccnt mono">${fmt(all.length)}社</span></summary>
+      <div class="fcin">${rows}${nSel?'<button type="button" class="glink" id="fcClr">絞り込みをすべて外す</button>':''}
       <div class="axrow"><label>地域<select id="fcArea"><option value="">すべて</option><option value="JP">国内だけ</option><option value="ABROAD">海外だけ</option>${areas.slice(0,47).map(([k,n])=>`<option value="${esc(k)}">${esc(CTRY[k]||k)} · ${fmt(n)}社</option>`).join('')}</select></label>
       <label>並べ替え<select id="fcSort">${FSORT.map(([v,t])=>`<option value="${v}" ${f.sort===v?'selected':''}>${t}</option>`).join('')}</select></label></div></div></details>
     <ol class="glist">${list.map(r=>fcCard(r,c)).join('')}</ol>
@@ -3199,7 +3229,8 @@ async function renderFactories(k){
   $('#fcFlt').ontoggle=e=>{f.open=e.target.open};
   $('#fcArea').value=f.area;$('#fcArea').onchange=e=>{f.area=e.target.value;f.show=20;track('filter_company',{filter:'area',source:'factories'});renderFactories(c.k)};
   $('#fcSort').onchange=e=>{f.sort=e.target.value;track('sort_company',{sort:f.sort,source:'factories'});renderFactories(c.k)};
-  $$('[data-fchip]').forEach(b=>b.onclick=()=>{const id=b.dataset.fchip;f.chips=f.chips.includes(id)?f.chips.filter(x=>x!==id):[...f.chips,id];f.show=20;track('filter_company',{filter:id.startsWith('cap:')?'process':id,source:'factories'});renderFactories(c.k)});
+  $$('[data-fg]').forEach(b=>b.onclick=()=>{const g=b.dataset.fg,v=b.dataset.fv,cur=f.sel[g]||[];f.sel[g]=cur.includes(v)?cur.filter(x=>x!==v):[...cur,v];f.show=20;track('filter_company',{filter:g==='cap'?'process':g,source:'factories'});renderFactories(c.k)});
+  $('#fcClr')&&($('#fcClr').onclick=()=>{f.sel={};f.show=20;renderFactories(c.k)});
   $('#fcMore')&&($('#fcMore').onclick=()=>{f.show+=20;renderFactories(c.k)});
   $$('[data-fpick]').forEach(b=>b.onchange=()=>{const n=b.dataset.fpick;if(b.checked){if(S.fsel.length>=8){b.checked=false;return}S.fsel.push(n);S.fstep[n]=c.t}else S.fsel=S.fsel.filter(x=>x!==n);
     b.closest('.gco').classList.toggle('on',b.checked);track('select_company',{source:'factories',selected:S.fsel.length});fcDock()});

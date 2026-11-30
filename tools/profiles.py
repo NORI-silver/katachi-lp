@@ -53,6 +53,19 @@ def load(root):
             if l:
                 o = json.loads(l)
                 out[o['name']] = o
+    # カードの項目（料金の目安・実績・精度・設備・金型・認証の申請・許可・充填・OEM）を集めた行。
+    # 同じ会社がすでにあれば、空いている項目だけ埋める（profiles.jsonl の値は上書きしない）
+    p = os.path.join(root, 'data', 'real', 'cardinfo.jsonl')
+    if os.path.exists(p):
+        for l in open(p, encoding='utf-8'):
+            l = l.strip()
+            if not l:
+                continue
+            o = json.loads(l)
+            cur = out.setdefault(o['name'], {'name': o['name'], 'url': o.get('url'), 'checked': o.get('checked')})
+            for k, v in o.items():
+                if v not in (None, '', []) and cur.get(k) in (None, '', []):
+                    cur[k] = v
     return out
 
 
@@ -72,6 +85,15 @@ def show(pf, o):
             pf[k] = _cut(o[src], n)
     if o.get('install') is True:
         pf['ins'] = 1
+    # 2026-11-30 カードの項目を足す（Nori「それでほんとに十分かな？」）。原文のまま、出典は pf.src・確認日は pf.d
+    for k, src, n in (('pc', 'price', 80), ('tl', 'tol', 60), ('mo', 'mold', 60), ('cg', 'certsup', 60),
+                      ('lc', 'license', 60), ('fl', 'filling', 60), ('oe', 'oem', 60)):
+        if isinstance(o.get(src), str) and o[src].strip():
+            pf[k] = _cut(o[src], n)
+    for k, src, n in (('wk', 'works', 4), ('eq', 'equip', 6)):
+        v = [_cut(w, 40) for w in (o.get(src) or []) if isinstance(w, str) and w.strip()][:n]
+        if v:
+            pf[k] = v
     return pf
 
 
@@ -107,6 +129,18 @@ def apply(row, o):
     return row
 
 
+def _host(u):
+    from urllib.parse import urlparse
+    h = urlparse(u if '//' in (u or '') else '//' + (u or '')).hostname or ''
+    return h[4:] if h.startswith('www.') else h
+
+
+def _same(r, o, rows):
+    if r[4]:
+        return _host(r[4]) == _host(o.get('url') or o.get('page'))
+    return sum(1 for x in rows if x[0] == r[0]) == 1
+
+
 if __name__ == '__main__':
     # 今ある会社一覧（data/companies.json）の pf に、カードに出す原文だけを足す（並べ方に使う t・m・el・ind・q と列6〜8は変えない）
     import sys
@@ -120,6 +154,13 @@ if __name__ == '__main__':
             keep = {k: v for k, v in x['pf'].items()}
             show(x['pf'], P[r[0]])
             assert all(x['pf'][k] == v for k, v in keep.items())
+            n += 1
+        elif r[0] in P and _same(r, P[r[0]], d['c']):
+            # まだ pf の無い会社（cardinfo.jsonl で新しく読んだ会社）は、作り直したときと同じ apply で入れる
+            # 同じ名前の別の会社に入れないよう、サイトのドメインが合う行（名前が1つだけなら URL の無い行も）に限る
+            if len(r) < 15:
+                r.extend([None] * (15 - len(r)))
+            apply(r, P[r[0]])
             n += 1
     json.dump(d, open(path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print(n, 'rows')
