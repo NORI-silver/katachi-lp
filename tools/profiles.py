@@ -13,6 +13,9 @@ Nori 2026-11-15「マッチングの精度が低い。各社がどんな情報�
   ind 個人の依頼を受ける 1
   q   見積に要る物（原文、80字まで）
   src 出典URL  d 確認日
+カテゴリ別のカード（tools/template.html の FCAT）に出す原文（並べ方には使わない。Nori 2026-11-30「各カテゴリのカードに表示するものを定義して」）:
+  it  作れる品目・製品例（6つまで）  pr 工程・加工（6つまで）  mt 材料（原文、6つまで）
+  sz  大きさ  lot 最小ロット  ld 納期  ds 設計・図面なしから  ins 設置工事も受ける 1  ce 認証（6つまで）
 依頼の側も同じ材料の種類で読み（tools/template.html の MAT_FAM）、合わない会社を下げる。
 """
 import json, os, re
@@ -53,6 +56,25 @@ def load(root):
     return out
 
 
+def _cut(v, n):
+    v = re.sub(r'\s+', ' ', str(v)).strip()
+    return v if len(v) <= n else v[:n - 1] + '…'
+
+
+def show(pf, o):
+    """カードに出す原文を pf に足す（書いてある項目だけ。並べ方の点数は変えない）"""
+    for k, src, n in (('it', 'items', 6), ('pr', 'procs', 6), ('mt', 'mats', 6), ('ce', 'certs', 6)):
+        v = [_cut(w, 28) for w in (o.get(src) or []) if isinstance(w, str) and w.strip()][:n]
+        if v:
+            pf[k] = v
+    for k, src, n in (('sz', 'size', 70), ('lot', 'minlot', 60), ('ld', 'lead', 50), ('ds', 'design', 60)):
+        if isinstance(o.get(src), str) and o[src].strip():
+            pf[k] = _cut(o[src], n)
+    if o.get('install') is True:
+        pf['ins'] = 1
+    return pf
+
+
 def apply(row, o):
     """row: companies.json の1行（列14まで）。公式サイトの値で、空いている列（試作・図面なし・最小ロット）を埋め、列14に pf を足す"""
     if not o:
@@ -78,7 +100,26 @@ def apply(row, o):
         pf['ind'] = 1
     if o.get('quote_needs'):
         pf['q'] = o['quote_needs'][:80]
+    show(pf, o)
     x = row[14] if isinstance(row[14], dict) else {}
     x['pf'] = pf
     row[14] = x
     return row
+
+
+if __name__ == '__main__':
+    # 今ある会社一覧（data/companies.json）の pf に、カードに出す原文だけを足す（並べ方に使う t・m・el・ind・q と列6〜8は変えない）
+    import sys
+    root, path = sys.argv[1:3]
+    P = load(root)
+    d = json.load(open(path, encoding='utf-8'))
+    n = 0
+    for r in d['c']:
+        x = r[14] if len(r) > 14 and isinstance(r[14], dict) else None
+        if x and x.get('pf') and r[0] in P:
+            keep = {k: v for k, v in x['pf'].items()}
+            show(x['pf'], P[r[0]])
+            assert all(x['pf'][k] == v for k, v in keep.items())
+            n += 1
+    json.dump(d, open(path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print(n, 'rows')

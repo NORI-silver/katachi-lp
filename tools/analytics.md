@@ -18,6 +18,8 @@
 | form_error | 空のまま送信しようとした | reason | |
 | example_click | 例のボタン | example | |
 | idea_jump | 「思いつかないときは、業種から選ぶ」 | | |
+| factory_list_open | トップの「工場をカテゴリで見る」 | | |
+| factory_category | 工場のカテゴリを選んだ（#factories） | category | |
 | idea_industry | 作例の業種を切り替え | industry | |
 | idea_click | 作例の「この内容で探す」 | idea, industry, picked_from | |
 | idea_edit | 作例の「書き換えてから探す」 | idea, industry, place（card / page） | |
