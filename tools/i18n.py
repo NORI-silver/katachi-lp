@@ -1405,3 +1405,15 @@ T.update({
 '化粧品の原料': ('Cosmetic ingredients', '化妆品原料'),
 '技適・電波法': ('Japan radio certification', '日本无线认证'),
 })
+# 2026-12-01 候補画面：一社で請け負える会社を先に、工程ごとの組み合わせはセカンドオプション
+T.update({
+    "すべての工程を1社で受けられる": ("Can handle every step alone", "一家即可承担全部工序"),
+    "1社で全部を請け負える会社": ("Companies that can take on the whole job", "可一家承担全部的公司"),
+    "一社案に戻す": ("Back to the one-company option", "返回一家公司方案"),
+    "セカンドオプション：パーツ（工程）ごとに別の会社に頼む": ("Second option: split parts (steps) across companies", "备选方案：按部件（工序）分别委托不同公司"),
+    "工程ごとに得意な会社を選ぶ案です。会社間の受け渡しと日程の調整が増えます。": ("Pick the best company for each step. Hand-offs and scheduling between companies increase.", "为每道工序选择擅长的公司。公司之间的交接和日程协调会增加。"),
+    "この組み合わせで見積を頼む": ("Request quotes from this combination", "向此组合询价"),
+    "✓ この組み合わせを選択中": ("✓ This combination is selected", "✓ 已选择此组合"),
+    "ほか": ("plus", "另有"),
+    "件": ("more", "项"),
+})
