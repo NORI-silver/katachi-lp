@@ -1083,6 +1083,10 @@ T['公開メールがわかる会社には、KATACHIからすぐメールで届�
 T['送るのは依頼の要点と、送る人のお名前・住所です。メール・電話は送りません（会社が受けると決まってからお伝えします）。依頼を送ったあとに届く確認メールの「メールで送る」を押すと送られます。'] = ('The key points of your request and the sender\'s name and address are sent. Your email and phone number are not (we share them once a company agrees to take it on). It is sent when you press "Send by email" in the confirmation email you receive after submitting.', '发送委托要点及发送人的姓名、地址，不发送邮箱和电话（公司确定接单后再告知）。提交后，点击确认邮件中的“通过邮件发送”即会发送。')
 T['会社に届くメールを見る'] = ('See the email companies receive', '查看公司收到的邮件')
 T['メールのわかる会社には、確認メールのボタンを押すとすぐ届きます'] = ('Companies with a known email get it as soon as you press the button in the confirmation email', '已知邮箱的公司，在您点击确认邮件中的按钮后立即收到')
+# KATACHI から送る・受けたときだけ連絡先を伝える（2026-12-01）
+T['KATACHIの見積窓口から、依頼の要点だけを送ります。お名前・メール・電話は送りません。会社が「受ける」を選んだときだけ、その会社にお伝えします。'] = ('KATACHI\'s quote desk sends only the key points of your request. Your name, email and phone number are not sent. We share them only with a company that chooses to accept.', '由 KATACHI 报价窗口只发送委托要点，不发送您的姓名、邮箱和电话。只有当公司选择「接单」时，才会告知该公司。')
+T['メールのわかる会社には、送るとすぐKATACHIから届きます'] = ('Companies with a known email get it from KATACHI as soon as you send', '已知邮箱的公司，在您提交后立即由KATACHI发送')
+T['社に KATACHI からメールで届く'] = (' companies get it by email from KATACHI', '家公司由KATACHI通过邮件发送')
 T['ほかの会社には、KATACHIの担当者が内容を確かめてから打診します。会社の返事はKATACHIからメールでお知らせします。'] = ('For other companies, KATACHI staff review the request and then contact them. We will email you the companies\' replies.', '其他公司由KATACHI负责人确认内容后联系。公司的回复将由KATACHI通过邮件通知您。')
 T['届いた確認メールの「メールで送る」を押す'] = ('Press "Send by email" in the confirmation email', '点击确认邮件中的“通过邮件发送”')
 T['社にすぐ届く'] = (' companies receive it right away', '家公司立即收到')
