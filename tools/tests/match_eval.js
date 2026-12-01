@@ -15,7 +15,7 @@ if(process.env.TEXT)cases=[{id:'text',text:process.env.TEXT}];
 if(process.env.ONLY){const s=new Set(process.env.ONLY.split(','));cases=cases.filter(c=>s.has(c.id))}
 async function one(b,cs){const c=await b.newContext({viewport:{width:1280,height:900}});
   try{
-  await c.addInitScript(()=>localStorage.setItem('katachi-lang',JSON.stringify({lang:'ja'})));
+  await c.addInitScript(()=>(localStorage.setItem('katachi-lang',JSON.stringify({lang:'ja'})),sessionStorage.setItem('katachi-inp','free')));
   await c.route(/script\.google\.com|googletagmanager|google-analytics/,r=>r.fulfill({status:200,contentType:'application/json',body:'{"ok":false}'}));
   // 画面の中の変数（S・GDB）と関数を読むため、テストのときだけ index.html に出口を1つ足す
   await c.route(u=>/\/(index\.html)?(#.*)?$/.test(new URL(u).pathname+new URL(u).hash)&&!/\.(js|json|css|png|svg)$/.test(new URL(u).pathname),async r=>{const resp=await r.fetch();let body=await resp.text();

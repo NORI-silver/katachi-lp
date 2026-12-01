@@ -14,7 +14,10 @@
 |---|---|---|---|
 | page_view | トップ・結果の表示 | page_path, page_title | |
 | form_input_start | 入力欄に最初に文字を入れた | form | |
-| form_cta | 「チームを組む」を押した | form（idea＝はじめる／design＝設計の相談先を見る）, quantity, files, chars | ○ |
+| input_tab | 最初の画面で「選んで伝える／文章で書く（ベータ）」を切り替えた | tab（pick/free） | |
+| pick_step | 選択式で1問答えた | step（cat/item/qty…）, value（種類のときだけ。種類のキー）, own（ほかのものに書いた） | 書いた中身は送らない |
+| pick_edit | 選択式の答えを選び直した | step | |
+| form_cta | 「チームを組む」を押した | form（idea＝はじめる／design＝設計の相談先を見る／pick＝選択式で「この内容で会社を探す」。pick のときは category・own・steps も）, quantity, files, chars | ○ |
 | form_error | 空のまま送信しようとした | reason | |
 | example_click | 例のボタン | example | |
 | idea_jump | 「思いつかないときは、業種から選ぶ」 | | |

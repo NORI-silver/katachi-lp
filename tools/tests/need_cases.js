@@ -34,7 +34,7 @@ const cases=[
 const MAXQ=6;
 (async()=>{const b=await chromium.launch();let ng=0;
   for(const cs of cases){const c=await b.newContext({viewport:{width:1280,height:900}});
-    await c.addInitScript(()=>localStorage.setItem('katachi-lang',JSON.stringify({lang:'ja'})));
+    await c.addInitScript(()=>(localStorage.setItem('katachi-lang',JSON.stringify({lang:'ja'})),sessionStorage.setItem('katachi-inp','free')));
     await c.route(/script\.google\.com|googletagmanager|google-analytics/,r=>r.fulfill({status:200,contentType:'application/json',body:'{"ok":false}'}));
     await c.route(u=>/\/(index\.html)?$/.test(new URL(u).pathname),async r=>{const resp=await r.fetch();let body=await resp.text();
       body=body.replace('window.KATACHI_RL=()=>S.lastRL;','window.KATACHI_RL=()=>S.lastRL;window.__FS=()=>({S,fsBuild,fsText});');r.fulfill({response:resp,body})});

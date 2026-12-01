@@ -6,7 +6,7 @@ const [base='http://localhost:8765/',shots]=process.argv.slice(2);const dir=path
 const cases=JSON.parse(fs.readFileSync(path.join(dir,'cases.json'),'utf8'));
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});let ng=0;
   for(const[i,cs]of cases.entries()){const c=await b.newContext({viewport:{width:1280,height:900}});
-    await c.addInitScript(()=>localStorage.setItem('katachi-lang',JSON.stringify({lang:'ja'})));
+    await c.addInitScript(()=>(localStorage.setItem('katachi-lang',JSON.stringify({lang:'ja'})),sessionStorage.setItem('katachi-inp','free')));
     await c.route(/script\.google\.com/,r=>r.fulfill({status:200,contentType:'application/json',body:'{"ok":false}'}));
     const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(base);
     const text=cs.text||fs.readFileSync(path.join(dir,cs.file),'utf8');
