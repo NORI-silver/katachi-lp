@@ -21,28 +21,26 @@ const [base='http://localhost:8765/',shots]=process.argv.slice(2);
   ok('受付には国内の会社だけ聞く（海外は聞かない）',q&&q.names.length===2&&!q.names.includes(names[2]),q);
   ok('「メールですぐ届ける」とチェック（最初から入）',await p.$eval('#f-mailsend',x=>x.checked).catch(()=>false));
   ok('送り先の会社に「メールで届く」',await p.$$eval('#rf li[data-co] .chip.hi',a=>a.map(x=>x.textContent)).then(a=>a.includes('メールで届く')));
-  ok('担当者の箱の文言が変わる',/確認メールのボタンを押すとすぐ届きます/.test(await p.$eval('#rfStaff',x=>x.textContent)));
+  ok('担当者の箱の文言が変わる（送るとすぐ届く）',/送るとすぐKATACHIから届きます/.test(await p.$eval('#rfStaff',x=>x.textContent)));
   await p.evaluate(()=>{const r=document.querySelector('#wzRest');if(r)r.hidden=false;document.querySelectorAll('#rf details').forEach(d=>d.open=true)});
   // 必須を埋める
   await p.evaluate(()=>{const f=document.querySelector('#rf');f.dataset.who=1;f.querySelectorAll('.cks').forEach(x=>{const i=x.querySelector('input');if(i&&!x.querySelector('input:checked'))i.checked=true});
     f.querySelectorAll('select').forEach(s=>{if(!s.value&&s.options.length>1)s.selectedIndex=1});
     ['f-sum','f-qty','f-size','f-due'].forEach(id=>{const e=document.getElementById(id);if(e&&!e.value)e.value='テスト 100個'});
     document.getElementById('f-mail').value='a@example.com';document.getElementById('f-name')&&(document.getElementById('f-name').value='山田');document.getElementById('f-agree').checked=true});
-  // 住所が無いと送れない
-  await p.evaluate(()=>document.querySelector('#rf').requestSubmit());await p.waitForTimeout(400);
-  ok('送る人の住所が無いと止まる',!posts.some(x=>x.type==='rfq')&&/住所/.test(await p.$eval('#rfErr',x=>x.textContent)));
-  await p.fill('#f-sname','テスト商店');await p.fill('#f-saddr','東京都千代田区');
+  ok('送る人の名前・住所の欄は無い（送信者は KATACHI）',!(await p.$('#f-sname'))&&!(await p.$('#f-saddr')));
+  ok('連絡先は「受ける」を選んだ会社にだけ伝えると書く',/「受ける」を選んだときだけ/.test(await p.$eval('#mlBox',x=>x.textContent)));
   await p.evaluate(()=>{const d=document.querySelector('#mlPrev');d.open=true;d.dispatchEvent(new Event('toggle'))});await p.waitForTimeout(200);
   const prev=await p.$eval('#mlPrev .trbox',x=>x.textContent);
-  ok('見本の末尾に送る人の名前と住所',/送信者（依頼者）: テスト商店\n住所: 東京都千代田区/.test(prev),prev.slice(-120));
+  ok('見本の末尾の送信者は KATACHI',/送信者: KATACHI/.test(prev)&&!/依頼者）:/.test(prev),prev.slice(-120));
   ok('会社に届くメールの見本：要点あり、名前・メールなし',/ご担当者さま/.test(prev)&&/依頼の要点/.test(prev)&&!/a@example\.com|山田/.test(prev),prev.slice(0,200));
   if(shots){await p.$eval('#mlBox',x=>x.scrollIntoView());await p.waitForTimeout(200);await p.screenshot({path:path.join(shots,'mail_rfq.png')})}
   await p.evaluate(()=>document.querySelector('#rf').requestSubmit());await p.waitForTimeout(2500);
   const rq=posts.find(x=>x.type==='rfq');
-  ok('依頼に mail（国内の会社名）と送る人が入る',rq&&JSON.stringify(rq.mail)===JSON.stringify([q.names[0]])&&rq.mail_sender&&rq.mail_sender.addr==='東京都千代田区',rq&&{mail:rq.mail,err:await p.$eval('#rfErr',x=>x.textContent).catch(()=>'')});
-  ok('受付の画面に「確認メールの…を押す」',/メールで送る」を押す/.test(await p.$eval('#ov',x=>x.textContent).catch(()=>'')));
+  ok('依頼に mail（国内の会社名）が入り、送る人は送らない',rq&&JSON.stringify(rq.mail)===JSON.stringify([q.names[0]])&&!rq.mail_sender,rq&&{mail:rq.mail,err:await p.$eval('#rfErr',x=>x.textContent).catch(()=>'')});
+  ok('受付の画面に「1社に KATACHI からメールで届く」',/1社に KATACHI からメールで届く/.test(await p.$eval('#ov',x=>x.textContent).catch(()=>'')));
   // チェックを外すと送らない
-  // 確認メールのボタンから開く
+  // 前の形の確認メールのボタンから開く（届いているメールのために残す）
   const p2=await c.newPage();p2.on('pageerror',e=>errs.push(e.message));await p2.goto(base+'?send='+'A'.repeat(24));await p2.waitForTimeout(2500);
   const t2=await p2.$eval('#ov',x=>x.textContent).catch(()=>'');
   ok('?send= で送った結果（送った会社・担当者から打診する会社）',/送りました（1社）/.test(t2)&&/株式会社テスト/.test(t2)&&/担当者から打診する会社/.test(t2)&&!/send=/.test(p2.url()),t2.slice(0,200));

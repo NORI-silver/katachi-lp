@@ -86,9 +86,13 @@ function doPost(e) {
     sh.appendRow(row.map(safe_));
     if (p.type === 'rfq') { try { slotRequest_(id, p.slot, f); } catch (err) { console.error(err); } }
     var ms = null;
-    if (p.type === 'rfq' && (p.mail || []).length) { try { ms = mailPrepare_(id, p, email); } catch (err) { console.error(err); } }
-    notifyAdmin_(id, row, sh, ms && ms.names.length ? 'メールで届ける予定（依頼者が確認メールのボタンを押すと送られます）: ' + ms.names.join('、') : '');
-    replyUser_(id, email, p, f, ms && ms.names.length ? ms : null);
+    // 工場へのメール（Nori 2026-12-01「申し込みをうちのメールベースで送りつけよう」）：送られたらすぐ KATACHI から送る
+    if (p.type === 'rfq' && (p.mail || []).length) {
+      try { ms = mailPrepare_(id, p, email); if (ms && ms.key) ms.res = mailDeliver_(ms.key); } catch (err) { console.error(err); }
+    }
+    var mr = ms && ms.res && ms.res.ok ? ms.res : null;
+    notifyAdmin_(id, row, sh, mr ? 'KATACHIからメールで送った会社: ' + (mr.sent.join('、') || 'なし') + (mr.skipped.length ? '／送れなかった会社（手で打診）: ' + mr.skipped.join('、') : '') : '');
+    replyUser_(id, email, p, f, mr && mr.sent.length ? {names: mr.sent} : null);
     out = {ok: true, id: id};
   } catch (err) {
     console.error(err);
@@ -143,7 +147,7 @@ var MAIL_TEXT = {
     att_h: '図面・写真・設計データはありますか？', att: 'このメールにそのまま返信して添付してください（合計20MBまで）。手描きのスケッチやスマホの写真でもかまいません。見積の精度が上がります。',
     att_up_h: '送っていただいたファイル', att_up: '{n}件のファイルをお預かりしました。担当者だけが見られる場所に保存し、見積を頼む会社にだけ渡します。あとから足したいファイルは、このメールへの返信で送れます。',
     note: 'まだ発注は決まっていません。見積や返事を見てから、依頼するかどうかをお決めください。工程の整理・会社の検索・見積の依頼は無料です。',
-    send_h: 'メールのわかる{n}社には、すぐ届けられます', send_t: '下のボタンを押すと、{names} に依頼の要点を KATACHI からメールで送ります。あなたのお名前・メール・電話は送りません（会社が受けると決まってからお伝えします）。', send_btn: '{n}社にメールで送る', send_note: '{d}日以内に押してください。押さなければメールは送られず、これまでどおり担当者が確かめてから打診します。', send_prev: '会社に届くメール（1社目の見本）',
+    send_h: '{n}社に KATACHI からメールで送りました', send_t: '{names} に、依頼の要点を KATACHI の見積窓口からお送りしました。あなたのお名前・メール・電話はまだ伝えていません。会社が「受ける」を選んだときだけ、その会社にお伝えし、このメールアドレスにお知らせします。', send_note: 'ほかの会社には、担当者が内容を確かめてから打診します。',
     btn: 'KATACHI を開く', foot: 'このメールは KATACHI のフォームから送信された方にお送りしています。お心当たりがない場合は、このメールに返信してお知らせください。'
   },
   en: {
@@ -157,7 +161,7 @@ var MAIL_TEXT = {
     att_h: 'Do you have drawings, photos or design files?', att: 'Just reply to this email with them attached (up to 20 MB in total). Hand sketches and phone photos are fine, and they make quotes more accurate.',
     att_up_h: 'Files you sent', att_up: 'We received {n} file(s). They are stored where only our staff can see them, and are shared only with the companies we ask for quotes. To add more files later, just reply to this email.',
     note: 'Nothing has been ordered yet. You can decide whether to proceed after seeing the quotes. Organizing the process, searching companies and requesting quotes are free.',
-    send_h: '{n} companies can get it by email right away', send_t: 'Press the button below and KATACHI will email the key points of your request to {names}. Your name, email and phone number are not sent (we share them once a company agrees to take it on).', send_btn: 'Email {n} companies', send_note: 'Please press it within {d} days. If you do not, nothing is emailed and our staff will review and contact companies as usual.', send_prev: 'The email companies receive (sample for the first one, in Japanese)',
+    send_h: 'KATACHI emailed {n} companies', send_t: 'KATACHI sent the key points of your request to {names}. Your name, email and phone number have not been shared. Only when a company chooses to accept do we share them with that company, and we let you know at this address.', send_note: 'For other companies, our staff will review your request and contact them.',
     btn: 'Open KATACHI', foot: 'You received this email because this address was entered in a KATACHI form. If this was not you, please reply and let us know.'
   },
   zh: {
@@ -171,7 +175,7 @@ var MAIL_TEXT = {
     att_h: '有图纸、照片或设计文件吗？', att: '请直接回复本邮件并附上（合计20MB以内）。手绘草图或手机照片也可以，能让报价更准确。',
     att_up_h: '您发送的文件', att_up: '已收到{n}个文件。文件保存在只有工作人员能查看的位置，只会提供给我们请求报价的公司。之后如需补充文件，请直接回复本邮件。',
     note: '目前尚未下单。看到报价或回复后，再决定是否委托即可。整理工序、搜索公司、委托报价均免费。',
-    send_h: '可立即通过邮件发送给{n}家公司', send_t: '点击下方按钮，KATACHI 会将委托要点通过邮件发送给 {names}。不会发送您的姓名、邮箱和电话（公司确定接单后再告知）。', send_btn: '通过邮件发送给{n}家公司', send_note: '请在{d}天内点击。如未点击，则不会发送邮件，仍由工作人员确认后联系。', send_prev: '公司收到的邮件（第1家的示例，日文）',
+    send_h: 'KATACHI 已通过邮件发送给{n}家公司', send_t: 'KATACHI 已将委托要点发送给 {names}。您的姓名、邮箱和电话尚未告知。只有当公司选择「接单」时，才会告知该公司，并通过此邮箱通知您。', send_note: '其他公司将由工作人员确认内容后联系。',
     btn: '打开 KATACHI', foot: '您收到此邮件是因为有人在 KATACHI 的表单中填写了此邮箱。如非本人操作，请回复告知我们。'
   }
 };
@@ -242,16 +246,12 @@ function buildReplyMail_(id, p, f, ms) {
     '<div style="font:700 15px/1.4 ' + FONT + ';color:' + C.ink + ';margin-bottom:6px;">' + esc_(L.sum_h) + '</div>' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">' + sumRows + '</table></td></tr>' : '';
 
-  // メールで届ける会社がある：送るボタン（押すと送られる）と、会社に届くメールの見本
-  var sendT = ms ? {h: L.send_h.replace('{n}', ms.names.length), t: L.send_t.replace('{names}', ms.names.join('、')), b: L.send_btn.replace('{n}', ms.names.length), note: L.send_note.replace('{d}', MAIL_CFG.KEY_DAYS)} : null;
+  // KATACHI からメールで送った会社がある（Nori 2026-12-01：送信はボタンを待たずにすぐ）
+  var sendT = ms ? {h: L.send_h.replace('{n}', ms.names.length), t: L.send_t.replace('{names}', ms.names.join('、')), note: L.send_note} : null;
   var sendBlk = sendT ? '<tr><td style="padding:0 32px 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:2px solid ' + C.ice + ';border-radius:10px;"><tr><td style="padding:18px 20px;">' +
     '<div style="font:700 15px/1.5 ' + FONT + ';color:' + C.ink + ';">&#9993; ' + esc_(sendT.h) + '</div>' +
     '<div style="margin-top:6px;font:13.5px/1.75 ' + FONT + ';color:' + C.ink + ';">' + esc_(sendT.t) + '</div>' +
-    '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:14px;"><tr><td style="background:' + C.ice + ';border-radius:8px;">' +
-    '<a href="' + esc_(ms.url) + '" style="display:inline-block;padding:13px 26px;font:700 15px/1 ' + FONT + ';color:#fff;text-decoration:none;">' + esc_(sendT.b) + ' &rarr;</a></td></tr></table>' +
     '<div style="margin-top:10px;font:12px/1.6 ' + FONT + ';color:' + C.mute + ';">' + esc_(sendT.note) + '</div>' +
-    '<div style="margin-top:14px;font:700 12px/1.4 ' + FONT + ';color:' + C.mute + ';">' + esc_(L.send_prev) + '</div>' +
-    '<div style="margin-top:6px;padding:12px 14px;background:' + C.bg + ';border-radius:8px;font:12px/1.7 ' + FONT + ';color:' + C.ink + ';">' + esc_(ms.preview) + '</div>' +
     '</td></tr></table></td></tr>' : '';
 
   var logo = '<table role="presentation" cellpadding="0" cellspacing="2" border="0" style="display:inline-table;vertical-align:middle;"><tr>' +
@@ -302,7 +302,7 @@ function buildReplyMail_(id, p, f, ms) {
     rows.length || team.length ? '■ ' + L.sum_h : '',
     rows.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n'),
     team.length ? L.k_team + ':\n' + team.map(function (t) { return '  - ' + t.step + ': ' + t.company; }).join('\n') : '', '',
-    sendT ? '■ ' + sendT.h + '\n' + sendT.t + '\n' + sendT.b + ': ' + ms.url + '\n' + sendT.note + '\n\n' + L.send_prev + ':\n' + ms.preview : '', '',
+    sendT ? '■ ' + sendT.h + '\n' + sendT.t + '\n' + sendT.note : '', '',
     '■ ' + attH, attT, '', L.note, '', CONFIG.SITE_URL].filter(function (x, i, a) { return !(x === '' && a[i - 1] === ''); }).join('\n');
 
   return {subject: subject, html: html, text: text};
@@ -1148,7 +1148,58 @@ function offerReply_(p) {
         (p.when ? '\n\n■ 着手できる時期\n' + s(p.when, 100) : '') + (p.price ? '\n\n■ 見積の目安\n' + s(p.price, 200) : '') + (msg ? '\n\n■ メッセージ\n' + msg : '') +
         '\n\n一覧（「工場への打診」タブ）: ' + f.sh.getParent().getUrl()});
   } catch (err) { console.error(err); }
+  if (a === 'accept') { try { offerShare_(f, {when: s(p.when, 100), price: s(p.price, 200), msg: msg}); } catch (err) { console.error(err); } }
   return {ok: true, state: a};
+}
+
+// 工場が「受ける」を選んだとき：その工場に依頼者のお名前・メール・電話を送り、依頼者に知らせる（Nori 2026-12-01「事業者が受ける場合のみ個人情報を共有する」）。
+// 1つの打診につき1回だけ（「履歴」に「連絡先を共有」）。工場のメールが分からない打診（人が送ったリンク）は、運営者に手で伝えてもらう。
+var SHARE_TEXT = {
+  ja: {subj: '【KATACHI】{co} が依頼を受けると返事しました（{id}）', hi: 'KATACHI をご利用いただきありがとうございます。', lead: '受付 {id} の見積の依頼に、{co} から「受ける」と返事がありました。',
+    when: '着手できる時期', price: '見積の目安', msg: 'メッセージ', mail: 'あなたのお名前・メール・電話を {co} にお伝えしました。このあとは {co} からこのメールアドレスに直接ご連絡が届きます。',
+    hand: '{co} へは、KATACHI の担当者があなたのお名前・ご連絡先をお伝えします。', note: 'まだ発注は決まっていません。見積の内容をご覧になってから決めてください。届かないときや困ったときは、このメールにご返信ください。'},
+  en: {subj: '[KATACHI] {co} has accepted your request ({id})', hi: 'Thank you for using KATACHI.', lead: '{co} has answered "Accept" to your quote request {id}.',
+    when: 'Can start', price: 'Estimate', msg: 'Message', mail: 'We have shared your name, email and phone number with {co}. {co} will contact you directly at this email address.',
+    hand: 'Our staff will pass your name and contact details to {co}.', note: 'Nothing is ordered yet. Please decide after you see the quote. If you hear nothing or need help, reply to this email.'},
+  zh: {subj: '【KATACHI】{co} 已回复接单（{id}）', hi: '感谢您使用 KATACHI。', lead: '{co} 已对您的报价委托 {id} 回复「接单」。',
+    when: '可开始时间', price: '报价参考', msg: '留言', mail: '我们已将您的姓名、邮箱和电话告知 {co}。之后 {co} 会直接联系此邮箱。',
+    hand: 'KATACHI 的工作人员会将您的姓名和联系方式告知 {co}。', note: '尚未下单。请看过报价后再决定。如未收到联系或有疑问，请回复此邮件。'}
+};
+function offerShare_(f, ans) {
+  var v = f.v, id = String(v[0]), co = String(v[1]), k = String(v[11]);
+  if (/連絡先を共有/.test(String(v[12] || ''))) return {ok: true, already: true};
+  var main = sheet_(), n = main.getLastRow() - 1, req = null;
+  if (n > 0) { var ids = main.getRange(2, 1, n, 1).getValues(); for (var i = ids.length - 1; i >= 0; i--) if (String(ids[i][0]) === id) { req = main.getRange(i + 2, 1, 1, HEAD.length).getValues()[0]; break; } }
+  if (!req) return {ok: false, error: 'request'};
+  var who = {name: String(req[5] || '').trim(), kind: String(req[6] || '').trim(), email: String(req[4] || '').trim(), tel: String(req[7] || '').trim(), lang: SHARE_TEXT[req[3]] ? String(req[3]) : 'ja'};
+  var files = String(req[15] || '') || /\d+件/.test(String(req[17] || ''));
+  var m = mailMap_()[co], to = m && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.email) ? m.email : '';
+  var now = new Date(), admin = CONFIG.ADMIN_EMAIL || Session.getEffectiveUser().getEmail();
+  var body = [co + ' ご担当者さま', '',
+    '「受ける」を選んでいただき、ありがとうございます。受付番号 ' + id + ' の依頼者のご連絡先をお送りします。',
+    'このあとは、依頼者に直接ご連絡ください（見積の内容・発注の条件は、貴社と依頼者で決めてください）。', '',
+    '■ 依頼者', 'お名前・会社名: ' + (who.name || '（記入なし）'), who.kind ? '区分: ' + who.kind : '', 'メール: ' + who.email, who.tel ? '電話: ' + who.tel : '',
+    '', '■ 依頼の要点', OFFER_URL + k,
+    files ? '\n写真・図面などの添付は、KATACHI から追ってお送りします。' : '', '',
+    '――――――――――', '送信者: KATACHI（' + MAIL_FROM_NAME + '）', '住所: ' + senderAddr_(), '運営者の情報: ' + CONFIG.SITE_URL + 'privacy/#operator', 'お問い合わせ: このメールにご返信ください'
+  ].filter(function (x, i, a) { return x !== '' || a[i - 1] !== ''; }).join('\n');
+  var sentCo = false;
+  if (to && who.email) { try { factorySend_(to, '【KATACHI】ご依頼者の連絡先（受付番号 ' + id + '）', body); sentCo = true; } catch (err) { console.error(err); } }
+  var L = SHARE_TEXT[who.lang], r = function (t) { return String(t).replace(/\{co\}/g, co).replace(/\{id\}/g, id); };
+  if (who.email) {
+    try {
+      MailApp.sendEmail({to: who.email, name: CONFIG.SERVICE_NAME, subject: r(L.subj), body: [L.hi, '', r(L.lead), '',
+        ans.when ? L.when + ': ' + ans.when : '', ans.price ? L.price + ': ' + ans.price : '', ans.msg ? L.msg + ': ' + ans.msg : '', '',
+        r(sentCo ? L.mail : L.hand), '', L.note, '', CONFIG.SITE_URL].filter(function (x, i, a) { return x !== '' || a[i - 1] !== ''; }).join('\n')});
+    } catch (err) { console.error(err); }
+  }
+  offerNote_(k, '連絡先を共有 ' + Utilities.formatDate(now, 'Asia/Tokyo', 'MM-dd HH:mm') + (sentCo ? '（' + to + ' にメール）' : '（工場のメールが無い：手で伝える）'));
+  try {
+    MailApp.sendEmail({to: admin, subject: '[KATACHI] 連絡先を共有' + (sentCo ? 'しました' : 'してください') + '：' + co + '（' + id + '）',
+      body: sentCo ? co + ' が受ける返事をしたので、依頼者のお名前・メール・電話をその会社（' + to + '）に送り、依頼者にも知らせました。' + (files ? '\n添付ファイルがあります。受付ファイルのフォルダを ' + co + ' に共有してください。' : '') + '\n\n---- 送った本文 ----\n' + body
+        : co + ' が受ける返事をしましたが、工場のメールが分かりません。依頼者のご連絡先を手で伝えてください（依頼者には「担当者がお伝えします」と知らせました）。\n\n' + body});
+  } catch (err) { console.error(err); }
+  return {ok: true, sent: sentCo};
 }
 
 // ---------- 見積の依頼を工場へメールで届ける（Nori 2026-11-15「依頼をメールで出せるところは、依頼を出せる作りにしてほしい」） ----------
@@ -1158,11 +1209,13 @@ function offerReply_(p) {
 //    「営業・広告のメールはお断り」のような表示があるページの会社には送らない（状態「営業お断りの表示」）。
 //    アドレスは公開リポジトリやサイトには載せない（このシートの中だけ）。状態を手で「送らない（手で止める）」にすれば送らない。
 // 2. 依頼者は見積の依頼で「メールのわかる会社にはKATACHIから届ける」を選んで送る（サイトは type:'mailable' で、届けられる会社名だけを聞く）。
-//    受付の確認メールに「◯社に送る」ボタン（サイトの ?send=鍵）が入り、押すと type:'rfqsend' でその会社に送る（本人のメールの確認と、送る意思の確認を兼ねる）。
+//    受付は送られたらすぐ、KATACHI の見積窓口（MAIL_FROM）からその会社に送る（Nori 2026-12-01「ペットと同じように、申し込みをうちのメールベースで送りつけよう」）。
+//    前の形（確認メールの「◯社に送る」ボタン ?send=鍵 → type:'rfqsend'）の鍵は、届いている確認メールのために残す。
 // 3. 工場に送るのは依頼の要点と打診リンク（/reply/）だけ。依頼者の名前・メール・電話・会社名・納品先は送らない（offerSummary_ と同じ）。
+//    工場が打診ページで「受ける」を選んだときだけ、その工場に依頼者のお名前・メール・電話を送り、依頼者にも知らせる（offerShare_。Nori 2026-12-01「事業者が受ける場合のみ個人情報を共有する」）。
 //    送った記録は「メール送信」タブと「工場への打診」タブに入り、運営者に控えが届く。工場が配信停止を押すと、その会社には以後送らない。
-// 4. 特定電子メール法の表示のため、送信者として依頼者のお名前（屋号可）と住所を必須で入れてもらい、メールの末尾に載せる（Nori 2026-11-15「じゃあそれは必須項目にしよう」）。
-//    KATACHI は取り次ぎとして名前と運営者情報のページを載せる。依頼者のメール・電話・納品先は送らない。
+// 4. 特定電子メール法の表示：送信者は KATACHI。名前と住所（スクリプトのプロパティ MAIL_SENDER_ADDR。リポジトリには書かない）・配信停止のリンクを末尾に載せる。
+//    MAIL_SENDER_ADDR が空のあいだはメールで送らない（サイトにも「メールで届く」を出さない）。
 //    止めたいときは MAIL_SEND を off にする。Gmail の1日の送信数（無料のアカウントは100通）を超えないよう、残りが少ないときは送らない。
 var MAIL_HEAD = ['会社名', '都道府県', '公式サイト', 'メール', '見つけたページ', '状態', '確認日', 'メモ',
   'フォーム', 'フォームのページ', 'フォームの項目', '外部フォーム', '連絡手段', 'カテゴリ'];
@@ -1420,16 +1473,9 @@ function contactTally() {
 }
 
 // 送信者の表示（特定電子メール法）が入っていて、止めていないときだけ送る
-function mailOn_() { return prop_('MAIL_SEND') !== 'off'; }
-// 送信者（依頼者）のお名前と住所。どちらも無ければ送らない
-function mailSender_(p) {
-  var x = p && p.mail_sender || {}, cl = function (v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n); };
-  var o = {name: cl(x.name, 80), addr: cl(x.addr, 160)};
-  return o.name.length >= 2 && o.addr.length >= 6 ? o : null;
-}
-function senderMemo_(o) { return '送信者: ' + o.name + '｜住所: ' + o.addr; }
-function senderOf_(memo) { var m = String(memo || '').match(/送信者: (.*?)｜住所: (.*)$/); return m ? {name: m[1], addr: m[2]} : null; }
-
+function mailOn_() { return prop_('MAIL_SEND') !== 'off' && !!senderAddr_(); }
+// 特定電子メール法の送信者の住所（KATACHI の運営者）。スクリプトのプロパティ MAIL_SENDER_ADDR
+function senderAddr_() { return String(prop_('MAIL_SENDER_ADDR') || '').trim(); }
 // 会社名 → {row, email, state, page}
 function mailMap_() {
   var sh = mailTab_(), n = sh.getLastRow() - 1, out = {};
@@ -1448,11 +1494,9 @@ function mailable_(p) {
   return {ok: true, on: true, names: names, max: MAIL_CFG.PER_REQUEST};
 }
 
-// 見積の依頼を受けたとき: メールで届ける会社を「メール送信」タブに「依頼者の確認待ち」で入れ、確認の鍵を返す
+// 見積の依頼を受けたとき: メールで届ける会社を「メール送信」タブに「送信待ち」で入れ、鍵を返す（すぐ mailDeliver_ で送る）
 function mailPrepare_(id, p, email) {
   if (!mailOn_()) return null;
-  var snd = mailSender_(p);
-  if (!snd) return null;
   var team = {}; (p.team || []).forEach(function (t) { if (t && t.company && (!t.country || t.country === 'JP')) team[String(t.company)] = 1; });
   var map = mailMap_(), names = [];
   [].concat(p.mail || []).forEach(function (n) { n = String(n); if (team[n] && mailUsable_(map[n]) && names.indexOf(n) < 0) names.push(n); });
@@ -1460,13 +1504,12 @@ function mailPrepare_(id, p, email) {
   if (!names.length) return null;
   if (!limit_('mr' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, email.toLowerCase())).slice(0, 12), MAIL_CFG.PER_REQUESTER_DAY)) return {names: [], over: true};
   var key = offerKey_(), now = new Date(), sh = sendTab_();
-  sh.getRange(sh.getLastRow() + 1, 1, names.length, SEND_HEAD.length).setValues(names.map(function (n) { return [id, n, map[n].email, '依頼者の確認待ち', key, now, '', '', senderMemo_(snd)].map(safe_); }));
-  return {key: key, names: names, url: CONFIG.SITE_URL + '?send=' + key, preview: factoryMail_(id, names[0], OFFER_URL + '（会社ごとのリンク）', CONFIG.SITE_URL + 'reply/?k=…&stop=1', map[names[0]].page, snd).body};
+  sh.getRange(sh.getLastRow() + 1, 1, names.length, SEND_HEAD.length).setValues(names.map(function (n) { return [id, n, map[n].email, '送信待ち', key, now, '', '', ''].map(safe_); }));
+  return {key: key, names: names};
 }
 
 // 工場に届くメール（日本の会社だけに送るので日本語）
-function factoryMail_(id, company, link, stop, page, snd) {
-  snd = snd || {name: '', addr: ''};
+function factoryMail_(id, company, link, stop, page) {
   var q = offerSummary_(id), L = [];
   var add = function (k, v, n) { v = String(v || '').trim(); if (v) L.push(k + ': ' + clip_(v, n || 300)); };
   add('製品の概要', q.summary, 600); add('段階と数量', q.qty); add('希望の時期', q.due);
@@ -1490,12 +1533,12 @@ function factoryMail_(id, company, link, stop, page, snd) {
     '■ お返事のお願い',
     'お受けできそうか、下のページで「受ける・質問する・断る」をお選びください（1分ほど・登録は不要です）。',
     link, 'このメールへの返信でもかまいません。', '',
-    '・依頼者のメールアドレス・電話番号は、受けていただけると決まってから KATACHI がお伝えします。',
+    '・依頼者のお名前・メールアドレス・電話番号は、上のページで「受ける」を選んでいただいたときに、このメールアドレスへお送りします。',
     '・まだ発注は決まっていません。見積をご覧になってから、依頼者が依頼先を決めます。', '',
     '――――――――――',
-    'このメールは、貴社のウェブサイトに掲載されているメールアドレス宛てに、KATACHI の利用者の依頼を取り次いでお送りしています。' + (page ? '\n（掲載ページ: ' + page + '）' : ''),
+    'このメールは、貴社のウェブサイトに掲載されているメールアドレス宛てに、KATACHI の利用者からの見積のご相談をお送りしています。' + (page ? '\n（掲載ページ: ' + page + '）' : ''),
     '今後 KATACHI からの依頼のメールが不要な場合は、こちらからお知らせください。以後はお送りしません。', stop, '',
-    '送信者（依頼者）: ' + snd.name, '住所: ' + snd.addr, '取り次ぎ: KATACHI（運営者の情報 ' + CONFIG.SITE_URL + 'privacy/#operator ）', 'お問い合わせ: このメールにご返信ください'].join('\n');
+    '送信者: KATACHI（' + MAIL_FROM_NAME + '）', '住所: ' + senderAddr_(), '運営者の情報: ' + CONFIG.SITE_URL + 'privacy/#operator', 'お問い合わせ: このメールにご返信ください'].join('\n');
   return {subject: '【KATACHI】見積のご相談' + (sum ? '：' + sum : '') + '（受付番号 ' + id + '）', body: body};
 }
 
@@ -1513,10 +1556,16 @@ function factorySend_(to, subject, body) {
   return MailApp.sendEmail(o);
 }
 
-// 依頼者が確認メールのボタンを押したとき: 「依頼者の確認待ち」の会社にメールを送る
+// 前の形：依頼者が確認メールのボタンを押したとき（2026-12-01 より前の確認メール。いまは送られたらすぐ mailDeliver_）
 function rfqSend_(p) {
   if (!limit_('rs', 500)) return {ok: false, error: 'busy'};
-  var k = String(p.k || '');
+  return mailDeliver_(p.k);
+}
+
+// 「送信待ち」（前の形は「依頼者の確認待ち」）の会社にメールを送る
+var MAIL_WAIT = ['送信待ち', '依頼者の確認待ち'];
+function mailDeliver_(k) {
+  k = String(k || '');
   if (!/^[A-Za-z0-9]{24}$/.test(k)) return {ok: false, error: 'key'};
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return {ok: false, error: 'busy'};
@@ -1528,23 +1577,22 @@ function rfqSend_(p) {
     if (!rows.length) return {ok: false, error: 'key'};
     var id = String(rows[0].r[0]);
     var done = rows.filter(function (x) { return x.r[3] === '送信済み'; }).map(function (x) { return String(x.r[1]); });
-    var wait = rows.filter(function (x) { return x.r[3] === '依頼者の確認待ち'; });
+    var wait = rows.filter(function (x) { return MAIL_WAIT.indexOf(x.r[3]) >= 0; });
     if (!wait.length) return {ok: true, id: id, sent: done, already: true, skipped: rows.filter(function (x) { return x.r[3] !== '送信済み'; }).map(function (x) { return String(x.r[1]); })};
     if (!mailOn_()) return {ok: false, error: 'off'};
     var made = rows[0].r[5] instanceof Date ? rows[0].r[5].getTime() : 0;
-    if (Date.now() - made > MAIL_CFG.KEY_DAYS * 864e5) return {ok: false, error: 'expired', id: id};
+    if (wait[0].r[3] === '依頼者の確認待ち' && Date.now() - made > MAIL_CFG.KEY_DAYS * 864e5) return {ok: false, error: 'expired', id: id};
     var map = mailMap_(), sent = [], skipped = [], now = new Date(), copy = [];
     wait.forEach(function (x) {
       var name = String(x.r[1]), m = map[name], why = '';
-      if (!senderOf_(x.r[8])) why = '送れない：送信者の名前・住所が無い';
-      else if (!mailUsable_(m)) why = '送れない：' + (m ? m.state : '工場のメールに無い');
+      if (!mailUsable_(m)) why = '送れない：' + (m ? m.state : '工場のメールに無い');
       else if (m.email !== String(x.r[2])) why = '送れない：アドレスが変わった';
       else if (MailApp.getRemainingDailyQuota() <= MAIL_CFG.RESERVE) why = '送れない：今日のメールの上限';
       else if (!limit_('md', MAIL_CFG.DAILY)) why = '送れない：今日の工場へのメールの上限';
       else if (!limit_('mc' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, name)).slice(0, 12), MAIL_CFG.PER_COMPANY_DAY)) why = '送れない：この会社に今日は送った';
       if (why) { sh.getRange(x.i, 4).setValue(why); skipped.push(name); return; }
       var link = offerEnsure_(id, name, ''), kk = link.split('k=')[1];
-      var mail = factoryMail_(id, name, link, CONFIG.SITE_URL + 'reply/?k=' + kk + '&stop=1', m.page, senderOf_(x.r[8]));
+      var mail = factoryMail_(id, name, link, CONFIG.SITE_URL + 'reply/?k=' + kk + '&stop=1', m.page);
       try {
         factorySend_(m.email, mail.subject, mail.body);
         sh.getRange(x.i, 4, 1, 5).setValues([['送信済み', k, x.r[5], now, link]]);
@@ -1555,7 +1603,7 @@ function rfqSend_(p) {
     });
     try {
       MailApp.sendEmail({to: CONFIG.ADMIN_EMAIL || Session.getEffectiveUser().getEmail(), subject: '[KATACHI] 工場へメールで送りました ' + id + '（' + sent.length + '社）',
-        body: '受付 ' + id + ' の依頼者が確認メールのボタンを押し、次の会社にメールで依頼を送りました（控え）。\n\n' + copy.join('\n') +
+        body: '受付 ' + id + ' の依頼を、KATACHI から次の会社にメールで送りました（控え）。依頼者のお名前・連絡先は、会社が「受ける」を選んだときだけ自動でその会社に送ります。\n\n' + copy.join('\n') +
           (skipped.length ? '\n\n送れなかった会社（手で打診してください）: ' + skipped.join('、') : '') + '\n\n記録（「メール送信」「工場への打診」タブ）: ' + sh.getParent().getUrl()});
     } catch (err) { console.error(err); }
     return {ok: true, id: id, sent: done.concat(sent), skipped: skipped};

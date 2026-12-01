@@ -52,19 +52,20 @@ const sheet=rows=>({rows,getLastRow:()=>rows.length,getLastColumn:()=>rows[0].le
 const other=['用途・使う人: 店頭での販売','材質（記号）: おまかせ（工場の提案で）','納品先: 大阪府大阪市北区1-2-3','写真・動画・図面: logo.png'].join('\n');
 const main=sheet([ctx.HEAD,['K1',new Date(),'見積の依頼','ja','a@example.com','山田商店 / 山田','個人','090-1111-2222','トートを作りたい','トートバッグ 綿 100個','100個','2027年3月まで','縫製: A社','',other,'logo.png','未対応','1件']]);
 ctx.sheet_=()=>main;
-const props={};const SND={name:'送信者テスト',addr:'東京都テスト区1-1'};
+const props={MAIL_SENDER_ADDR:'東京都テスト区1-1'};
 ctx.PropertiesService={getScriptProperties:()=>({getProperty:k=>props[k]||null,setProperty:(k,v)=>{props[k]=v}})};
-const fm=ctx.factoryMail_('K1','株式会社テスト縫製','https://katachi.shiokonbu.com/reply/?k=AAA','https://katachi.shiokonbu.com/reply/?k=AAA&stop=1','https://t.jp/contact/',SND);
+const fm=ctx.factoryMail_('K1','株式会社テスト縫製','https://katachi.shiokonbu.com/reply/?k=AAA','https://katachi.shiokonbu.com/reply/?k=AAA&stop=1','https://t.jp/contact/');
 ok('本文に要点と打診リンク',/トートバッグ 綿 100個/.test(fm.body)&&/reply\/\?k=AAA\n/.test(fm.body)&&/用途・使う人: 店頭での販売/.test(fm.body),fm.body);
 ok('依頼者のメール・電話・納品先・ファイル名は入らない',!/example\.com|090|山田|大阪府|logo\.png/.test(fm.body+fm.subject),fm.body);
-ok('送信者の名前・住所・配信停止・掲載ページ（特定電子メール法の表示）',/送信者（依頼者）: 送信者テスト/.test(fm.body)&&/取り次ぎ: KATACHI/.test(fm.body)&&/住所: 東京都テスト区1-1/.test(fm.body)&&/stop=1/.test(fm.body)&&/t\.jp\/contact/.test(fm.body));
+ok('送信者は KATACHI・住所・配信停止・掲載ページ（特定電子メール法の表示）',/送信者: KATACHI（KATACHI 見積窓口）/.test(fm.body)&&/住所: 東京都テスト区1-1/.test(fm.body)&&/stop=1/.test(fm.body)&&/t\.jp\/contact/.test(fm.body)&&!/依頼者）:/.test(fm.body),fm.body);
+ok('依頼者の連絡先は「受ける」を選んだときに送ると書く',/「受ける」を選んでいただいたときに/.test(fm.body));
 ok('おまかせの項目は「ご提案ください」に',/決まっていない点（ご提案ください）\n材質/.test(fm.body)&&!/材質（記号）: おまかせ/.test(fm.body),fm.body);
 ok('件名に受付番号',/K1/.test(fm.subject)&&/^【KATACHI】見積のご相談/.test(fm.subject),fm.subject);
-const ms={names:['株式会社テスト縫製','B工業'],url:'https://katachi.shiokonbu.com/?send=XYZ',preview:fm.body};
+const ms={names:['株式会社テスト縫製','B工業']};
 const rm=ctx.buildReplyMail_('K1',{type:'rfq',lang:'ja',team:[]},{'f-sum':'トート'},ms);
-ok('確認メールに「2社にメールで送る」ボタンと見本',/2社にメールで送る/.test(rm.html)&&/send=XYZ/.test(rm.html)&&/send=XYZ/.test(rm.text)&&/1社目の見本/.test(rm.text));
-ok('送る会社がなければボタンなし',!/send=/.test(ctx.buildReplyMail_('K1',{type:'rfq',lang:'en',team:[]},{},null).html));
-ok('英語・中国語の確認メールも出る',/Email 2 companies/.test(ctx.buildReplyMail_('K1',{type:'rfq',lang:'en',team:[]},{},ms).html)&&/2家公司/.test(ctx.buildReplyMail_('K1',{type:'rfq',lang:'zh',team:[]},{},ms).html));
+ok('確認メールに「2社に KATACHI からメールで送りました」（ボタンは無い）',/2社に KATACHI からメールで送りました/.test(rm.html)&&/株式会社テスト縫製、B工業/.test(rm.text)&&!/send=/.test(rm.html+rm.text),rm.text);
+ok('送った会社がなければその枠なし',!/メールで送りました/.test(ctx.buildReplyMail_('K1',{type:'rfq',lang:'ja',team:[]},{},null).html));
+ok('英語・中国語の確認メールも出る',/KATACHI emailed 2 companies/.test(ctx.buildReplyMail_('K1',{type:'rfq',lang:'en',team:[]},{},ms).html)&&/2家公司/.test(ctx.buildReplyMail_('K1',{type:'rfq',lang:'zh',team:[]},{},ms).html));
 
 // ---- 送る流れ（確認待ち→送信済み、2回押しても1回だけ、お断り・停止の会社には送らない） ----
 const tabs={'工場のメール':sheet([ctx.MAIL_HEAD,['株式会社テスト縫製','大阪府','https://t.jp/','info@t.jp','https://t.jp/contact/','送れる','2026-11-15',''],['B工業','東京都','https://b.jp/','info@b.jp','https://b.jp/','営業お断りの表示','2026-11-15',''],['C製作所','東京都','https://c.jp/','info@c.jp','https://c.jp/','送れる','2026-11-15','']]),
@@ -78,12 +79,14 @@ ctx.Session={getEffectiveUser:()=>({getEmail:()=>'admin@x'})};
 const sent=[];ctx.MailApp={getRemainingDailyQuota:()=>90,sendEmail:o=>sent.push(o)};
 const av=ctx.mailable_({names:['株式会社テスト縫製','B工業','D社']});
 ok('mailable: 送れる会社の名前だけ（アドレスは返さない）',av.on&&JSON.stringify(av.names)==='["株式会社テスト縫製"]'&&!JSON.stringify(av).includes('@'),av);
-const prep=ctx.mailPrepare_('K1',{mail:['株式会社テスト縫製','B工業','C製作所'],team:[{company:'株式会社テスト縫製',country:'JP'},{company:'B工業',country:'JP'}],mail_sender:SND},'a@example.com');
-ok('送信者の名前・住所が無ければ準備しない',ctx.mailPrepare_('K9',{mail:['株式会社テスト縫製'],team:[{company:'株式会社テスト縫製'}],mail_sender:{name:'山',addr:''}},'z@x.jp')===null);
-ok('準備: 依頼の送り先に入っていて送れる会社だけ（C製作所は送り先でない、B工業はお断り）',JSON.stringify(prep.names)==='["株式会社テスト縫製"]'&&tabs['メール送信'].rows.length===2&&tabs['メール送信'].rows[1][3]==='依頼者の確認待ち',prep);
+delete props.MAIL_SENDER_ADDR;
+ok('送信者の住所（MAIL_SENDER_ADDR）が無いあいだはメールで送らない',ctx.mailable_({names:['株式会社テスト縫製']}).on===false&&ctx.mailPrepare_('K9',{mail:['株式会社テスト縫製'],team:[{company:'株式会社テスト縫製'}]},'z@x.jp')===null);
+props.MAIL_SENDER_ADDR='東京都テスト区1-1';
+const prep=ctx.mailPrepare_('K1',{mail:['株式会社テスト縫製','B工業','C製作所'],team:[{company:'株式会社テスト縫製',country:'JP'},{company:'B工業',country:'JP'}]},'a@example.com');
+ok('準備: 依頼の送り先に入っていて送れる会社だけ（C製作所は送り先でない、B工業はお断り）。依頼者の名前・住所は要らない',JSON.stringify(prep.names)==='["株式会社テスト縫製"]'&&tabs['メール送信'].rows.length===2&&tabs['メール送信'].rows[1][3]==='送信待ち',prep);
 const k=prep.key;
-const r1=ctx.rfqSend_({k});
-ok('押すと送る',r1.ok&&JSON.stringify(r1.sent)==='["株式会社テスト縫製"]'&&sent.filter(m=>m.to==='info@t.jp').length===1,r1);
+const r1=ctx.mailDeliver_(k);
+ok('ボタンを待たずに送る',r1.ok&&JSON.stringify(r1.sent)==='["株式会社テスト縫製"]'&&sent.filter(m=>m.to==='info@t.jp').length===1,r1);
 ok('記録: 送信済み・打診リンク・打診タブ',tabs['メール送信'].rows[1][3]==='送信済み'&&/reply\/\?k=/.test(tabs['メール送信'].rows[1][7])&&tabs['工場への打診'].rows.length===2);
 ok('運営者に控え（本文つき）',sent.some(m=>m.to==='admin@x'&&/控え/.test(m.body)&&/1社目に送った本文/.test(m.body)));
 ok('差出人が無いときも名前は「KATACHI 見積窓口」',sent.find(m=>m.to==='info@t.jp').name==='KATACHI 見積窓口');
@@ -98,21 +101,37 @@ ok('差出人が無いときも名前は「KATACHI 見積窓口」',sent.find(m=
 { const g1=ctx.runGuard_('collectMail',330),g2=ctx.runGuard_('collectMail',330);g1.done();const g3=ctx.runGuard_('collectMail',330);
   ok('アドレス集めは同時に2つ動かない・終われば次が動く（スクリプトの鍵は持ち続けない）',g1&&g2===null&&g3);g3.done(); }
 const r2=ctx.rfqSend_({k});
-ok('2回押しても送り直さない',r2.ok&&r2.already&&sent.filter(m=>m.to==='info@t.jp').length===1,r2);
+ok('前の形のボタンを押しても送り直さない',r2.ok&&r2.already&&sent.filter(m=>m.to==='info@t.jp').length===1,r2);
 ok('知らない鍵',ctx.rfqSend_({k:'x'.repeat(24)}).error==='key'&&ctx.rfqSend_({k:'../'}).error==='key');
 props.MAIL_SEND='off';
-ok('MAIL_SEND=off で止まる',ctx.mailable_({names:['株式会社テスト縫製']}).on===false&&ctx.mailPrepare_('K2',{mail:['株式会社テスト縫製'],team:[{company:'株式会社テスト縫製'}],mail_sender:SND},'b@x.jp')===null);
+ok('MAIL_SEND=off で止まる',ctx.mailable_({names:['株式会社テスト縫製']}).on===false&&ctx.mailPrepare_('K2',{mail:['株式会社テスト縫製'],team:[{company:'株式会社テスト縫製'}]},'b@x.jp')===null);
 delete props.MAIL_SEND;
-ok('送ったメールの末尾に依頼者の名前・住所',sent.some(m=>m.to==='info@t.jp'&&/送信者（依頼者）: 送信者テスト\n住所: 東京都テスト区1-1/.test(m.body)));
+ok('送ったメールに依頼者のメール・電話・名前は入らない',sent.filter(m=>m.to==='info@t.jp').every(m=>!/a@example\.com|090-1111|山田/.test(m.body+m.subject)));
+{ // ---- 工場が「受ける」を選んだら、その工場に依頼者の連絡先を送り、依頼者に知らせる ----
+  const kk=tabs['工場への打診'].rows[1][11],n0=sent.length;
+  const ra=ctx.offerReply_({k:kk,answer:'accept',when:'来月から',price:'10万円前後',msg:'型の確認をしたい'});
+  const toCo=sent.slice(n0).find(m=>m.to==='info@t.jp'),toReq=sent.slice(n0).find(m=>m.to==='a@example.com');
+  ok('受ける→工場に依頼者のお名前・メール・電話',ra.ok&&toCo&&/山田商店 \/ 山田/.test(toCo.body)&&/a@example\.com/.test(toCo.body)&&/090-1111-2222/.test(toCo.body)&&/受付番号 K1/.test(toCo.subject),toCo);
+  ok('受ける→工場へのメールに納品先は入らない・添付は追って送る',toCo&&!/大阪府大阪市/.test(toCo.body)&&/追ってお送りします/.test(toCo.body));
+  ok('受ける→依頼者に知らせる（時期・目安・メッセージ）',toReq&&/株式会社テスト縫製/.test(toReq.subject)&&/来月から/.test(toReq.body)&&/10万円前後/.test(toReq.body)&&/直接ご連絡/.test(toReq.body),toReq);
+  ok('運営者に控え（添付の共有を頼む）',sent.slice(n0).some(m=>m.to==='admin@x'&&/連絡先を共有しました/.test(m.subject)&&/フォルダ/.test(m.body)));
+  ok('履歴に「連絡先を共有」',/連絡先を共有/.test(tabs['工場への打診'].rows[1][12]));
+  const n1=sent.length;ctx.offerReply_({k:kk,answer:'accept',when:'再来月'});
+  ok('もう一度「受ける」を押しても、連絡先は送り直さない',!sent.slice(n1).some(m=>m.to==='info@t.jp'||m.to==='a@example.com'));
+  const n2=sent.length;const kq=ctx.offerEnsure_('K1','E社（メール不明）','').split('k=')[1];ctx.offerReply_({k:kq,answer:'question',msg:'材料は？'});
+  ok('質問・断るでは連絡先を送らない',!sent.slice(n2).some(m=>/a@example\.com/.test(m.body)&&m.to!=='admin@x'));
+  const n3=sent.length;ctx.offerReply_({k:kq,answer:'accept'});
+  ok('メールの分からない工場が受けた→運営者に手で伝えるよう頼む・依頼者には担当者が伝えると知らせる',sent.slice(n3).some(m=>m.to==='admin@x'&&/してください/.test(m.subject))&&sent.slice(n3).some(m=>m.to==='a@example.com'&&/担当者が/.test(m.body)));
+}
 // 配信停止
 const kk=tabs['工場への打診'].rows[1][11];
 const st=ctx.offerReply_({k:kk,answer:'stop'});
 ok('配信停止を押すと、その会社には送らない',st.ok&&tabs['工場のメール'].rows[1][5]==='送らない（配信停止）'&&ctx.mailable_({names:['株式会社テスト縫製']}).names.length===0,st);
 // 確認待ちの間に会社が止めた
-const p2=ctx.mailPrepare_('K3',{mail:['C製作所'],team:[{company:'C製作所',country:'JP'}],mail_sender:SND},'c@x.jp');
+const p2=ctx.mailPrepare_('K3',{mail:['C製作所'],team:[{company:'C製作所',country:'JP'}]},'c@x.jp');
 tabs['工場のメール'].rows[3][5]='送らない（手で止める）';
-const r3=ctx.rfqSend_({k:p2.key});
-ok('確認待ちの間に止めた会社には送らない',r3.ok&&!r3.sent.length&&r3.skipped[0]==='C製作所'&&!sent.some(m=>m.to==='info@c.jp'),r3);
+const r3=ctx.mailDeliver_(p2.key);
+ok('送る前に止めた会社には送らない',r3.ok&&!r3.sent.length&&r3.skipped[0]==='C製作所'&&!sent.some(m=>m.to==='info@c.jp'),r3);
 // ---- 連絡手段まとめ ----
 { const H=ctx.MAIL_HEAD,row=(n,st,f,it,k,c)=>[n,'東京都','https://'+n+'.jp/','','',st,'2026-11-15','',f,'',it,'',k,c];
   const mt=sheet([H,row('a','送れる','あり','会社名、お名前、数量・ロット','両方','金属切削'),row('b','送れる','なし','','メールのみ','金属切削'),row('c','見つからない','あり','お名前、自由記述','フォームのみ','化粧品'),
