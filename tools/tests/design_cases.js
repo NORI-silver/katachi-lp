@@ -26,7 +26,7 @@ const cases=[
 ];
 (async()=>{const b=await chromium.launch();let ok=0;const rows=[];
   for(const [name,text,exp,has] of cases){const c=await b.newContext({viewport:{width:390,height:844}});
-    await c.addInitScript(()=>localStorage.setItem('katachi-lang',JSON.stringify({lang:'ja'})));
+    await c.addInitScript(()=>(localStorage.setItem('katachi-lang',JSON.stringify({lang:'ja'})),sessionStorage.setItem('katachi-inp','free')));
     await c.route(/script\.google\.com|googletagmanager|google-analytics/,r=>r.fulfill({status:200,contentType:'application/json',body:'{"ok":false}'}));
     const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(base);
     await p.fill('#idea',text);await p.evaluate(()=>document.querySelector('#idea').form.requestSubmit());
@@ -40,7 +40,7 @@ const cases=[
   /* トップの「アイデアから」で書いて「はじめる」を押すと、②に設計の相談先か、見積を頼む工場の一覧が出る（Nori 2026-11-15「相談会社一覧 もしくは 見積もり依頼工場一覧が出てくる」） */
   const top=[['ボタン：スロープ','家庭用プールに犬が入れるスロープを1台作りたい。大型犬2頭が乗る','fab'],['ボタン：クッキー（設計の箱は出さず、ひとこと）','オリジナルのクッキーを1000個つくりたい','none'],['ボタン：犬の車椅子（メーカーが設計から）','老犬の車椅子を1台作りたい','none']];
   for(const [name,text,exp] of top){const c=await b.newContext({viewport:{width:390,height:844}});
-    await c.addInitScript(()=>localStorage.setItem('katachi-lang',JSON.stringify({lang:'ja'})));
+    await c.addInitScript(()=>(localStorage.setItem('katachi-lang',JSON.stringify({lang:'ja'})),sessionStorage.setItem('katachi-inp','free')));
     await c.route(/script\.google\.com|googletagmanager|google-analytics/,r=>r.fulfill({status:200,contentType:'application/json',body:'{"ok":false}'}));
     const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(base);
     await p.fill('#idea',text);await p.click('#cmp button.pri');
@@ -48,7 +48,7 @@ const cases=[
     const r=await p.evaluate(()=>{const on=document.querySelector('#mDesign [data-dst][aria-pressed=true]');const h=document.querySelector('.stepnow');return {hash:location.hash,got:on?on.dataset.dst:h&&!/設計/.test(h.textContent)?'none':null}});
     const pass=r.hash==='#co'&&r.got===exp&&!errs.length;if(pass)ok++;
     console.log(`${pass?'○':'×'} ${name}: 期待=${exp} 結果=${r.got} ${r.hash}${errs.length?' ERR '+errs.join(' | '):''}`);await c.close()}
-  {const c=await b.newContext({viewport:{width:390,height:844}});await c.addInitScript(()=>localStorage.setItem('katachi-lang',JSON.stringify({lang:'ja'})));
+  {const c=await b.newContext({viewport:{width:390,height:844}});await c.addInitScript(()=>(localStorage.setItem('katachi-lang',JSON.stringify({lang:'ja'})),sessionStorage.setItem('katachi-inp','free')));
     await c.route(/script\.google\.com|googletagmanager|google-analytics/,r=>r.fulfill({status:200,contentType:'application/json',body:'{"ok":false}'}));
     const p=await c.newPage();await p.goto(base);const n=await p.$$eval('.hasdw [data-start="draw"]',x=>x.length)+await p.$$eval('#cmp',x=>x.length);await p.fill('#idea','家庭用プールに犬が入れるスロープを1台作りたい');await p.click('#cmp button.pri');await p.waitForTimeout(800);
     const h=await p.evaluate(()=>location.hash);const pass=n===2&&h==='#co';if(pass)ok++;console.log(`${pass?'○':'×'} 入口は入力欄＋図面の「ある／ない」・「相談を始める」は②（一覧）へ: 入口=${n} ${h}`);await c.close()}

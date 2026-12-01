@@ -1308,6 +1308,39 @@ body::before{background:#fff}
 @media (max-width:600px){.cq{padding:var(--s5)}.cq .stepnow{font-size:22px}.cqch{grid-template-columns:minmax(0,1fr)}.cqch button{min-height:48px}}
 /* 作例から選ぶ（#ideas） */
 .ideapg{max-width:1160px;padding:var(--s10) 0 var(--s16)}.ideapg .mback{margin:0 0 var(--s4)}.ideapg .ideas{padding-top:0}
+/* 最初の画面の選択式（2026-12-01 Nori「基本選択式にして」）。1問ずつ大きなボタン、自由記述はベータのタブ */
+.itabs{display:grid;grid-template-columns:1fr 1fr;background:var(--panel2);border-radius:var(--r);padding:3px;gap:2px;margin:0 0 var(--s5)}
+.itabs button{min-height:var(--tap);border-radius:10px;font-size:var(--t-md);font-weight:600;color:var(--mute);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.itabs button[aria-selected="true"]{background:#fff;color:var(--fg);font-weight:700;box-shadow:var(--sh-1)}
+.beta{font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 7px;border-radius:var(--r-pill);border:1px solid var(--line2);color:var(--mute);background:#fff}
+.betan{margin:0 0 var(--s4);font-size:var(--t-sm);color:var(--mute)}
+.pk{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4)}.pk>*{min-width:0}
+.pktop{display:flex;align-items:center;gap:var(--s3)}.pkn{font-size:var(--t-xs);color:var(--mute);white-space:nowrap}
+.pkbar{flex:1;height:4px;background:var(--panel2);border-radius:var(--r-pill);overflow:hidden}.pkbar i{display:block;height:100%;background:var(--ice);border-radius:inherit;min-width:4px}
+.pkq{font-size:var(--t-xl);line-height:1.4;outline:0}
+.pkcats{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--s2)}
+.pkcat{display:grid;gap:2px;text-align:left;min-height:64px;padding:12px 14px;border:1px solid var(--line2);border-radius:var(--r);background:#fff}
+.pkcat b{font-size:var(--t-md)}.pkcat small{font-size:var(--t-xs);color:var(--mute);line-height:1.5}
+.pkopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:var(--s2)}
+.pkopt{min-height:52px;padding:10px 16px;border:1px solid var(--line2);border-radius:var(--r);background:#fff;font-size:var(--t-md);text-align:left;line-height:1.4}
+.pkopt.soft{color:var(--mute);border-style:dashed}
+.pkcat:hover,.pkopt:hover{border-color:var(--ice);background:var(--accent-bg)}
+.pkcat[aria-pressed="true"],.pkopt[aria-pressed="true"]{border-color:var(--ice);box-shadow:inset 0 0 0 1px var(--ice);background:var(--accent-bg)}
+.pkown{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}.pkown label{font-size:var(--t-sm);font-weight:700}
+.pkownr{display:flex;gap:var(--s2)}.pkownr input{flex:1;min-width:0;min-height:var(--tap);padding:0 12px;border:1px solid var(--line2);border-radius:var(--r-sm);font-size:16px;background:#fff}
+.pkchips{display:flex;flex-wrap:wrap;gap:6px;padding-top:var(--s3);border-top:1px solid var(--line)}
+.pkc{display:inline-flex;align-items:baseline;gap:6px;min-height:34px;padding:4px 12px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--panel2);font-size:var(--t-sm);text-align:left}
+.pkc small{color:var(--mute);font-size:var(--t-xs)}.pkc:hover{border-color:var(--fg)}
+.pksum{margin:0;display:grid;border-top:1px solid var(--line)}
+.pksum div{display:grid;grid-template-columns:7em minmax(0,1fr);gap:var(--s3);align-items:center;padding:var(--s2) 0;border-bottom:1px solid var(--line)}
+.pksum dt{font-size:var(--t-sm);color:var(--mute)}.pksum dd{margin:0}
+.pkedit{text-align:left;font-size:var(--t-md);font-weight:600;min-height:36px;width:100%;border-radius:6px}
+.pkedit{display:flex;justify-content:space-between;align-items:center;gap:8px}.pkedit small{font-size:var(--t-xs);font-weight:500;color:var(--ice);white-space:nowrap}
+.pknote{display:grid;gap:6px}.pknote span{font-size:var(--t-sm);font-weight:700}
+.pknote textarea{width:100%;min-height:64px;padding:10px 12px;border:1px solid var(--line2);border-radius:var(--r-sm);font-size:16px;resize:vertical;background:#fff}
+.pkgo{display:flex;gap:var(--s2);align-items:stretch}.pkgo .btn.pri{flex:1;justify-content:center}
+.pkhint{margin:0;font-size:var(--t-sm);color:var(--mute)}
+@media (max-width:600px){.hero .sub.pks,.betan{display:none}.pkq{font-size:19px}.pkcats{grid-template-columns:1fr 1fr}.pkcat{padding:10px 12px}.pkopts{grid-template-columns:minmax(0,1fr)}.pkopt{min-height:48px}.pksum div{grid-template-columns:5.5em minmax(0,1fr)}}
 /* 最初の画面：図面の有無と、書き方のガイド（2026-11-15 Nori「ない場合のガイドがかなり重要」） */
 .hasdw{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);flex-wrap:wrap;margin:0 0 var(--s6);padding-bottom:var(--s5);border-bottom:1px solid var(--line)}
 .hdq{font-size:var(--t-md);font-weight:700}
@@ -1525,7 +1558,7 @@ function bindFolds(){S.folds=S.folds||{};$$('details[data-fold]').forEach(d=>d.o
 const EX=[['collar','自社ブランドの犬用健康首輪'],['mimamori','介護向け見守りセンサー 100個'],['bike','自社商品の防水自転車ライト']];
 function renderHome(){
   $('#dock').innerHTML='';
-  const G=S.mode==='guided',DR=S.start==='draw';
+  const G=S.mode==='guided',DR=S.start==='draw',PK=!G&&!DR&&S.inp==='pick';
   const ARW='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const CLIP='<svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 4.5 5.8 9.2a1.5 1.5 0 0 0 2.1 2.1l5-5a3 3 0 0 0-4.2-4.2l-5 5a4.5 4.5 0 0 0 6.4 6.4l4.2-4.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
   /* トップの主役は入力欄ひとつ（Nori 2026-11-15 全面リニューアル指示書「最初の画面でユーザーに求める行動は一つ」）。
@@ -1534,33 +1567,37 @@ function renderHome(){
   <section class="hero gut"><div class="wrap">
     ${G?'':stepBar(1)}
     <h1>${G?'選んで、<br>工場を探す。':'作りたいものを、<br>カタチに。'}</h1>
-    <p class="sub">${G?'ノベルティ・部品・袋物など、型が決まっているものは、選ぶだけで対応できる会社が見つかります。':DR?'図面・3Dデータ・仕様書を入れて、数と時期を伝えるだけ。担当者が図面を見て、作れる工場を探します。':'アイデアを伝えるだけで、ものづくりの第一歩が始まります。'}</p>
+    <p class="sub${!G&&!DR?' pks':''}">${G?'ノベルティ・部品・袋物など、型が決まっているものは、選ぶだけで対応できる会社が見つかります。':DR?'図面・3Dデータ・仕様書を入れて、数と時期を伝えるだけ。担当者が図面を見て、作れる工場を探します。':PK?'押して選ぶだけで、合う会社を探せます。わからない点は「わからない」で進めます。':'アイデアを伝えるだけで、ものづくりの第一歩が始まります。'}</p>
     ${G?modeTabs():''}
     <div class="composer gw" id="gw" ${G?'':'hidden'}></div>
-    <form class="composer${DR?' drawm':''}" id="cmp" autocomplete="off" ${G?'hidden':''}>
+    <form class="composer${DR?' drawm':''}${PK?' pickm':''}" id="cmp" autocomplete="off" novalidate ${G?'hidden':''}>
       <div class="hasdw"><span class="hdq" id="hdQ">図面や3Dデータはありますか？</span><div class="hdseg" role="group" aria-labelledby="hdQ"><button type="button" data-start="idea" aria-pressed="${!DR}">ない</button><button type="button" data-start="draw" aria-pressed="${DR}">ある</button></div></div>
       <button type="button" class="dpick" id="dPick">＋ 図面・3D・仕様書を入れる<small>PDF・DXF・STEP・STL・写真など。いくつでも</small></button>
+      ${!G&&!DR?inTabs():''}
+      ${PK?pkBox():''}
+      <div class="freew" ${PK?'hidden':''}>
+      ${!G&&!DR?'<p class="betan">自由に書いた文章から読み取ります（ベータ）。押して選ぶほうが、合う会社が見つかりやすくなります。</p>':''}
       <div class="clabel"><label for="idea">${DR?'何の部品・製品ですか？':'どんなものを作りたいですか？'}</label><span class="reqt">${DR?'任意':'必須'}</span></div>
       <textarea id="idea" rows="3" placeholder="${DR?'例：アルミのブラケット。図面のとおりに100個':'例：オリジナルの金属パーツを50個作りたい'}">${esc(S.idea||'')}</textarea>
+      </div>
       <div class="files" id="files" aria-live="polite"></div>
       <div class="paste" id="paste"><textarea id="pasteT" aria-label="会話を貼る" placeholder="ChatGPT・Gemini・Claude の共有リンクや会話の本文、YouTube・Instagram・TikTok などの動画のリンクを貼り付け"></textarea><div><button type="button" class="btn sm" id="pasteGo">取り込む</button></div>${aiHelp()}</div>
       ${refPanel()}
-      <div class="cbar">
+      <div class="cbar" ${PK?'hidden':''}>
         <button type="button" class="clip" id="pick" aria-label="写真・図面・ファイルを添付" title="写真・動画・図面・PDF・3Dデータ">${CLIP}<span>添付</span></button>
         <span class="sp"></span>
         <button class="btn pri" type="submit">${DR?'見積を頼む':'相談を始める'}${ARW}</button>
       </div>
       <input type="file" id="fileIn" multiple hidden>
-      ${G?'':`<p class="hint">${DR?'図面・3Dデータ・仕様書を上から入れてください（いくつでも）。数と時期は、下から足せます。':'図面がなくても大丈夫。下の項目を押すと、入力欄に足せます。'}</p>`}
-      ${G?'':guideBox(DR)}
+      ${G||PK?'':`<p class="hint">${DR?'図面・3Dデータ・仕様書を上から入れてください（いくつでも）。数と時期は、下から足せます。':'図面がなくても大丈夫。下の項目を押すと、入力欄に足せます。'}</p>`}
+      ${G||PK?'':guideBox(DR)}
     ${G?'':`    <div class="start2" role="group" aria-label="ほかの始め方"><span class="s2l">こんなことからでも始められます</span>
       <button type="button" id="pasteBtn" aria-expanded="false">AIとの会話を貼る</button>
       <button type="button" class="ref" id="refBtn" aria-expanded="${!!(S.ref&&S.ref.on)}">既製品をもとに作る</button>
-      <button type="button" data-mode="guided">型が決まっているもの</button>
       <button type="button" id="toIdeas">作例から選ぶ</button>
       <button type="button" id="toFactories">工場をカテゴリで見る</button>
     </div>
-    <p class="ctip"><span class="tipm" aria-hidden="true">i</span><span>書いた内容から、工場に相談しやすい条件に整理します。まだ決まっていないことは、あとから選べます。</span></p>`}
+    ${PK?'':'<p class="ctip"><span class="tipm" aria-hidden="true">i</span><span>書いた内容から、工場に相談しやすい条件に整理します。まだ決まっていないことは、あとから選べます。</span></p>'}`}
     </form>
 
     ${mineRow()}
@@ -1647,7 +1684,7 @@ async function renderIdeas(){const el=$('#ideas');if(!el)return;S.ind=S.ind||'pi
   $$('[data-iedit]').forEach(b=>b.onclick=()=>ideaEdit(b.dataset.iedit,'card'));
   $$('[data-imore]').forEach(a=>a.onclick=()=>track('idea_more',{idea:a.dataset.imore}));
 }
-function ideaEdit(k,place){const x=IDEAS.find(i=>i.k===k);if(!x)return;track('idea_edit',{idea:x.k,industry:x.ind,place});S.mode='free';S.qty=x.q;S.idea=x.idea;
+function ideaEdit(k,place){const x=IDEAS.find(i=>i.k===k);if(!x)return;track('idea_edit',{idea:x.k,industry:x.ind,place});S.mode='free';S.inp='free';S.qty=x.q;S.idea=x.idea;
   if(location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}renderHome();window.scrollTo(0,0);
   const ta=$('#idea');if(ta){ta.scrollIntoView({behavior:'smooth',block:'center'});ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);ta.oninput()}}
 /* 作例のページ（/idea/<k>/）から ?idea=<k>（&edit=1）で来たとき */
@@ -1705,9 +1742,10 @@ function bindHome(){
   $$('[data-haigo]').forEach(a=>a.onclick=()=>{const A={home:true,idea:ta.value.trim()};a.href=aiUrl(a.dataset.haigo,A);aiCopy(aiQuestion(A));track('ai_consult_open',{ai:a.dataset.haigo,place:'home',chars:A.idea.length})});
   $$('[data-ex]').forEach(b=>b.onclick=()=>{track('example_click',{example:b.dataset.ex});ta.value=D.scen[b.dataset.ex].idea;go(null)});
   $('#pick').onclick=()=>$('#fileIn').click();$('#dPick')&&($('#dPick').onclick=()=>$('#fileIn').click());
+  $$('[data-inp]').forEach(b=>b.onclick=()=>setInp(b.dataset.inp));pkBind();
   $$('[data-start]').forEach(b=>b.onclick=()=>{if(S.start===b.dataset.start)return;S.idea=$('#idea')?$('#idea').value:S.idea;S.start=b.dataset.start;track('start_choice',{start:S.start});renderHome();const t=$('#idea');t&&t.focus({preventScroll:true})});
   $('#fileIn').onchange=e=>{[...e.target.files].forEach(addFile);e.target.value=''};
-  $('#pasteBtn')&&($('#pasteBtn').onclick=()=>{const on=$('#paste').classList.toggle('on');$('#pasteBtn').setAttribute('aria-expanded',on);if(on)$('#pasteT').focus()});
+  $('#pasteBtn')&&($('#pasteBtn').onclick=()=>{if(S.inp==='pick'&&S.start!=='draw'){setInp('free');$('#pasteBtn').click();return}const on=$('#paste').classList.toggle('on');$('#pasteBtn').setAttribute('aria-expanded',on);if(on)$('#pasteT').focus()});
   wireRef();
   $('#pasteGo').onclick=pasteIn;wireAiHelp($('#paste'));
   ['dragenter','dragover'].forEach(t=>f.addEventListener(t,e=>{e.preventDefault();f.classList.add('drag')}));
@@ -1715,6 +1753,11 @@ function bindHome(){
   f.addEventListener('drop',e=>[...(e.dataTransfer?.files||[])].forEach(addFile));
   f.onsubmit=async e=>{e.preventDefault();if(f.dataset.busy)return;const viaDs=!!(e.submitter&&e.submitter.dataset.dsgo);if(S.ref&&S.ref.on){const r=refRead();if(!r.url&&findUrl(r.name)){r.url=findUrl(r.name);if(r.name.trim()===r.url)r.name=''}if(r.url)r.url=normUrl(r.url);if(r.url||r.name){if(!r.chg.length&&!r.how){const er=$('#refErr');er.classList.add('on');$('#refHow').focus();track('form_error',{form:'idea',reason:'ref_no_change'});return}
       const base=ta.value.trim().split('\n\n【参考にした既製品】')[0];ta.value=(base?base+'\n\n':'')+refText(r);track('ref_product',{changes:r.chg.length,has_url:!!r.url,host:refHost(r.url)})}}
+    if(S.start!=='draw'&&S.mode!=='guided'&&S.inp==='pick'){if(!pkCat()){S.pk.at='cat';pkRender(true);const q=$('#pkQ');q&&(q.textContent='種類を選んでください');track('form_error',{form:'pick',reason:'no_cat'});return}
+      ta.value=pkText();S.idea=ta.value;const fa=fsAns();Object.assign(fa,pkUnk());fsSave();
+      track('form_cta',{form:'pick',category:S.pk.cat,own:(S.pk.own||'').trim()?1:0,steps:pkSteps().filter(x=>pkDone(x.k)).length,files:S.files.length});
+      await pdbLoad();{const base=ta.value.trim(),P=specRead(base);if(P.long||P.name){if(!(S.sx&&S.sx.t===base)){const d=await specLookup(base);S.sx=d?{t:base,d}:null}}else S.sx=null}
+      S.dsGo=false;go(null);return}
     if(S.start==='draw'){if(!S.files.length){const d=$('#dPick');d.classList.remove('need');void d.offsetWidth;d.classList.add('need');track('form_error',{form:'draw',reason:'no_file'});return}drawGo(ta.value.trim());return}
     if(!ta.value.trim()&&!S.files.length){ta.focus();ta.placeholder='つくりたいものを、ひとことでも書いてください';track('form_error',{form:'idea',reason:'empty'});return}const u=(S.ref&&S.ref.on&&S.ref.url)||findUrl(ta.value);
     if(u&&!/【参考品のページから読み取った内容】/.test(ta.value)){const sb=f.querySelector('button[type=submit]'),lb=sb.innerHTML;f.dataset.busy=1;sb.disabled=true;sb.textContent='参考品のページを読んでいます…';
@@ -1761,7 +1804,7 @@ function refText(r){const nm=r.name||refGuess(r.url);
     r.chg.length&&'【変えたいところ】'+r.chg.join('、'),r.how&&'【どう変えたいか】'+r.how,
     '※参考品をそのまま複製せず、特許・意匠・商標を確かめたうえでオリジナルとして作りたい'].filter(Boolean).join('\n')}
 function wireRef(){const b=$('#refBtn');if(!b)return;
-  b.onclick=()=>{S.ref=S.ref||{};S.ref.on=!S.ref.on;$('#refp').classList.toggle('on',S.ref.on);b.setAttribute('aria-expanded',S.ref.on);track('ref_open',{open:S.ref.on});if(S.ref.on)$('#refUrl').focus()};
+  b.onclick=()=>{if(S.inp==='pick'&&S.start!=='draw'&&S.mode!=='guided'){S.ref=S.ref||{};S.ref.on=false;setInp('free');$('#refBtn').click();return}S.ref=S.ref||{};S.ref.on=!S.ref.on;$('#refp').classList.toggle('on',S.ref.on);b.setAttribute('aria-expanded',S.ref.on);track('ref_open',{open:S.ref.on});if(S.ref.on)$('#refUrl').focus()};
   $$('[data-rchg]').forEach(x=>x.onclick=()=>{const r=S.ref=S.ref||{};r.chg=r.chg||[];const t=x.dataset.rchg;r.chg=r.chg.includes(t)?r.chg.filter(y=>y!==t):[...r.chg,t];x.setAttribute('aria-pressed',r.chg.includes(t));$('#refErr').classList.remove('on')});
   ['refUrl','refName','refSize','refMat','refHow'].forEach(id=>{const el=$('#'+id);if(el)el.oninput=()=>{refRead();if(id==='refHow')$('#refErr').classList.remove('on');
     if(id==='refUrl'){const g=refGuess(el.value),n=$('#refName');if(g&&n&&!n.value)n.placeholder=g}}})}
@@ -2952,6 +2995,74 @@ const GDR=['図面・データがある','見本・現物がある','写真・�
 const GDUE=['1か月以内','1〜3か月','3か月以上','決まっていない'];
 const GREG=['海外の工場もよい','国内の工場だけ'];
 const OMAKASE='おまかせ（わからない）',GUNK='わからない・相談したい';
+/* ---------- 最初の画面の選択式（Nori 2026-12-01「基本選択式にして。自由記述はベータとしてタブ切り替えで使える程度にして」）----------
+   表は tools/pick.py。押すだけで 種類 → 作る物 → 数量 → 用途 → 材料 → 大きさ → 電子部品 → 時期 を選ぶ（種類ごとに要らない質問は飛ばす）。
+   答えは「◯◯を作りたい。」と「数量：…」の行（ガイドと同じ形）の文章にして、文章で書いたときと同じ読み取り・会社の並びに渡す。
+   「わからない」は行にせず、②の前の質問（cqBox）で同じことを聞き直さないよう答え（fsAns）に「わからない」として入れる */
+const PICK=__PICK__;
+const PK_FA={qty:'qf',use:'purpose',mat:'mat',size:'size',due:'due'};
+S.inp=S.inp||(()=>{try{return sessionStorage.getItem('katachi-inp')}catch(e){return null}})()||'pick';S.pk=S.pk||{};
+const pkCat=()=>PICK.cats.find(c=>c.k===S.pk.cat);
+/* 種類ごとの必須の点（定義表 FSPEC の need:'must'）と、形のある物の「手元の資料」も先に聞く（②の前の質問で聞き直さない） */
+const PK_NODOC=['food','cosme'],PK_COVER={fabric:'mat'};
+function pkExtra(){const c=pkCat();if(!c)return[];const fc=FSPEC.cats.find(x=>x.id===c.k),fe=c.k!=='elec'&&/^使う/.test(S.pk.elec||'')?FSPEC.cats.find(x=>x.id==='elec'):null;
+  const its=[...(!PK_NODOC.includes(c.k)?FSPEC.common.filter(i=>i.k==='docs'):[]),...(fc?fc.items.filter(i=>i.need==='must'&&i.q&&(i.ch||[]).length&&!(PK_COVER[i.k]&&c.mats)):[]),...(fe?fe.items.filter(i=>i.need==='must'&&i.q&&(i.ch||[]).length):[])];
+  return its.map(i=>({k:'x:'+i.k,fk:i.k,q:i.q,lab:i.t,ch:i.ch}))}
+function pkSteps(){const c=pkCat();const st=PICK.steps.filter(s=>!c||!(s.k==='mat'&&!c.mats||s.k==='size'&&!c.size||s.k==='elec'&&c.elec!==0));
+  const i=st.findIndex(s=>s.k==='due');return [...st.slice(0,i),...pkExtra(),...st.slice(i)]}
+function pkOpts(k){const c=pkCat();if(!c)return[];if(k.startsWith('x:'))return (pkExtra().find(x=>x.k===k)||{}).ch||[];return k==='item'?c.items:k==='qty'?PICK.qty:k==='use'?PICK.use:k==='mat'?c.mats:k==='size'?(c.size==='b'?PICK.sizeB:PICK.sizeS):k==='elec'?PICK.elec:k==='due'?PICK.due:[]}
+const pkSoft=k=>k==='mat'?PICK.omakase:k==='item'?PK_UNDEC:['qty','use','size','due'].includes(k)||k.startsWith('x:')?PICK.unk:'';
+const PK_UNDEC='まだ決まっていない（相談したい）';
+function pkWhat(){const p=S.pk,c=pkCat();if(!c)return '';return (p.own||'').trim()||(p.item&&p.item!==PK_UNDEC?p.item:'')}
+function pkText(){const p=S.pk,c=pkCat();if(!c)return '';const own=(p.own||'').trim(),it=p.item&&p.item!==PK_UNDEC?p.item:'';
+  const L=[own?`${own}を作りたい。（${c.hint}）`:it?`${it}を作りたい。`:`${c.noun}を作りたい。`];
+  for(const s of pkSteps())if(s.v&&p[s.k]&&p[s.k]!==PICK.unk)L.push(s.v+'：'+p[s.k]);
+  if(c.elec===1)L.push('電子部品：使う（センサー・電池など）');
+  if((p.note||'').trim())L.push(p.note.trim());
+  return L.join('\n')}
+function pkUnk(){const fa={};for(const[k,f]of Object.entries(PK_FA)){const v=S.pk[k];if(!v||k==='qty'&&v!==PICK.unk)continue;fa[f]=v===PICK.unk?{unk:1}:{v:[v===PICK.omakase?FSPEC.omakase:v]}}
+  for(const x of pkExtra()){const v=S.pk[x.k];if(v)fa[x.fk]=v===PICK.unk?{unk:1}:{v:[v]}}
+  for(const[f,k]of Object.entries(PK_COVER)){const v=S.pk[k];if(v&&pkCat().mats&&(FSPEC.cats.find(x=>x.id===S.pk.cat)||{items:[]}).items.some(i=>i.k===f))fa[f]=v===PICK.omakase?{unk:1}:{v:[v]}}return fa}
+function pkDone(k){const p=S.pk;return k==='item'?!!(p.item||(p.own||'').trim()):!!p[k]}
+function pkBox(){const st=pkSteps(),c=pkCat();let i=st.findIndex(s=>s.k===S.pk.at);if(i<0){i=st.findIndex(s=>s.k!=='done'&&!pkDone(s.k));if(i<0)i=st.length-1;S.pk.at=st[i].k}
+  const s=st[i],n=st.length;
+  const chips=st.filter(x=>x.k!=='done'&&x.k!==s.k&&pkDone(x.k)).map(x=>`<button type="button" class="pkc" data-pkat="${x.k}"><small>${esc(x.lab)}</small><span>${esc(x.k==='cat'?c.t:x.k==='item'?pkWhat()||PK_UNDEC:S.pk[x.k])}</span></button>`).join('');
+  let body='';
+  if(s.k==='cat')body=`<div class="pkcats">${PICK.cats.map(x=>`<button type="button" class="pkcat" data-pkv="${x.k}" aria-pressed="${S.pk.cat===x.k}"><b>${esc(x.t)}</b><small>${esc(x.d)}</small></button>`).join('')}</div>`;
+  else if(s.k==='done')body=`<dl class="pksum">${st.filter(x=>x.k!=='done').map(x=>`<div><dt>${esc(x.lab)}</dt><dd><button type="button" class="pkedit" data-pkat="${x.k}">${esc(x.k==='cat'?c.t:x.k==='item'?pkWhat()||PK_UNDEC:S.pk[x.k]||PICK.unk)}<small>変更</small></button></dd></div>`).join('')}</dl>
+    <label class="pknote"><span>補足（任意）</span><textarea id="pkNote" rows="2" placeholder="例：黒で、ロゴを1色で入れたい">${esc(S.pk.note||'')}</textarea></label>
+    <div class="pkgo"><button type="button" class="clip" data-pkfile aria-label="写真・図面・ファイルを添付">${PK_CLIP}<span>添付</span></button><button type="submit" class="btn pri" data-pksub>この内容で会社を探す${PK_ARW}</button></div>
+    <p class="pkhint">写真・スケッチがあれば添付すると、より正確に伝わります。</p>`;
+  else{const o=pkOpts(s.k),sf=pkSoft(s.k),cur=S.pk[s.k];
+    body=`<div class="pkopts${s.k==='item'?' pkitems':''}" role="group" aria-labelledby="pkQ">${o.map(v=>`<button type="button" class="pkopt" data-pkv="${esc(v)}" aria-pressed="${cur===v&&!(s.k==='item'&&(S.pk.own||'').trim())}">${esc(v)}</button>`).join('')}${sf?`<button type="button" class="pkopt soft" data-pkv="${esc(sf)}" aria-pressed="${cur===sf}">${esc(sf)}</button>`:''}</div>
+    ${s.k==='item'?`<div class="pkown"><label for="pkOwn">ほかのもの</label><div class="pkownr"><input id="pkOwn" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="ひとことで（例：自転車のライトのケース）" value="${esc(S.pk.own||'')}"><button type="button" class="btn sm" data-pkown>これで決める</button></div></div>`:''}`}
+  return `<div class="pk" id="pk" data-at="${s.k}">
+    <div class="pktop"><span class="mono pkn">${i+1} / ${n}</span><span class="pkbar" aria-hidden="true"><i style="width:${Math.round(i/(n-1)*100)}%"></i></span>${i?'<button type="button" class="glink" data-pkback>← 戻る</button>':''}</div>
+    <h3 class="pkq" id="pkQ" tabindex="-1">${esc(s.q)}</h3>
+    ${body}
+    ${chips&&s.k!=='done'?`<div class="pkchips" aria-label="押すと選び直せます">${chips}</div>`:''}
+  </div>`}
+const PK_ARW='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const PK_CLIP='<svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 4.5 5.8 9.2a1.5 1.5 0 0 0 2.1 2.1l5-5a3 3 0 0 0-4.2-4.2l-5 5a4.5 4.5 0 0 0 6.4 6.4l4.2-4.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+function pkRender(focus){const el=$('#pk');if(!el)return;el.outerHTML=pkBox();pkBind();if(focus){const q=$('#pkQ');q&&q.focus({preventScroll:true});const c=$('#cmp');c&&c.getBoundingClientRect().top<0&&c.scrollIntoView({block:'start'})}}
+function pkNext(){const st=pkSteps(),i=st.findIndex(s=>s.k===S.pk.at);const nx=st.slice(i+1).find(s=>s.k==='done'||!pkDone(s.k))||st[st.length-1];S.pk.at=nx.k;pkRender(true)}
+function pkBind(){const el=$('#pk');if(!el)return;const at=el.dataset.at;
+  el.querySelectorAll('[data-pkv]').forEach(b=>b.onclick=()=>{const v=b.dataset.pkv;
+    if(at==='cat'){if(S.pk.cat!==v)S.pk={cat:v}}else{S.pk[at]=v;if(at==='item')S.pk.own=''}
+    track('pick_step',{step:at,value:at==='cat'?v:undefined});pkNext()});
+  el.querySelectorAll('[data-pkat]').forEach(b=>b.onclick=()=>{S.pk.at=b.dataset.pkat;track('pick_edit',{step:S.pk.at});pkRender(true)});
+  const bk=el.querySelector('[data-pkback]');bk&&(bk.onclick=()=>{const st=pkSteps(),i=st.findIndex(s=>s.k===S.pk.at);S.pk.at=st[Math.max(0,i-1)].k;track('step_back',{to:S.pk.at,from:'pick'});pkRender(true)});
+  const ow=el.querySelector('[data-pkown]'),oi=$('#pkOwn');const own=()=>{const v=oi.value.trim();if(!v){oi.focus();return}S.pk.own=v;S.pk.item='';track('pick_step',{step:'item',own:1});pkNext()};
+  ow&&(ow.onclick=own);oi&&(oi.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();own()}});
+  const nt=$('#pkNote');nt&&(nt.oninput=()=>{S.pk.note=nt.value});
+  const fl=el.querySelector('[data-pkfile]');fl&&(fl.onclick=()=>$('#fileIn').click())}
+function inTabs(){return `<div class="itabs" role="tablist" aria-label="伝え方">
+  <button type="button" role="tab" data-inp="pick" aria-selected="${S.inp==='pick'}">選んで伝える</button>
+  <button type="button" role="tab" data-inp="free" aria-selected="${S.inp==='free'}">文章で書く<span class="beta">ベータ</span></button></div>`}
+/* タブを切り替える。選んだ内容は文章で書くほうへ引き継ぐ（入力欄が空のときだけ） */
+function setInp(v){if(S.inp===v)return;const ta=$('#idea');S.idea=ta?ta.value:S.idea;
+  if(v==='free'&&pkCat()&&!String(S.idea||'').trim())S.idea=pkText();
+  S.inp=v;try{sessionStorage.setItem('katachi-inp',v)}catch(e){}track('input_tab',{tab:v});renderHome();if(v==='free'){const t=$('#idea');t&&t.focus({preventScroll:true})}}
 const GSTEPS=['つくるもの','加工方法','素材','数量と図面','時期と地域','確認'];
 S.mode=S.mode||'free';S.g=S.g||{step:0};
 const gCat=()=>GC.find(c=>c.k===S.g.cat);
@@ -3348,6 +3459,9 @@ function analyzeText(text){text=specCore(text);
     if(/屋外|法面|斜面|農|畑|田|庭|雨|野外|山/.test(t)){for(const c of ['mechanical.waterproof','testing.environmental'])if(!hit.includes(c))hit.push(c)}
     if(/自動|自律|ロボ|センサ|ドローン|自走/.test(t)&&!hit.includes('sensing.algorithm'))hit.push('sensing.algorithm');
     if(/電動|バッテリー|充電|電池|ドローン|ロボ|自走/.test(t)&&!hit.includes('electronics.low_power'))hit.push('electronics.low_power')}
+  /* 機械でも、電子部品の証拠の言葉（EL_POS）も、動力の言葉（電動・モーター・ロボ・自動など）もなければ、電子の工程は付けない
+     （「手押しの台車」「機械・装置（電子部品：使わない）」。Nori 2026-12-01 選択式の全品目テストで見つかった） */
+  if(mach&&!EL_POS.test(t.replace(/【[^】]*】/g,' '))&&!/電動|モーター|モータ|ロボ|自動|自走|自律|ドローン|エンジン|駆動|アクチュエータ|搬送|コンベア|制御|タイマー|時間になると|時間になったら|てくれる(機械|装置|マシン)/.test(t))hit=hit.filter(c=>!/^(sensing|electronics|software)/.test(c));
   const hw=hit.some(c=>/^(sensing|electronics)/.test(c));
   if(!hw)hit=hit.filter(c=>!['testing.animal_trial','mechanical.wearable_fit','testing.human_trial'].includes(c));
   /* 「安全」だけで読めた電池・製品安全試験は、電子機器のときだけ */

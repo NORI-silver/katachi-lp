@@ -4,7 +4,7 @@ const {chromium}=require('playwright');const path=require('path');
 const [base='http://localhost:8765/',shots]=process.argv.slice(2);
 (async()=>{const b=await chromium.launch();let ng=0;const ok=(n,c,x)=>{console.log((c?'OK ':'NG ')+n+(c?'':' '+JSON.stringify(x)));if(!c)ng++};
   const c=await b.newContext({viewport:{width:1280,height:900}});
-  await c.addInitScript(()=>localStorage.setItem('katachi-lang',JSON.stringify({lang:'ja'})));
+  await c.addInitScript(()=>(localStorage.setItem('katachi-lang',JSON.stringify({lang:'ja'})),sessionStorage.setItem('katachi-inp','free')));
   const posts=[];let mailName='';
   await c.route(/script\.google\.com/,r=>{let j={};try{j=JSON.parse(r.request().postData()||'{}')}catch(e){}posts.push(j);
     if(j.type==='mailable')return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,on:true,names:j.names.slice(0,1),max:10})});

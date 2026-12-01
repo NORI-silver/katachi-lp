@@ -6,8 +6,39 @@ const [base='http://localhost:8765/',shots]=process.argv.slice(2);
 (async()=>{const b=await chromium.launch();let ng=0;const ok=(n,c,x)=>{console.log((c?'OK ':'NG ')+n+(c?'':' '+JSON.stringify(x)));if(!c)ng++};
   const ctx=async(w,h,lang)=>{const c=await b.newContext({viewport:{width:w,height:h}});await c.addInitScript(l=>localStorage.setItem('katachi-lang',JSON.stringify({lang:l})),lang);return c};
   const hs=p=>p.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
-  /* 1. トップは入力欄が主役：見出し・入力欄・添付・「相談を始める」が最初の画面に収まり、数量や会社の種類を選ばせない */
+  /* 0. トップは選択式が主役（Nori 2026-12-01「基本選択式にして。自由記述はベータとしてタブ切り替えで」）：
+     押すだけで 種類→作る物→数量…→確認 と進み、選び直せて、送ると②（#co）へ。選んだ内容は文章で書くタブに引き継ぐ */
   {const c=await ctx(375,667,'ja');await c.route(/script\.google\.com|googletagmanager/,r=>r.fulfill({status:200,body:'{}'}));const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(base);
+    const t0=await p.evaluate(()=>({pk:!!document.querySelector('#pk'),tabs:[...document.querySelectorAll('[data-inp]')].map(b=>b.dataset.inp+':'+b.getAttribute('aria-selected')),beta:!!document.querySelector('[data-inp="free"] .beta'),
+      cats:document.querySelectorAll('#pk .pkcat').length,ta:!!document.querySelector('#idea')?.offsetParent,cat1:(()=>{const e=document.querySelector('#pk .pkcat');const z=e&&e.getBoundingClientRect();return !!z&&z.bottom<=innerHeight})()}));
+    ok('最初は「選んで伝える」、文章で書くはベータのタブ',t0.pk&&t0.tabs.join()==='pick:true,free:false'&&t0.beta&&!t0.ta,t0);
+    ok('1問目は種類（10）で、最初の画面に入る（375×667）',t0.cats===10&&t0.cat1,t0);
+    ok('横スクロールなし（選択式 375）',await hs(p)<=0,await hs(p));
+    await p.click('.pkcat[data-pkv="goods"]');await p.click('#pk .pkopt[data-pkv="マグカップ"]');await p.click('#pk .pkopt[data-pkv="100個くらい"]');
+    const chip=await p.$$eval('#pk .pkc',x=>x.map(e=>e.textContent));
+    ok('答えたものは押して選び直せる形で残る',chip.some(t=>/マグカップ/.test(t))&&chip.some(t=>/100個/.test(t)),chip);
+    for(let i=0;i<14;i++){const at=await p.$eval('#pk',e=>e.dataset.at);if(at==='done')break;const v={use:'配る（ノベルティ・記念品）',mat:'陶器・ガラス',elec:'使わない',due:'3か月以内'}[at]||'わからない';
+      const b=await p.$(`#pk .pkopt[data-pkv="${v}"]`);await (b||await p.$('#pk .pkopt')).click()}
+    await p.click('#pk .pkedit >> nth=2');ok('確認から選び直せる（数量）',await p.$eval('#pk',e=>e.dataset.at)==='qty');
+    await p.click('#pk .pkopt[data-pkv="1,000個くらい"]');
+    const sm=await p.evaluate(()=>({at:document.querySelector('#pk').dataset.at,sum:[...document.querySelectorAll('#pk .pksum dd')].map(e=>e.textContent).join('|')}));
+    ok('選び直すと確認に戻り、答えが変わる',sm.at==='done'&&/1,000個くらい/.test(sm.sum)&&/マグカップ/.test(sm.sum),sm);
+    ok('横スクロールなし（選択式の確認 375）',await hs(p)<=0,await hs(p));
+    if(shots)await p.screenshot({path:path.join(shots,'ui_pick.png'),fullPage:true});
+    await p.click('[data-pksub]');await p.waitForSelector('.stepnow',{timeout:30000});await p.waitForTimeout(400);
+    const pq=await p.evaluate(()=>({hash:location.hash,n:document.querySelector('#mCq .cqn b')?.textContent||'0'}));
+    ok('送ると②（#co）、聞き直す質問は多くても2問',pq.hash==='#co'&&+(pq.n.split('/')[1]||0)<=2,pq);
+    for(let i=0;i<6&&await p.$('#mCq');i++){await p.click('#mCq [data-cqu]');await p.waitForTimeout(300)}
+    const rows=await p.$$eval('#mCond .cdr',a=>a.map(r=>[r.querySelector('dt').textContent,r.querySelector('.cdt').textContent]));
+    ok('整理した条件：数量・材料・納期は「あなたの入力」',['数量','材料','納期'].every(k=>rows.some(([t,l])=>t===k&&l==='あなたの入力')),rows);
+    await p.evaluate(()=>{location.hash='home'});await p.waitForSelector('#pk');
+    ok('入力に戻ると選んだ答えが残る（確認）',await p.$eval('#pk',e=>e.dataset.at)==='done');
+    await p.click('[data-inp="free"]');const fv=await p.inputValue('#idea');
+    ok('文章で書くに切り替えると、選んだ内容が文章で入る',/マグカップを作りたい/.test(fv)&&/数量：1,000個くらい/.test(fv),fv);
+    ok('ページのエラーなし（選択式）',!errs.length,errs);await c.close()}
+  /* 1. 文章で書く（ベータ）：見出し・入力欄・添付・「相談を始める」が最初の画面に収まり、数量や会社の種類を選ばせない */
+  {const c=await ctx(375,667,'ja');await c.route(/script\.google\.com|googletagmanager/,r=>r.fulfill({status:200,body:'{}'}));const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(base);
+    await p.click('[data-inp="free"]');await p.evaluate(()=>window.scrollTo(0,0));
     const r=await p.evaluate(()=>{const v=s=>{const e=document.querySelector(s);if(!e)return false;const z=e.getBoundingClientRect();return z.bottom<=innerHeight&&z.width>0};
       return {h1:document.querySelector('.hero h1').textContent,ta:v('#idea'),go:v('#cmp button.pri'),clip:v('#pick'),qty:document.querySelectorAll('#cmp [data-qty]').length,goTxt:document.querySelector('#cmp button.pri').textContent.trim()}});
     ok('トップの見出しは「作りたいものを、カタチに。」',r.h1==='作りたいものを、カタチに。',r.h1);
@@ -72,7 +103,7 @@ const [base='http://localhost:8765/',shots]=process.argv.slice(2);
   {const c=await ctx(1280,900,'ja');let n=0,fail=true;
     await c.route(/script\.google\.com/,async r=>{let j={};try{j=JSON.parse(r.request().postData()||'{}')}catch(e){}if(j.type==='rfq'){n++;if(fail)return r.abort();await new Promise(z=>setTimeout(z,600))}return r.fulfill({status:200,contentType:'application/json',body:'{"ok":true}'})});
     await c.route(/googletagmanager/,r=>r.fulfill({status:200,body:''}));
-    const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(base);
+    const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(base);await p.click('[data-inp="free"]');
     // FORM_URL がある本番の形で試す（localhost でも送る）
     await p.fill('#idea','アルミの部品を10個つくりたい。図面があります');await p.click('#cmp button.pri');await p.waitForSelector('.stepnow,#mPlans',{timeout:30000});await p.waitForTimeout(300);
     await p.evaluate(()=>window.KATACHI_RFQ(Object.keys(window.KATACHI_DATA.companies).filter(k=>(window.KATACHI_DATA.companies[k].country||'JP')==='JP').slice(0,1)));await p.waitForSelector('#rf');
@@ -88,7 +119,11 @@ const [base='http://localhost:8765/',shots]=process.argv.slice(2);
     ok('ページのエラーなし（送信）',!errs.length,errs);await c.close()}
   /* 5. 日英中 × 幅：横スクロールなし・エラーなし */
   for(const lang of ['ja','en','zh'])for(const [w,h] of [[320,640],[375,812],[1280,860]]){const c=await ctx(w,h,lang);await c.route(/script\.google\.com|googletagmanager/,r=>r.fulfill({status:200,body:'{}'}));
-    const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(base);await p.waitForTimeout(300);const h1=await hs(p);
+    const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(base);await p.waitForTimeout(300);
+    await p.click('.pkcat[data-pkv="apparel"]');await p.waitForTimeout(200);const h0=await hs(p);
+    const pkKana=lang==='ja'?'':await p.evaluate(()=>{const t=[...document.querySelectorAll('#pkQ,#pk .pkopt,.itabs button,#pk .pkc')].map(e=>e.textContent).join(' ');return /[ぁ-んァ-ヶ]/.test(t)?t:''});
+    await p.click('[data-inp="free"]');const h1=Math.max(h0,await hs(p));
+    if(lang!=='ja'&&w===375)ok(`選択式が訳されている（${lang}）`,!pkKana,pkKana);
     await p.fill('#idea',{ja:'ステンレスの折りたたみ焚き火台を200個つくりたい',en:'I want to make 200 folding stainless fire pits',zh:'想做200个不锈钢折叠篝火台'}[lang]);await p.click('#cmp button.pri');await p.waitForSelector('.stepnow,.empty',{timeout:30000}).catch(()=>{});await p.waitForTimeout(300);const h2=await hs(p);
     const kana=lang==='ja'?'':await p.evaluate(()=>{const q=document.querySelector('#mCq');if(!q)return 'no question';const t=[...q.querySelectorAll('#cqH,.cqk,.cqn,.cqch button,.cqnav')].map(e=>e.textContent).join(' ');return /[ぁ-んァ-ヶ]/.test(t)?t:''});
     for(let i=0;i<10&&await p.$('#mCq');i++){await p.click('#mCq [data-cqu]');await p.waitForTimeout(300)}const h2b=await hs(p);
