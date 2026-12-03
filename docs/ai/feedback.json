@@ -1,19 +1,26 @@
 {
- "_about": "Nori さんの指摘の台帳。指摘を受けたら1行足す。check は止めるしくみ：draft／reply／proposal／report:<記号>／critic:<persona|business|seo|partner>（事業の点検があれば rules:・phone:・seo:・consistency も）。2回目の指摘は repeat_of に前の id。tools/feedback_check.py が PR ごとに確かめる。",
- "items": [
-  {
-   "id": "fb-20261130-cards",
-   "date": "2026-11-30",
-   "quote": "それでほんとに十分かな？",
-   "pattern": "工場カードの項目を、依頼先を決めるのに足りるか確かめずに出した（料金の目安・実績・精度・設備などが無かった）",
-   "check": "critic:persona"
-  },
-  {
-   "id": "fb-20261201-onefirst",
-   "date": "2026-12-01",
-   "quote": "基本一社で請け負えるところを出して。パーツ別で複数に頼めるのはあくまでもセカンドオプション。あと各社のカードの情報が少なすぎる。",
-   "pattern": "②の候補で工程ごとの組み合わせ案を先に出し、会社のカードもカテゴリごとの項目（FCAT）を出していなかった",
-   "check": "critic:persona"
-  }
- ]
+  "_about": "Nori さんの指摘の台帳。指摘を受けたら1行足す。check は止めるしくみ：draft／reply／proposal／report:<記号>／critic:<persona|business|seo|partner>（事業の点検があれば rules:・phone:・seo:・consistency も）。2回目の指摘は repeat_of に前の id。tools/feedback_check.py が PR ごとに確かめる。",
+  "items": [
+    {
+      "id": "fb-20261130-cards",
+      "date": "2026-11-30",
+      "quote": "それでほんとに十分かな？",
+      "pattern": "工場カードの項目を、依頼先を決めるのに足りるか確かめずに出した（料金の目安・実績・精度・設備などが無かった）",
+      "check": "critic:persona"
+    },
+    {
+      "id": "fb-20261201-onefirst",
+      "date": "2026-12-01",
+      "quote": "基本一社で請け負えるところを出して。パーツ別で複数に頼めるのはあくまでもセカンドオプション。あと各社のカードの情報が少なすぎる。",
+      "pattern": "②の候補で工程ごとの組み合わせ案を先に出し、会社のカードもカテゴリごとの項目（FCAT）を出していなかった",
+      "check": "critic:persona"
+    },
+    {
+      "id": "fb-20261203-seogrowth",
+      "date": "2026-12-03",
+      "quote": "SEO伸びなさすぎ、表示回数すら伸びてない",
+      "pattern": "記事を出したあと、検索で2ページ目にいる記事を実際の検索語で育てる手と、被リンクの手を打っていなかった",
+      "check": "critic:seo"
+    }
+  ]
 }
