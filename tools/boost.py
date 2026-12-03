@@ -1,6 +1,6 @@
 """検索で2ページ目（10〜30位）にいる記事に、実際の検索語に答える章とQ&Aを足す（Nori 2026-12-03「SEO伸びなさすぎ、表示回数すら伸びてない」）。
 
-検索語は Search Console（2026-11-03〜11-30）で表示があったもの。数字は足さない（出典のある数字は各記事の本文にある）。
+検索語は Search Console（2026-11-03〜11-30）で表示があったものと、キーワードプランナーで月の検索数がある語（Nori 2026-12-03「キーワードプランナーとかつかってちゃんとやれ」）。数字は足さない（出典のある数字は各記事の本文にある）。
 guides.py が individual.py・business.py のあとに apply() を呼ぶ。
 """
 
@@ -45,13 +45,100 @@ ADD = {
              "瓶やボトルに詰めて殺菌できる工場に頼めば作れます。常温で売れるか、工場の標準の容器を使えるかで、最小ロットと日持ちが変わります。")),
 }
 
+# キーワードプランナーの月の検索数（2026-12-03）で多い言い方にタイトルを合わせる
+TITLE = {
+    "bath-salt-oem": "入浴剤OEMを小ロットで｜バスソルト・バスボムの区分と作り方",  # 入浴剤 oem 170・バスソルト/バスボム oem 70
+    "sweets-oem-small-lot": "お菓子・焼き菓子のOEMを小ロットで｜種類で変わる条件",  # 焼き菓子 oem 70・洋菓子 oem 50
+    "supplement-oem-small-lot": "サプリOEMを小ロットで｜費用の決まり方・届出・選び方",  # サプリ oem 590・サプリメント oem 費用 50
+    "injection-molding-small-lot": "射出成形を小ロットで｜金型の費用と型代の考え方",  # 金型 費用 50・金型製作費用 50
+    "novelty-small-lot": "ノベルティを小ロットで安く｜名入れ・短納期・景品の上限",  # ノベルティ 小ロット 480・安い 小ロット 260・短納期 170
+}
+
+# 検索数のある語（化粧品 oem とは 110、odm アパレル 110、サプリメント oem 費用 50、金型 費用 50、チョコレート oem 小ロット 50、短納期 ノベルティ 170）に答える章
+MORE = [
+    ("cosmetics-oem-small-lot", dict(
+        after="化粧品OEMは小ロットでも頼める",
+        sec=("化粧品OEMとは：ODMとの違い",
+             "<p>化粧品OEMは、ブランドを持つ側が許可のある工場に中身と容器詰めを頼み、自分のブランドで売る形です。</p>"
+             '<div class="tbl"><table><tr><th></th><th>OEM</th><th>ODM</th></tr>'
+             "<tr><td>処方（中身の配合）</td><td>自分が決める、または工場の既存処方を選ぶ</td><td>工場が企画から作って提案する</td></tr>"
+             "<tr><td>向いている人</td><td>香り・使い心地にこだわりがある</td><td>何を作るかから相談したい</td></tr>"
+             "<tr><td>確かめること</td><td>処方の持ち主（他社に使われないか）</td><td>提案された処方を独占で使えるか</td></tr></table></div>"
+             "<p>日本では両方まとめて「OEM」と呼ぶ会社が多く、実際は既存処方をもとに香りや成分を変える形が小ロットで始めやすい形です。</p>"),
+        faq=("化粧品OEMとODMは何が違いますか？",
+             "OEMは自分で中身を決めて作ってもらう形、ODMは工場が企画から提案する形です。日本では両方を「OEM」と呼ぶ会社が多いので、処方を誰が持つかを見積の前に確かめます。"))),
+    ("apparel-oem-small-lot", dict(
+        after="アパレル OEM 小ロットとは",
+        sec=("アパレルのOEMとODMの違い",
+             '<div class="tbl"><table><tr><th></th><th>OEM</th><th>ODM</th></tr>'
+             "<tr><td>デザイン</td><td>自分で描く（絵・写真・寸法）</td><td>工場の型・デザインから選んで変える</td></tr>"
+             "<tr><td>型紙（パターン）</td><td>新しく作ることが多い</td><td>工場の既存の型を使える</td></tr>"
+             "<tr><td>向いている人</td><td>形にこだわりたい</td><td>早く・少ない枚数で始めたい</td></tr></table></div>"
+             "<p>最初の1型は、工場の既存の型を使うODMに生地・色・ラベルを変える形にすると、型紙と見本の費用を抑えられます。</p>"),
+        faq=("アパレルのOEMとODMはどちらがいいですか？",
+             "形にこだわるならOEM、早く少ない枚数で始めるなら工場の既存の型を使うODMが向きます。最初の1型だけODMにして、2型目からOEMにする進め方もあります。"))),
+    ("supplement-oem-small-lot", dict(
+        after="サプリOEMメーカーの選び方",
+        sec=("サプリOEMの費用は何で決まる？",
+             "<ul><li><strong>原料</strong>：使う原料と量。珍しい原料は最小購入量が大きく、ロットと費用がふくらむ。</li>"
+             "<li><strong>形</strong>：粉末・錠剤・ソフトカプセル・ハードカプセルで工程が変わる。工場の得意な形だと安くなりやすい。</li>"
+             "<li><strong>配合の開発・試作</strong>：既存の配合から選ぶか、新しく組むか。見積でサンプル費を分けて聞く。</li>"
+             "<li><strong>包材</strong>：袋・ボトル・箱を専用にすると、印刷の版と最小発注数がかかる。</li>"
+             "<li><strong>検査・届出</strong>：成分の分析、機能性表示食品なら届出の資料づくり。誰が・いくらで受け持つかを書面で。</li></ul>"
+             "<p>見積は「1個の単価×数」だけでなく、開発費・版代・検査費を分けて出してもらうと、他社と比べられます。</p>"),
+        faq=("サプリのOEMの費用は何で決まりますか？",
+             "原料・形（粉末・錠剤・カプセル）・配合の開発・包材・検査の5つで決まります。見積では単価と、開発費・版代・検査費を分けて出してもらいます。"))),
+    ("sweets-oem-small-lot", dict(
+        after="お菓子の種類で変わる工程",
+        sec=("焼き菓子・洋菓子・チョコレートを小ロットで作るには",
+             "<ul><li><strong>焼き菓子（クッキー・フィナンシェなど）</strong>：水分が少なく日持ちしやすい。個包装と脱酸素剤・乾燥剤の有無で賞味期限が変わる。</li>"
+             "<li><strong>生の洋菓子（ケーキ・プリン）</strong>：冷蔵・冷凍で送る。冷凍のまま売れる物か、解凍後の日持ちを試作で確かめる。</li>"
+             "<li><strong>チョコレート</strong>：温度で溶ける・白くなる（ブルーム）ので、夏の配送と保管を先に決める。型抜きの形は工場の型から選ぶと少量でも作りやすい。</li>"
+             "<li><strong>共通</strong>：工場の型・個包装の袋をそのまま使い、シールのラベルで名前を出すと最初の数を抑えられる。</li></ul>"),
+        faq=("焼き菓子やチョコレートも小ロットで作れますか？",
+             "作れます。工場の型と個包装の袋を使い、ラベルで名前を出すと始めやすくなります。チョコレートは夏の配送と保管、生菓子は冷凍で売れるかを先に確かめます。"))),
+    ("injection-molding-small-lot", dict(
+        after="アルミ金型の試作型と量産型の違い",
+        sec=("金型の費用は何で決まる？",
+             "<ul><li><strong>大きさ</strong>：製品が大きいほど型も大きく、加工の時間と材料が増える。</li>"
+             "<li><strong>形の複雑さ</strong>：穴・爪・アンダーカット（型から抜けない形）があると、型に動く部品が要る。</li>"
+             "<li><strong>取り数</strong>：1回で何個取るか。数が少ないうちは1個取りで型代を下げる。</li>"
+             "<li><strong>型の材料</strong>：アルミ・簡易型は安く早いが打てる数が少ない。量産なら鋼の型。</li>"
+             "<li><strong>見た目と精度</strong>：つや・しぼ（表面の模様）・寸法の厳しさで仕上げの手間が増える。</li></ul>"
+             "<p>見積では、型代と1個の単価を分け、「何個まで打てる型か」「型の持ち主と保管」を一緒に確かめます。</p>"),
+        faq=("金型の費用は何で決まりますか？",
+             "大きさ・形の複雑さ・1回に取る数・型の材料・見た目と精度で決まります。見積では型代と単価を分け、何個まで打てる型かも聞きます。"))),
+    ("novelty-small-lot", dict(
+        after="ノベルティの予算と1個の値段",
+        sec=("ノベルティを小ロットで安く・早く作るコツ",
+             "<ul><li><strong>在庫のある既製品に名入れ</strong>：品物を作らず、在庫のある品に印刷・刻印するのが安く早い。</li>"
+             "<li><strong>版の要らない名入れ</strong>：UV印刷・レーザー刻印・フルカラー転写は版代がかからず、少量でも割高になりにくい。</li>"
+             "<li><strong>色と位置を少なく</strong>：シルク印刷は色の数・印刷する面の数で版が増える。1色1か所にすると安い。</li>"
+             "<li><strong>データを早く出す</strong>：ロゴのデータ（ai・svgなど）がそろっていると、校正の往復が減り納期が縮む。</li>"
+             "<li><strong>急ぎは最初に日付を書く</strong>：使う日・届け先・数を最初の1通に書き、間に合う品と名入れの方法を出してもらう。</li></ul>"),
+        faq=("ノベルティを短納期で作れますか？",
+             "在庫のある既製品に、版の要らない印刷や刻印で名入れすれば早く作れます。使う日・届け先・数を最初に伝え、間に合う品と方法を出してもらいます。"))),
+]
+
 
 def apply(articles):
     by = {a["slug"]: a for a in articles}
-    for slug, x in ADD.items():
+    for slug, x in list(ADD.items()) + MORE:
         a = by[slug]
         secs = a["sections"]
         i = next((n for n, s in enumerate(secs) if s[0].startswith(x["after"])), len(secs) - 1)
         secs.insert(i + 1, x["sec"])
         a["faq"] = list(a.get("faq", [])) + [x["faq"]]
         a["updated"] = UPDATED
+    for slug, t in TITLE.items():
+        by[slug]["title"] = t
+        by[slug]["updated"] = UPDATED
+    # 新しい記事（tools/guides_oem2.py）へ、近い記事から内部リンク
+    for slug, new in (("cosmetics-oem-small-lot", "face-mask-oem"), ("salon-original-cosmetics", "face-mask-oem"),
+                      ("cosmetics-oem-license", "perfume-oem"), ("food-oem-small-lot", "seasoning-oem"),
+                      ("restaurant-product-oem", "seasoning-oem"), ("store-original-goods", "aroma-candle-oem")):
+        rel = list(by[slug].get("related", []))
+        if new not in rel:
+            by[slug]["related"] = [new] + rel
+    for slug in ("perfume-oem", "seasoning-oem", "aroma-candle-oem", "face-mask-oem"):
+        by[slug]["updated"] = UPDATED  # individual・business が付ける古い日付を戻す
