@@ -738,7 +738,12 @@ details.grp>.in{display:grid;gap:12px;padding:0 14px 14px}
 .gmeta{font-size:12.5px;color:var(--mute)}.gmeta span{color:var(--fg)}
 .gcaps{display:flex;flex-wrap:wrap;gap:5px}
 .gsumtxt{margin:0;font-size:13px;color:var(--mute);line-height:1.6}
-.glinks{display:flex;gap:14px;font-size:12.5px}
+.glinks{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;align-items:center}
+.glinks .glink,.opt .glink{font-size:12.5px}.opt .glink{justify-self:start;margin-top:2px}
+.pfb{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.pfb a.chip{text-decoration:none;color:inherit}
+.pfsum{margin:0;font-size:14px;line-height:1.7}.pfsub{margin:0;font-size:12.5px;color:var(--mute)}
+.fcf.pf{font-size:13px;padding:10px 12px}.chip.q{background:transparent;border:1px dashed var(--line2);color:var(--mute)}
+.pfact{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.pfact .btn{text-decoration:none}
 .gdl{display:grid;min-width:0}.gdl b{font-size:14px}.gdl small{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:640px){.modes{grid-template-columns:1fr 1fr}.modes button{padding:10px 12px}.modes button small{font-size:11px}.gcats{grid-template-columns:1fr 1fr}.gcat{padding:10px 12px}.gcount{justify-items:start}.gco{padding:12px}}
 /* 工場をカテゴリでさがす（#factories）。部品は .gco・.axchip・.chip を使い、ここではカードの項目の並びだけ決める */
@@ -3160,7 +3165,7 @@ async function renderPick(){
         <div class="gcaps">${caps.map(i=>GDB.caps[i]).filter(c=>gCodes().includes(c)||gCat().proc.some(p=>p[1].includes(c))).map(c=>`<span class="chip">${esc(CAPN[c]||c)}</span>`).join('')}</div>
         ${fcMini(r,gCodes().length?gCodes():gCat().proc.flatMap(p=>p[1]))}${axHtml(r,S.axq||1e9)}
         ${sum?`<p class="gsumtxt" translate="no">${esc(sum)}</p>`:''}
-        <div class="glinks">${web?`<a href="${esc(web)}" target="_blank" rel="noopener">公式サイト</a>`:''}${src&&src!==web?`<a href="${esc(src)}" target="_blank" rel="noopener">出典</a>`:''}${gmapA(r,'list')}</div></div></li>`}).join('')}</ol>
+        <div class="glinks">${profA(r)}${web?`<a href="${esc(web)}" target="_blank" rel="noopener">公式サイト</a>`:''}${src&&src!==web?`<a href="${esc(src)}" target="_blank" rel="noopener">出典</a>`:''}${gmapA(r,'list')}</div></div></li>`}).join('')}</ol>
     ${all.length>list.length?`<div style="text-align:center;margin:18px 0"><button class="btn" id="gMore">さらに表示 · 残り ${fmt(all.length-list.length)}社</button></div>`:''}
     ${!all.length?`<div class="empty"><b>条件に合う会社が見つかりませんでした</b>地域・「試作に対応」・料金や品質の絞り込みを外すか、このまま依頼してください。担当者が探してお声がけします。</div>`:''}
     <p class="muted" style="font-size:12.5px;margin-top:24px">一覧は公開情報から集めたものです。「要確認」の会社は、見積の依頼で対応できるかを確かめます。順番は、選んだ加工への対応・確認の度合い・数量への合い方で決めています。</p>
@@ -3292,11 +3297,51 @@ function fcCard(r,c){const[n,ct,pref,city,web,caps,proto,nodraw,ml,mat,lv,sum,sr
     <div class="gmeta">${esc(ct==='JP'?[pref,city].filter(Boolean).join(' ')||'国内':(CTRY[ct]||ct))}</div>
     <dl class="fcf">${c.f.map(k=>fcRow(r,c,k,1)).join('')}${c.o.map(k=>fcRow(r,c,k,0)).join('')}</dl>
     ${sum?`<p class="gsumtxt" translate="no">${esc(sum)}</p>`:''}
-    <div class="glinks">${web?`<a href="${esc(web)}" target="_blank" rel="noopener">公式サイト</a>`:''}${src&&src!==web?`<a href="${esc(src)}" target="_blank" rel="noopener">出典</a>`:''}${pfOf(r).src&&pfOf(r).src!==web?`<a href="${esc(pfOf(r).src)}" target="_blank" rel="noopener">項目の出典</a>`:''}${typeof gmapA==='function'?gmapA(r,'list'):''}</div></div></li>`}
+    <div class="glinks">${profA(r)}${web?`<a href="${esc(web)}" target="_blank" rel="noopener">公式サイト</a>`:''}${src&&src!==web?`<a href="${esc(src)}" target="_blank" rel="noopener">出典</a>`:''}${pfOf(r).src&&pfOf(r).src!==web?`<a href="${esc(pfOf(r).src)}" target="_blank" rel="noopener">項目の出典</a>`:''}${typeof gmapA==='function'?gmapA(r,'list'):''}</div></div></li>`}
 /* ②・選んで探すのカードに足す、そのカテゴリの項目（工程・所在地・試作・図面なし・最小ロット・料金・品質・納期は上に出ているので、それ以外で書いてあるものだけ） */
 const FC_MINI=['items','mats','size','tol','mold','cert','certsup','lic','fill','oem','price','works','equip','quote','install','ind','elec'];
 function fcMini(r,codes){const c=fcOfCodes(codes)||FCAT.find(x=>fcIn(r,x));if(!c)return'';
   const h=[...c.f,...c.o].filter(k=>FC_MINI.includes(k)).map(k=>fcRow(r,c,k,0,3)).join('');return h?`<dl class="fcf mini">${h}</dl>`:''}
+/* ---------- 会社1社の詳しい情報（Nori 2026-12-03「一つ一つの工場の情報をもっとリッチにして」）----------
+   どのカードからでも「詳しく見る」で開く。カテゴリのカードは1カテゴリの項目だけだが、ここでは
+   その会社について分かっていることを全部（全カテゴリの項目・できる加工すべて・公式サイトの工程・国の公開データ・Googleの口コミ・出典と確認日）並べ、
+   その会社のカテゴリで決める点のうち、まだ書いていない点を「見積で確かめる点」として出す。値は FCF と同じ（推測で埋めない）。並べ方は変えない */
+const PROF_KEYS=['items','mats','size','tol','lot','proto','nodraw','cs','supply','lead','price','oem','mold','fill','lic','cert','certsup','equip','works','quote','elec','install','ind','order','ship','scale'];
+const profA=r=>`<button type="button" class="glink" data-prof="${esc(r[0])}" data-pp="${esc(r[2]||'')}">詳しく見る</button>`;
+function profRow(r,k,c){const F=FCF[k];const v=F[1](r,c);if(!v)return'';return `<div><dt>${esc(F[0])}</dt><dd>${fcVal(v)}</dd></div>`}
+function coProf(n,pref){if(!GDB)return;const r=GDB.c.find(x=>x[0]===n&&(!pref||x[2]===pref))||GDB.c.find(x=>x[0]===n);if(!r)return;
+  const ct=r[1],pr=r[2],city=r[3],web=r[4],caps=r[5],lv=r[10],sum=r[11],src=r[12],chk=r[13];const p=pfOf(r);const x=r[14]||{};
+  const cats=FCAT.filter(c=>fcIn(r,c));const c0=cats[0]||FCAT[0];
+  const lvt=lv==='pub'?mk('pub','公式サイト等で確認'):lv==='gov'?mk('unk','国の登録情報のみ',LV.gov[2]):mk('unk','要確認');
+  const procs=[...new Set(caps.map(i=>GDB.caps[i]).map(c=>CAPN[c]||c))];
+  const rows=PROF_KEYS.map(k=>profRow(r,k,c0)).join('');
+  const nRows=PROF_KEYS.filter(k=>FCF[k][1](r,c0)).length;
+  const ask=[...new Set(cats.flatMap(c=>c.f.filter(k=>k!=='proc'&&!FCF[k][1](r,c)).map(k=>(c.lab&&c.lab[k])||FCF[k][0])))];
+  const place=ct==='JP'?[pr,city].filter(Boolean).join(' ')||'国内':(CTRY[ct]||ct);
+  const pick=$$('[data-pick],[data-fpick],[data-onepick]').find(b=>(b.dataset.pick||b.dataset.fpick||b.dataset.onepick)===n);
+  track('view_company',{company_level:lv,overseas:ct!=='JP',items:nRows,from:location.hash.slice(1).split('/')[0]||'top'});
+  sheet(`${head(esc(place),`<span translate="no">${esc(n)}</span>`)}
+    <div class="pfb">${lvt}${ct!=='JP'?mk('unk','海外の会社'):''}${cats.map(c=>`<a class="chip" href="#factories/${c.k}">${esc(c.t)}</a>`).join('')}</div>
+    ${sum?`<p class="pfsum" translate="no">${esc(sum)}</p>`:''}
+    <div class="blk"><h4>できる加工 <span>掲載情報</span></h4><div class="fcvs">${procs.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>
+      ${(p.pr||[]).length?`<p class="pfsub"><span>公式サイトに載っている加工・サービス：</span><span translate="no">${p.pr.map(esc).join('、')}</span></p>`:''}</div>
+    <div class="blk"><h4>分かっていること <span>${nRows}<span>項目</span></span></h4>${rows?`<dl class="fcf pf">${rows}</dl>`:`<div class="empty"><b>公式サイトの詳しい情報はまだ集めていません</b>見積の依頼で、作れる物・最小ロット・納期を会社に確かめます。</div>`}
+      ${p.d?`<p class="pfsub"><span>公式サイトの確認日</span> <span class="mono">${esc(p.d)}</span>${p.src?` · <a href="${esc(p.src)}" target="_blank" rel="noopener">項目の出典</a>`:''}</p>`:''}</div>
+    ${ask.length?`<div class="blk"><h4>見積で確かめる点 <span>公式サイトに書いていない点</span></h4><div class="fcvs">${ask.map(t=>`<span class="chip q">${esc(t)}</span>`).join('')}</div><p class="pfsub">見積を依頼すると、会社からの返事でここが分かります。</p></div>`:''}
+    <div id="pubrec">${x.em&&ct==='JP'?`<div class="blk"><h4>国の公開データ</h4><div class="facts">${fact('従業員数',fmt(x.em)+'人')}${x.sub?fact('製造系の補助金の採択','あり'):''}</div></div>`:''}</div>
+    <div class="blk"><h4>口コミ</h4><p class="pfsub">KATACHIで取引した人の口コミはまだありません。Googleマップの口コミは、押したときだけ読み込みます。</p>${gmapA(r,'profile')}</div>
+    <div class="blk"><h4>出典</h4><ul class="list">
+      ${web?`<li><span>公式サイト</span><span class="s"><a href="${esc(web)}" target="_blank" rel="noopener" style="word-break:break-all">${esc(web)}</a></span></li>`:''}
+      ${src&&src!==web?`<li><span>掲載情報</span><span class="s"><a href="${esc(src)}" target="_blank" rel="noopener" style="word-break:break-all">${esc(src)}</a>${chk?` · <span class="mono">${esc(chk)}</span>`:''}</span></li>`:''}
+      ${p.src&&p.src!==web?`<li><span>項目の出典</span><span class="s"><a href="${esc(p.src)}" target="_blank" rel="noopener" style="word-break:break-all">${esc(p.src)}</a>${p.d?` · <span class="mono">${esc(p.d)}</span>`:''}</span></li>`:''}
+      ${LV[lv]?.[2]?`<li><span>${esc(LV[lv][2])}</span></li>`:''}</ul></div>
+    <div class="pfact">${web?`<a class="btn" href="${esc(web)}" target="_blank" rel="noopener">公式サイトを開く</a>`:''}<button class="btn pri" id="pfGo">${pick?(pick.checked?'選択中（外す）':'この会社を選ぶ'):'この会社に見積を依頼'}</button></div>`,0,()=>{
+    $('#pfGo').onclick=()=>{track('form_cta',{form:'company_profile',selected:1});
+      if(pick){if(pick.type==='radio'){pick.checked=true}else pick.checked=!pick.checked;pick.dispatchEvent(new Event('change',{bubbles:true}));closeSheet();return}
+      closeSheet();S.src='cat';S.planPick='';S.gsel=[n];S.gstep=Object.assign({},S.gstep,{[n]:c0.t});gRfq()}});
+  if(ct==='JP')pubRec(n,{pref:pr}).then(q=>{const el=$('#pubrec');if(q&&el&&$('#pfGo'))el.innerHTML=pubBlk(q)});
+}
+addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-prof]');if(!b)return;e.preventDefault();e.stopPropagation();coProf(b.dataset.prof,b.dataset.pp)},true);
 function fcSort(list,c,k){if(k==='lot')return list.map((r,i)=>[LOTMAX(r),i,r]).sort((a,b)=>(a[0]??1e12)-(b[0]??1e12)||a[1]-b[1]).map(x=>x[2]);
   const lvS={pub:2,unk:1,gov:0};
   return list.map((r,i)=>[k==='info'?fcInfo(r,c)*10+lvS[r[10]]:lvS[r[10]]*100+Math.min(fcInfo(r,c),9)*10+(r[1]==='JP'?2:0)+(r[6]?1:0),i,r]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).map(x=>x[2])}
@@ -3607,7 +3652,7 @@ function coCard(r,chipCodes){const[n,ct,pref,city,web,caps,proto,nodraw,ml,mat,l
     <div class="gcaps">${caps.map(i=>GDB.caps[i]).filter(c=>chipCodes.includes(c)).map(c=>`<span class="chip">${esc(CAPN[c]||c)}</span>`).join('')}</div>
     ${fcMini(r,chipCodes)}${axHtml(r,S.axq||500)}
     ${sum?`<p class="gsumtxt" translate="no">${esc(sum)}</p>`:''}
-    <div class="glinks">${web?`<a href="${esc(web)}" target="_blank" rel="noopener">公式サイト</a>`:''}${src&&src!==web?`<a href="${esc(src)}" target="_blank" rel="noopener">出典</a>`:''}${gmapA(r,'list')}</div></div></li>`}
+    <div class="glinks">${profA(r)}${web?`<a href="${esc(web)}" target="_blank" rel="noopener">公式サイト</a>`:''}${src&&src!==web?`<a href="${esc(src)}" target="_blank" rel="noopener">出典</a>`:''}${gmapA(r,'list')}</div></div></li>`}
 function bindPicks(rerender){
   $$('[data-pick]').forEach(b=>b.onchange=()=>{const n=b.dataset.pick;S.autoPick=false;if(S.planPick){S.planPick='';$$('[data-plan-pick]').forEach(x=>{x.setAttribute('aria-pressed','false');x.classList.remove('pri')});$$('.pcard.on').forEach(x=>x.classList.remove('on'))}if(b.checked){if(S.gsel.length>=8){b.checked=false;return}S.gsel.push(n);S.gstep[n]=b.closest('[data-step]')?.dataset.step||S.gstep[n]}else S.gsel=S.gsel.filter(x=>x!==n);
     b.closest('.gco').classList.toggle('on',b.checked);track('select_company',{source:S.src,selected:S.gsel.length});pickDock()})}
@@ -4075,7 +4120,7 @@ function whoBox(AS,qmax){const by=new Map();for(const a of AS){if(!a.r)continue;
       ${a.cmp.length?(()=>{const opt=r=>{const on=a.r&&r[0]===a.r[0],rec=a.def&&r[0]===a.def[0];return `<label class="opt ${on?'on':''}"><input type="radio" name="st_${esc(a.c)}" data-swap="${esc(a.c)}" data-swapn="${esc(r[0])}" ${on?'checked':''}>
         <span class="ob"><span class="on1">${on?'<i class="cdot"></i>':''}<b translate="no">${esc(r[0])}</b>${rec?'<span class="rk">★ おすすめ</span>':''}</span>
         ${rec?`<small class="ry"><span>理由：</span>${recWhy(r,qmax,multi(r[0])).map(t=>`<span>${t}</span>`).join('・')}</small>`:''}
-        <span class="om">${esc(r[1]==='JP'?(r[2]||'国内'):(CTRY[r[1]]||r[1]))}${(l=>l?` · <span>最小ロット</span> <span${l.raw?' translate="no"':''}>${esc(l.v)}</span>`:'')(FCF.lot[1](r))}${r[6]?' · <span>試作に対応</span>':''}${r[7]?' · <span>図面なしで相談</span>':''}</span>${fcMini(r,[a.c])}${r[11]?`<small class="osum" translate="no">${esc(r[11])}</small>`:''}${on?gmapA(r,'compare'):''}</span></label>`};
+        <span class="om">${esc(r[1]==='JP'?(r[2]||'国内'):(CTRY[r[1]]||r[1]))}${(l=>l?` · <span>最小ロット</span> <span${l.raw?' translate="no"':''}>${esc(l.v)}</span>`:'')(FCF.lot[1](r))}${r[6]?' · <span>試作に対応</span>':''}${r[7]?' · <span>図面なしで相談</span>':''}</span>${fcMini(r,[a.c])}${r[11]?`<small class="osum" translate="no">${esc(r[11])}</small>`:''}${profA(r)}${on?gmapA(r,'compare'):''}</span></label>`};
         const cur=a.cmp.filter(r=>a.r&&r[0]===a.r[0]),alt=a.cmp.filter(r=>!(a.r&&r[0]===a.r[0]));
         return cur.map(opt).join('')+(alt.length?`<details class="alts" data-pc="${esc(a.c)}" ${S.folds['pc_'+a.c]?'open':''}><summary><span>ほかの候補から選ぶ</span> <span>${fmt(alt.length)}社</span></summary><div class="altl">${alt.map(opt).join('')}</div></details>`:'')})():'<p class="whon" style="margin:0">この工程の会社は、まだ一覧にありません。担当者が探してお声がけします。</p>'}</li>`}).join('')}</ol>
     `}
@@ -4607,7 +4652,7 @@ const RK=[['certification','国の認定・届出'],['commendation','表彰'],['
 const yen=v=>v>=1e8?(Math.round(v/1e7)/10)+'億円':v>=1e4?fmt(Math.round(v/1e4))+'万円':fmt(v)+'円';
 function pubBlk(p){const r=p.r||{};const has=RK.filter(([k])=>r[k]?.n);track('view_public_records',{kinds:has.length});
   return `<div class="blk"><h4>国の公開データ ${mk('pub','gBizINFOで確認')} <span>取得日 ${esc(p.at||'—')}</span></h4>
-    <div class="facts">${fact('設立',p.est?p.est+'年':null)}${fact('資本金',p.cap?yen(p.cap):null)}${fact('従業員数',p.emp?fmt(p.emp)+'人':null)}${has.map(([k,l])=>fact(l,r[k].n+'件')).join('')}</div>
+    <div class="facts">${p.est?fact('設立',p.est+'年'):''}${p.cap?fact('資本金',yen(p.cap)):''}${p.emp?fact('従業員数',fmt(p.emp)+'人'):''}${has.map(([k,l])=>fact(l,r[k].n+'件')).join('')}</div>
     ${has.length?`<ul class="list">${has.map(([k,l])=>r[k].top.map(x=>`<li><b style="font-weight:600">${esc(x.t)}</b><span class="s"><span>${l}</span>${x.by?` · <span>${esc(x.by)}</span>`:''}${x.d?` · <span class="mono">${esc(String(x.d).slice(0,10))}</span>`:''}${x.amt?` · <span>${yen(x.amt)}</span>`:''}</span></li>`).join('')).join('')}</ul>`
       :`<p class="muted" style="margin:0;font-size:12.5px">認定・表彰・補助金・特許の記録は見つかりませんでした。載っていなくても、無いとは限りません。</p>`}
     <p class="muted" style="margin:0;font-size:12px"><span>経済産業省のgBizINFOに公開されている記録です。KATACHIの評価ではなく、品質や取引のしやすさを保証するものでもありません。</span> <a href="https://info.gbiz.go.jp/hojin/ichiran?hojinBango=${encodeURIComponent(p.cn)}" target="_blank" rel="noopener">gBizINFOで全件を見る</a></p></div>`}

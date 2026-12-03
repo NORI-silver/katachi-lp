@@ -1421,3 +1421,20 @@ T.update({
     "ほか": ("plus", "另有"),
     "件": ("more", "项"),
 })
+
+# 会社1社の詳しい情報（Nori 2026-12-03「一つ一つの工場の情報をもっとリッチにして」）
+T.update({
+    "公式サイトに載っている加工・サービス：": ("Processes and services listed on the official site:", "官网列出的加工・服务："),
+    "分かっていること": ("What we know", "已知信息"),
+    "項目": (" items", "项"),
+    "公式サイトの詳しい情報はまだ集めていません": ("We haven't collected details from the official site yet", "尚未从官网收集详细信息"),
+    "見積の依頼で、作れる物・最小ロット・納期を会社に確かめます。": ("Your quote request asks the company what it can make, its minimum order and lead time.", "询价时会向公司确认可做产品、最小起订量和交期。"),
+    "公式サイトの確認日": ("Checked on official site", "官网确认日"),
+    "見積で確かめる点": ("To confirm in the quote", "询价时需确认的事项"),
+    "公式サイトに書いていない点": ("Not stated on the official site", "官网未写明的事项"),
+    "見積を依頼すると、会社からの返事でここが分かります。": ("Request a quote and the company's reply will answer these.", "询价后，公司的回复会说明这些事项。"),
+    "KATACHIで取引した人の口コミはまだありません。Googleマップの口コミは、押したときだけ読み込みます。": ("No reviews from KATACHI customers yet. Google Maps reviews load only when you tap.", "暂无通过KATACHI交易的用户评价。Google地图评价仅在点击时加载。"),
+    "公式サイトを開く": ("Open official site", "打开官网"),
+    "選択中（外す）": ("Selected (remove)", "已选择（取消）"),
+    "この会社を選ぶ": ("Select this company", "选择这家公司"),
+})
