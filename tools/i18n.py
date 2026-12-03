@@ -1438,3 +1438,7 @@ T.update({
     "選択中（外す）": ("Selected (remove)", "已选择（取消）"),
     "この会社を選ぶ": ("Select this company", "选择这家公司"),
 })
+T.update({
+    "公式サイト（自動）": ("Official site (auto)", "官网（自动）"),
+    "公式サイトの文から自動で抜き出した原文です。正確な内容は公式サイトと見積で確かめてください。": ("These are excerpts automatically taken from the official site. Please confirm the details on the site and in the quote.", "以下为从官网自动摘录的原文。准确内容请在官网和报价中确认。"),
+})
