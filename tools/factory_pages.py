@@ -147,9 +147,22 @@ def company_li(r, show_pref=False):
     if x.get('lt'): tags.append(e(x['lt']))
     if x.get('em'): tags.append(f'従業員{x["em"]:,}人')
     tag = ''.join(f'<span>{t}</span>' for t in tags)
+    # 公式サイトに書いてあること（Nori 2026-12-03「一つ一つの工場の情報をもっとリッチにして」）。原文の一部だけ、出典は確認日つき
+    pf = x.get('pf') or {}
+    det = []
+    for k, lab, m in (('it', '作れる品目', 4), ('mt', '材料', 4), ('eq', '設備', 3), ('ce', '認証', 4), ('wk', '実績', 2)):
+        v = [w for w in (pf.get(k) or []) if w][:m]
+        if v:
+            det.append(f'<span><b>{lab}</b>{e("、".join(v))}</span>')
+    for k, lab in (('lot', '最小ロット'), ('ld', '納期'), ('tl', '精度'), ('oe', 'OEM')):
+        if pf.get(k) and not (k == 'lot' and r[8] is not None):
+            det.append(f'<span><b>{lab}</b>{e(pf[k])}</span>')
+    if det and pf.get('src'):
+        det.append(f'<span class="ds"><a href="{e(pf["src"])}" target="_blank" rel="nofollow noopener">公式サイト</a>{e(pf.get("d") or "")}確認</span>')
+    detail = f'<span class="pd">{"".join(det)}</span>' if det else ''
     src = f'<a href="{e(r[12])}" target="_blank" rel="nofollow noopener">{LV.get(r[10], "")}</a>' if r[12] else LV.get(r[10], '')
     return (f'<li>{name}<small>{place}{"・" if place and r[11] else ""}{e(r[11] or "")}</small>'
-            f'<span class="tg">{tag}<span class="lv">{src}</span></span></li>')
+            f'{detail}<span class="tg">{tag}<span class="lv">{src}</span></span></li>')
 
 
 def est_block(code):
@@ -186,6 +199,7 @@ CSS = """<style>.clist{list-style:none;padding:0;margin:12px 0}.clist li{border:
 .clist li>a,.clist li>b{font-weight:700}.clist small{display:block;color:var(--mute);font-size:13px;line-height:1.6}
 .clist .tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.clist .tg span{font-size:12px;background:#eef3fd;color:#1b3a8f;border-radius:6px;padding:1px 8px}
 .clist .tg .lv{background:#f3f4f6;color:var(--mute)}.clist .tg .lv a{color:var(--mute)}
+.clist .pd{display:flex;flex-direction:column;gap:2px;margin-top:4px;font-size:12.5px;line-height:1.6}.clist .pd b{font-weight:600;margin-right:8px;color:var(--mute)}.clist .pd .ds{font-size:11.5px;color:var(--mute)}.clist .pd .ds a{margin-right:6px}
 .plist{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px;padding:0;list-style:none}.plist li a,.plist li span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14px;text-decoration:none}
 .plist li span{color:var(--mute)}.num{text-align:right}.note{font-size:12.5px;color:var(--mute)}</style>"""
 
