@@ -42,6 +42,8 @@ CAT = {
 }
 # 記事ごとの分野と主役の絵（無ければ分野の先頭の絵）
 RULES = [
+    (r'socks|towel', 'apparel', 'cloth'), (r'coffee', 'food', 'pouch'), (r'pet-food', 'food', 'jar'), (r'detergent', 'goods', 'bottle'),
+    (r'perfume|face-mask', 'cosmetics', 'bottle'), (r'seasoning', 'food', 'jar'), (r'aroma-candle', 'goods', 'candle'),
     (r'cosmetic|lotion|shampoo|salon', 'cosmetics', 'bottle'), (r'soap', 'cosmetics', 'soap'), (r'bath-salt', 'cosmetics', 'jar'),
     (r'hair-oil', 'cosmetics', 'bottle'), (r'hand-cream', 'cosmetics', 'tube'),
     (r'supplement', 'supplement', 'jar'),
