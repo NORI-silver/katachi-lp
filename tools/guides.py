@@ -561,3 +561,7 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import visuals as _V
 _bspec = _ilu.spec_from_file_location("business", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "business.py"))
 _biz = _ilu.module_from_spec(_bspec); _bspec.loader.exec_module(_biz); _biz.apply(ARTICLES, list(_ind.INTRO), _V.topic)
+
+# 検索で2ページ目の記事に、実際の検索語に答える章を足す（tools/boost.py、Nori 2026-12-03）
+_xspec = _ilu.spec_from_file_location("boost", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "boost.py"))
+_bst = _ilu.module_from_spec(_xspec); _xspec.loader.exec_module(_bst); _bst.apply(ARTICLES)
