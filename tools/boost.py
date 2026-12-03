@@ -261,7 +261,10 @@ def apply(articles):
                       ("cosmetics-oem-license", "perfume-oem"), ("food-oem-small-lot", "seasoning-oem"),
                       ("restaurant-product-oem", "seasoning-oem"), ("store-original-goods", "aroma-candle-oem"),
                       ("pet-goods-oem", "pet-food-oem"), ("apparel-oem-small-lot", "socks-oem"), ("sportswear-oem", "socks-oem"),
-                      ("novelty-small-lot", "towel-oem"), ("store-original-goods", "coffee-oem"), ("soap-oem", "detergent-oem")):
+                      ("novelty-small-lot", "towel-oem"), ("store-original-goods", "coffee-oem"), ("soap-oem", "detergent-oem"),
+                      ("small-lot-oem", "oem-contract"), ("oem-minimum-lot", "oem-contract"), ("individual-product-making", "oem-contract"),
+                      ("small-lot-oem", "contract-manufacturing"), ("find-manufacturer", "contract-manufacturing"),
+                      ("subcontractor-own-product", "machi-koba-orders"), ("own-product-development", "machi-koba-orders")):
         rel = list(by[slug].get("related", []))
         if new not in rel:
             by[slug]["related"] = [new] + rel
