@@ -419,11 +419,11 @@ PROTO = {
 }
 
 KIND = {
-    "cos": "cosmetics-oem-small-lot salon-original-cosmetics lotion-oem shampoo-oem soap-oem bath-salt-oem hair-oil-oem hand-cream-oem",
-    "food": "food-oem-small-lot sweets-oem-small-lot retort-curry-oem canned-food-oem frozen-food-oem jelly-oem souvenir-oem restaurant-product-oem",
+    "cos": "perfume-oem face-mask-oem cosmetics-oem-small-lot salon-original-cosmetics lotion-oem shampoo-oem soap-oem bath-salt-oem hair-oil-oem hand-cream-oem",
+    "food": "seasoning-oem food-oem-small-lot sweets-oem-small-lot retort-curry-oem canned-food-oem frozen-food-oem jelly-oem souvenir-oem restaurant-product-oem",
     "supp": "supplement-oem-small-lot",
     "wear": "apparel-oem-small-lot uniform-custom bag-oem sportswear-oem",
-    "goods": "goods-small-lot novelty-small-lot store-original-goods pet-goods-oem outdoor-goods-oem",
+    "goods": "aroma-candle-oem goods-small-lot novelty-small-lot store-original-goods pet-goods-oem outdoor-goods-oem",
     "parts": "3d-print-request individual-prototype prototype-cost cnc-machining-small-lot injection-molding-small-lot resin-prototype sheet-metal-quote sheet-metal-prototype metal-3d-print 3d-print-cost dmm-make-guide no-drawing prototype-service-comparison",
     "gen": "individual-product-making small-lot-oem oem-minimum-lot prototype-outsourcing find-manufacturer own-product-development subcontractor-own-product pcb-prototype iot-development",
 }
