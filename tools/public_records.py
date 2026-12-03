@@ -43,18 +43,33 @@ def main(src, repo):
     for k in KINDS:
         for r in rows(os.path.join(src, k + '.jsonl')):
             n = str(r.get('corporate_number') or '')
-            if n in cos and r.get('title'):
+            if n in cos and r.get('title') and not (k == 'procurement' and str(r['title']).startswith('競争参加資格')):
                 recs[n][k].append(r)
+    # 特許・意匠・商標は数が多い（137万件）ので、会社ごとの件数と新しい5件の要約（patent_summary.jsonl）を使う
+    for r in rows(os.path.join(src, 'patent_summary.jsonl')):
+        n = str(r.get('corporate_number') or '')
+        tot = (r.get('patents') or 0) + (r.get('designs') or 0) + (r.get('trademarks') or 0)
+        if n in cos and tot and 'patent' not in recs[n]:
+            seen, top = set(), []
+            for x in r.get('latest') or []:
+                if x.get('number') in seen or not x.get('title'):
+                    continue
+                seen.add(x.get('number'))
+                top.append({'title': x['title'], 'issuer': x.get('kind'), 'date': x.get('date')})
+            recs[n]['patent'] = top
+            recs[n]['_patent_n'] = tot
     out = [collections.defaultdict(list) for _ in range(SHARDS)]
     n_with = 0
     for n, c in cos.items():
-        est = str(c.get('date_of_establishment') or '')
+        est = str(c.get('date_of_establishment') or c.get('founded_year') or '')
         item = {'cn': n, 'pref': c.get('prefecture'), 'at': c.get('retrieved_at'),
                 'est': est[:4] if est[:4].isdigit() else None,
                 'cap': c.get('capital_yen'), 'emp': c.get('employees'), 'r': {}}
         for k, lst in recs[n].items():
+            if k.startswith('_'):
+                continue
             lst.sort(key=lambda r: str(r.get('date') or ''), reverse=True)
-            item['r'][k] = {'n': len(lst), 'top': [{'t': r['title'], 'by': r.get('issuer'), 'd': r.get('date'),
+            item['r'][k] = {'n': recs[n].get('_' + k + '_n') or len(lst), 'top': [{'t': r['title'], 'by': r.get('issuer'), 'd': r.get('date'),
                                                     'amt': r.get('amount')} for r in lst[:SHOW]]}
         if not (item['r'] or item['est'] or item['cap'] or item['emp']):
             continue

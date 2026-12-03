@@ -3186,7 +3186,9 @@ async function renderPick(){
    値は掲載情報・公式サイト（tools/profiles.py の pf）・国の公開データに書いてあることだけ。推測で埋めない。点数・星は出さない。
    この画面の並べ替え・絞り込みは、文章から探す②（rankFor・fitOf）の並びには使わない（マッチングの結果は変えない）。テスト node tools/tests/fcat_cases.js */
 const pfOf=r=>((r[14]||{}).pf)||{};
-const pfv=(r,k)=>{const v=pfOf(r)[k];return v&&(!Array.isArray(v)||v.length)?{v,s:'公式サイト',raw:1}:null};
+/* 出典の表示：手で読んだ値は「公式サイト」、自動で抜き出した原文（tools/sitecrawl.py、pf.au）は「公式サイト（自動）」 */
+const PFS=r=>pfOf(r).au?'公式サイト（自動）':'公式サイト';
+const pfv=(r,k)=>{const v=pfOf(r)[k];return v&&(!Array.isArray(v)||v.length)?{v,s:PFS(r),raw:1}:null};
 const LOTMAX=r=>{if(r[8]!=null)return r[8];const m=(pfOf(r).lot||'').normalize('NFKC').match(/(\d[\d,]*)\s*(個|枚|点|台|着|本|セット|pcs)/i);return m?+m[1].replace(/,/g,''):null};
 /* 項目 → [見出し, 値]。値は {v:文字列か配列, s:出典, raw:原文なら1}、書いていなければ null */
 const FCF={
@@ -3194,18 +3196,18 @@ const FCF={
  items:['作れる品目',r=>pfv(r,'it')],
  mats:['扱う材料',r=>pfv(r,'mt')],
  proto:['試作',r=>r[6]?{v:'試作に対応',s:'掲載情報'}:null],
- lot:['最小ロット',r=>{const p=pfOf(r);return p.lot?{v:p.lot,s:'公式サイト',raw:1}:r[8]!=null?{v:fmt(r[8])+'個から',s:'掲載情報'}:null}],
- nodraw:['図面なしの相談',r=>{const p=pfOf(r);return r[7]?(p.ds?{v:p.ds,s:'公式サイト',raw:1}:{v:'図面なし・アイデアから相談できる',s:'掲載情報'}):null}],
+ lot:['最小ロット',r=>{const p=pfOf(r);return p.lot?{v:p.lot,s:PFS(r),raw:1}:r[8]!=null?{v:fmt(r[8])+'個から',s:'掲載情報'}:null}],
+ nodraw:['図面なしの相談',r=>{const p=pfOf(r);return r[7]?(p.ds?{v:p.ds,s:PFS(r),raw:1}:{v:'図面なし・アイデアから相談できる',s:'掲載情報'}):null}],
  supply:['材料の手配',r=>r[9]==='factory'||r[9]==='both'?{v:'材料も工場で手配',s:'掲載情報'}:null],
  parts:['部品の手配',r=>r[9]==='factory'||r[9]==='both'?{v:'部品も工場で手配',s:'掲載情報'}:null],
- lead:['納期',r=>{const x=r[14]||{},p=pfOf(r);return x.lt?{v:x.lt,s:'掲載情報',raw:1}:p.ld?{v:p.ld,s:'公式サイト',raw:1}:x.sp?{v:'短納期の記載あり',s:'説明文'}:null}],
- cert:['認証',r=>{const x=r[14]||{},p=pfOf(r);const v=[...new Set([...(p.ce||[]),...(x.iso||[])])];return v.length?{v,s:p.ce?'公式サイト':'説明文',raw:1}:null}],
+ lead:['納期',r=>{const x=r[14]||{},p=pfOf(r);return x.lt?{v:x.lt,s:'掲載情報',raw:1}:p.ld?{v:p.ld,s:PFS(r),raw:1}:x.sp?{v:'短納期の記載あり',s:'説明文'}:null}],
+ cert:['認証',r=>{const x=r[14]||{},p=pfOf(r);const v=[...new Set([...(p.ce||[]),...(x.iso||[])])];return v.length?{v,s:p.ce?PFS(r):'説明文',raw:1}:null}],
  size:['大きさ',r=>pfv(r,'sz')],
- install:['設置工事',r=>pfOf(r).ins?{v:'設置工事も受ける',s:'公式サイト'}:null],
- ind:['個人の依頼',r=>pfOf(r).ind?{v:'個人の依頼を受ける',s:'公式サイト'}:null],
+ install:['設置工事',r=>pfOf(r).ins?{v:'設置工事も受ける',s:PFS(r)}:null],
+ ind:['個人の依頼',r=>pfOf(r).ind?{v:'個人の依頼を受ける',s:PFS(r)}:null],
  quote:['見積に要る物',r=>pfv(r,'q')],
  cs:['試作・改良の相談',r=>{const c=(r[14]||{}).cs;return c?{v:c==='free'?'無償で相談できる':c==='paid'?'有償で相談できる':'相談できる',s:'掲載情報'}:null}],
- elec:['電子部品',r=>{const e=pfOf(r).el;return e===1?{v:'電子回路・基板も扱う',s:'公式サイト'}:e===0?{v:'電子回路・基板は扱わない',s:'公式サイト'}:null}],
+ elec:['電子部品',r=>{const e=pfOf(r).el;return e===1?{v:'電子回路・基板も扱う',s:PFS(r)}:e===0?{v:'電子回路・基板は扱わない',s:PFS(r)}:null}],
  order:['Webで注文',r=>(r[14]||{}).ord?{v:'Webの見積・注文フォームから頼める',s:'掲載情報'}:null],
  ship:['日本への発送',r=>r[1]!=='JP'&&(r[14]||{}).sh?{v:'日本へ発送できる',s:'掲載情報'}:null],
  scale:['会社の規模',r=>(r[14]||{}).em?{v:'従業員 '+fmt(r[14].em)+'人',s:'国の公開データ'}:null],
@@ -3326,7 +3328,7 @@ function coProf(n,pref){if(!GDB)return;const r=GDB.c.find(x=>x[0]===n&&(!pref||x
     <div class="blk"><h4>できる加工 <span>掲載情報</span></h4><div class="fcvs">${procs.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>
       ${(p.pr||[]).length?`<p class="pfsub"><span>公式サイトに載っている加工・サービス：</span><span translate="no">${p.pr.map(esc).join('、')}</span></p>`:''}</div>
     <div class="blk"><h4>分かっていること <span>${nRows}<span>項目</span></span></h4>${rows?`<dl class="fcf pf">${rows}</dl>`:`<div class="empty"><b>公式サイトの詳しい情報はまだ集めていません</b>見積の依頼で、作れる物・最小ロット・納期を会社に確かめます。</div>`}
-      ${p.d?`<p class="pfsub"><span>公式サイトの確認日</span> <span class="mono">${esc(p.d)}</span>${p.src?` · <a href="${esc(p.src)}" target="_blank" rel="noopener">項目の出典</a>`:''}</p>`:''}</div>
+      ${p.au?'<p class="pfsub">公式サイトの文から自動で抜き出した原文です。正確な内容は公式サイトと見積で確かめてください。</p>':''}${p.d?`<p class="pfsub"><span>公式サイトの確認日</span> <span class="mono">${esc(p.d)}</span>${p.src?` · <a href="${esc(p.src)}" target="_blank" rel="noopener">項目の出典</a>`:''}</p>`:''}</div>
     ${ask.length?`<div class="blk"><h4>見積で確かめる点 <span>公式サイトに書いていない点</span></h4><div class="fcvs">${ask.map(t=>`<span class="chip q">${esc(t)}</span>`).join('')}</div><p class="pfsub">見積を依頼すると、会社からの返事でここが分かります。</p></div>`:''}
     <div id="pubrec">${x.em&&ct==='JP'?`<div class="blk"><h4>国の公開データ</h4><div class="facts">${fact('従業員数',fmt(x.em)+'人')}${x.sub?fact('製造系の補助金の採択','あり'):''}</div></div>`:''}</div>
     <div class="blk"><h4>口コミ</h4><p class="pfsub">KATACHIで取引した人の口コミはまだありません。Googleマップの口コミは、押したときだけ読み込みます。</p>${gmapA(r,'profile')}</div>
