@@ -351,9 +351,9 @@ def index_page(db):
     return path, title, desc, body, graph, '/og.png'
 
 
-CTA_F = """<div class="cta"><b>つくりたいものを書くだけで、工程ごとに頼める会社をさがせます</b>
-<p>KATACHIが作り方を工程に分け、図面なし・試作・小ロットで相談できる会社を組み合わせて提案します。工程の整理・会社の検索・見積の依頼は無料です。</p>
-<a class="btn" href="/">つくりたいものを書いて探す</a></div>"""
+CTA_F = """<div class="cta"><b>作りたいものを押して選ぶだけで、頼める会社の候補が出ます</b>
+<p>図面がなくても大丈夫です。1社で全部を受けられる会社がいれば先に出し、いなければ工程ごとに会社を組み合わせて提案します。会社さがしと見積の依頼は無料です。</p>
+<a class="btn" href="/">作りたいものから会社をさがす</a></div>"""
 
 
 def all_pages(root, guides_by):

@@ -8,6 +8,12 @@ header a{color:var(--fg);text-decoration:none;font-weight:700;letter-spacing:.18
 main{padding-top:28px;padding-bottom:40px}h1{font-size:26px;line-height:1.4;margin:10px 0 6px}h2{font-size:18px;margin:34px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
 p,li,dd{color:#1f2a40}ol,ul{padding-left:1.4em}a{color:var(--ice)}.lead{color:var(--mute)}dt{font-weight:600;margin-top:12px}dd{margin:2px 0 0}
 footer{border-top:1px solid var(--line);padding:22px 20px 40px;font-size:12.5px;color:var(--mute);display:flex;gap:18px;flex-wrap:wrap}footer a{color:var(--mute)}"""
+# 記事・作例・工場のページから最初の画面（/ と /?…）へのリンクを押した数（依頼までの離脱を測る。2026-12-04）。中身は送らない
+TRACK = ("document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;"
+         "var u;try{u=new URL(a.getAttribute('href'),location.href)}catch(x){return}if(u.host!==location.host||u.pathname!=='/')return;"
+         "var p=location.pathname,t=/^\\/guide\\//.test(p)?'guide':/^\\/idea\\//.test(p)?'idea':/^\\/factory\\//.test(p)?'factory':'other',"
+         "c=a.closest('.cta'),pl=c?(c.getAttribute('data-place')||'end'):a.closest('header')?'header':a.closest('footer')?'footer':a.closest('.crumb')?'crumb':'text';"
+         "try{gtag('event','site_cta',{page_type:t,place:pl,cat:u.searchParams.get('cat')||u.searchParams.get('idea')?'set':'none'})}catch(x){}})")
 LOGO = '<img src="/logo-mark.png" width="24" height="24" alt="" style="display:block;border-radius:50%">'
 def page(OUT, path, title, desc, body, noindex=False, head='', full_title=False):
     html = f'''<!doctype html>
@@ -21,6 +27,7 @@ def page(OUT, path, title, desc, body, noindex=False, head='', full_title=False)
 <header><a href="/">{LOGO}KATACHI</a></header>
 <main>{body}</main>
 <footer><a href="/">トップ</a><a href="/guide/">ガイド</a><a href="/idea/">作例</a><a href="/factory/">工場をさがす</a><a href="/terms/">利用規約</a><a href="/privacy/">プライバシーポリシー</a><a href="/privacy/#operator">運営者情報</a><a href="/partner/">工場・開発企業の方へ</a><span>© 2026 KATACHI</span></footer>
+<script>{TRACK}</script>
 </body></html>
 '''
     d = OUT + path
