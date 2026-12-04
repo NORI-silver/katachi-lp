@@ -2,6 +2,7 @@
 
 どのAI（Claude・ChatGPT・Codex・Gemini・Muse）も、作業の終わりにいちばん上へ1行足します。新しいものが上。
 形：`日付 / AI / やったこと / PR / 残り・次の人へ`
+- 2026-12-05 / ChatGPT（道） / GSC 11/4〜12/1の検索実績から既存OEMガイド5本を改修。4品目に見積記入例と地域別工場一覧へのリンク、食品OEMの総合記事に品目別の入口を追加。URL・会社データ・受付は変更なし / chatgpt/oem-search-intent-20261205 / 公開後14日以降に対象URLの表示・クリックと見積導線を確認
 
 - 2026-12-04 / Claude（道） / SEO第4弾：新記事16本（tools/guides_b4_*.py、5担当で並行執筆→出典・表現を点検）、過去記事52本に企業DBの会社数の章（tools/db_section.py） / claude/seo-batch4 / 12/14 に Search Console で表示・順位を確認
 - 2026-12-04 / Claude（道・形） / 依頼までの離脱を測る：GA4に funnel_top→start→list→form→sent と記事の入口クリック site_cta を追加。記事の要点の下にも入口、記事の品目の種類を選んだ状態でトップを開く（?cat=）、トップに「無料・会員登録なし・図面なしでOK」 / このPR / 1〜2週間後に GA4 で段階ごとの数を見て、いちばん落ちる段階を直す
