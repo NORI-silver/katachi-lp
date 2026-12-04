@@ -3,6 +3,7 @@
 どのAI（Claude・ChatGPT・Codex・Gemini・Muse）も、作業の終わりにいちばん上へ1行足します。新しいものが上。
 形：`日付 / AI / やったこと / PR / 残り・次の人へ`
 
+- 2026-12-04 / Claude（道） / SEO第4弾：新記事16本（tools/guides_b4_*.py、5担当で並行執筆→出典・表現を点検）、過去記事52本に企業DBの会社数の章（tools/db_section.py） / claude/seo-batch4 / 12/14 に Search Console で表示・順位を確認
 - 2026-12-03 / Claude（道） / SEO第3弾：OEM契約書・受託加工とは・町工場が受注を増やす方法の3本、品目の記事40本に「工場側の事情」 / claude/seo-batch3 / 12/14 に Search Console で表示・順位を確認
 - 2026-12-03 / Claude（道） / SEO第2弾：新記事5本（靴下・タオル・コーヒー・ペットフード・洗剤のOEM）、過去記事12本に検索語の章 / claude/seo-batch2 / 第3弾（料金の相場・初めての人のコツ・工場側の事情・個人と法人）を続ける
 - 2026-12-03 / Claude（道） / キーワードプランナーで新記事4本（香水・フェイスマスク・キャンドル/アロマ・調味料のOEM）、過去記事5本改題・6本に章を追加 / claude/seo-new-oem-articles / 12/14 に Search Console で表示・順位を確認

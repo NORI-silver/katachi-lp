@@ -243,6 +243,41 @@ MORE += [
              "シリコン型の注型、3Dプリントで作った型、アルミの簡易金型があります。見た目の確認なら注型、本番の材料で強さを見るなら簡易金型が向きます。"))),
 ]
 
+# 第4弾（Nori 2026-12-04「5をいまの5倍やって」）：Search Console（11/25〜12/2）で表示があった語に答える章
+MORE += [
+    ("cosmetics-oem-license", dict(
+        after="化粧品の製造販売元と発売元の違い",
+        sec=("化粧品OEMで作った物をどこで売るか：販路ごとの注意",
+             '<div class="tbl"><table><tr><th>販路</th><th>向いているとき</th><th>気をつけること</th></tr>'
+             "<tr><td>自分の通販サイト・SNS</td><td>最初の数が少ない、ファンがいる</td><td>商品ページの説明も広告の決まりの対象。言える効能の範囲で書く</td></tr>"
+             "<tr><td>通販モール</td><td>探してもらいたい</td><td>出品の審査で製造販売元・表示の書類を求められることがある</td></tr>"
+             "<tr><td>サロン・お店の店頭</td><td>使い方を説明して売りたい</td><td>施術用と店販用で同じ中身にすると数をまとめやすい</td></tr>"
+             "<tr><td>卸（ほかのお店に置く）</td><td>数を増やしたい</td><td>卸値を見込んだ原価にする。返品・在庫の条件を決める</td></tr></table></div>"
+             "<p>どの販路でも、表示の製造販売元・発売元の書き方はOEM先と確かめてから出します。</p>"),
+        faq=("化粧品OEMで作った物はどこで売れますか？",
+             "自分の通販・モール・お店の店頭・卸などで売れます。商品ページの説明も広告の決まりの対象なので、言える効能の範囲で書きます。"))),
+    ("cosmetics-oem-license", dict(
+        after="化粧品OEMで必要な許可は？",
+        sec=("化粧品OEMメーカーを選ぶ基準",
+             "<ul><li><strong>許可の範囲</strong>：製造販売業と製造業の両方を持ち、製造販売元を引き受けてくれるか。</li>"
+             "<li><strong>得意な品目</strong>：化粧水・クリーム・石けん・ヘアケアなど、作りたい物の実績があるか。</li>"
+             "<li><strong>小ロットの条件</strong>：何個から受けるか、在庫の容器と既存の処方から選べるか。</li>"
+             "<li><strong>表示と広告の確認</strong>：容器・箱の表示や、商品ページの言い方の確認を手伝ってくれるか。</li>"
+             "<li><strong>処方の持ち主</strong>：処方を自社だけで使えるか、ほかに移るときの扱い。</li></ul>"),
+        faq=("化粧品OEMメーカーは何を基準に選べばいいですか？",
+             "製造販売元を引き受けてくれるか、作りたい品目の実績、小ロットの条件、表示や広告の確認の手伝い、処方の持ち主の5つで比べます。"))),
+    ("store-original-goods", dict(
+        after="",
+        sec=("オリジナルグッズを売るときの注意点",
+             "<ul><li><strong>商標</strong>：店名・ロゴ・商品名を商品に使うなら、同じ・似た商標がないか確かめる。</li>"
+             "<li><strong>絵・写真の権利</strong>：人に描いてもらった絵や写真は、グッズにして売ってよいかを書面で決める。</li>"
+             "<li><strong>品質表示</strong>：服・タオル・袋など繊維の物、食器などは表示の決まりがある品がある。</li>"
+             "<li><strong>おまけで配るなら</strong>：買った人に付ける物は景品表示法の上限にかかることがある（" + L("novelty-small-lot", "ノベルティの景品の上限") + "）。</li>"
+             "<li><strong>在庫</strong>：最初は売れ筋を1〜2品にしぼり、追加の注文の数と納期を聞いておく。</li></ul>"),
+        faq=("オリジナルグッズを売るときに気をつけることは何ですか？",
+             "店名やロゴの商標、人に描いてもらった絵の権利、品目ごとの品質表示を確かめます。買った人に付けて配るなら景品表示法の上限も見ます。"))),
+]
+
 
 def apply(articles):
     by = {a["slug"]: a for a in articles}
@@ -264,7 +299,13 @@ def apply(articles):
                       ("novelty-small-lot", "towel-oem"), ("store-original-goods", "coffee-oem"), ("soap-oem", "detergent-oem"),
                       ("small-lot-oem", "oem-contract"), ("oem-minimum-lot", "oem-contract"), ("individual-product-making", "oem-contract"),
                       ("small-lot-oem", "contract-manufacturing"), ("find-manufacturer", "contract-manufacturing"),
-                      ("subcontractor-own-product", "machi-koba-orders"), ("own-product-development", "machi-koba-orders")):
+                      ("subcontractor-own-product", "machi-koba-orders"), ("own-product-development", "machi-koba-orders"),
+                      ("supplement-oem-small-lot", "protein-oem"), ("supplement-oem-small-lot", "aojiru-oem"), ("coffee-oem", "tea-oem"),
+                      ("apparel-oem-small-lot", "tshirt-oem"), ("sportswear-oem", "hoodie-oem"), ("socks-oem", "knit-oem"),
+                      ("bag-oem", "leather-goods-oem"), ("novelty-small-lot", "accessory-oem"), ("uniform-custom", "cap-oem"),
+                      ("resin-prototype", "vacuum-casting"), ("injection-molding-small-lot", "vacuum-casting"), ("sheet-metal-prototype", "laser-cutting-request"),
+                      ("store-original-goods", "ceramics-oem"), ("cosmetics-oem-small-lot", "skincare-oem"), ("lotion-oem", "cosmetic-container-small-lot"),
+                      ("hand-cream-oem", "toothpaste-oem"), ("goods-small-lot", "plush-toy-small-lot")):
         rel = list(by[slug].get("related", []))
         if new not in rel:
             by[slug]["related"] = [new] + rel
