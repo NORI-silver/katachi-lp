@@ -578,3 +578,7 @@ _bst = _ilu.module_from_spec(_xspec); _xspec.loader.exec_module(_bst); _bst.appl
 # 品目・工程の記事に「KATACHIの企業DBで見た◯◯の会社」を足す（tools/db_section.py、Nori 2026-12-04）
 _dspec = _ilu.spec_from_file_location("db_section", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "db_section.py"))
 _dbs = _ilu.module_from_spec(_dspec); _dspec.loader.exec_module(_dbs); _dbs.apply(ARTICLES, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), ".."))
+
+# 検索実績のある品目から、比較に使える見積の記入例と工場一覧への導線を追加する。
+from oem_quote_intent import apply as _quote_intent
+_quote_intent(ARTICLES)
