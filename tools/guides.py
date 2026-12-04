@@ -574,3 +574,7 @@ _fsd = _ilu.module_from_spec(_fspec); _fspec.loader.exec_module(_fsd); _fsd.appl
 # 検索で2ページ目の記事に、実際の検索語に答える章を足す（tools/boost.py、Nori 2026-12-03）
 _xspec = _ilu.spec_from_file_location("boost", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "boost.py"))
 _bst = _ilu.module_from_spec(_xspec); _xspec.loader.exec_module(_bst); _bst.apply(ARTICLES)
+
+# 品目・工程の記事に「KATACHIの企業DBで見た◯◯の会社」を足す（tools/db_section.py、Nori 2026-12-04）
+_dspec = _ilu.spec_from_file_location("db_section", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "db_section.py"))
+_dbs = _ilu.module_from_spec(_dspec); _dspec.loader.exec_module(_dbs); _dbs.apply(ARTICLES, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), ".."))
