@@ -1355,6 +1355,9 @@ body::before{background:#fff}
 .pkgo{display:flex;gap:var(--s2);align-items:stretch}.pkgo .btn.pri{flex:1;justify-content:center}
 .pkhint{margin:0;font-size:var(--t-sm);color:var(--mute)}
 @media (max-width:600px){.hero .sub.pks,.betan{display:none}.pkq{font-size:19px}.pkcats{grid-template-columns:1fr 1fr}.pkcat{padding:10px 12px}.pkopts{grid-template-columns:minmax(0,1fr)}.pkopt{min-height:48px}.pksum div{grid-template-columns:5.5em minmax(0,1fr)}}
+.hchips{list-style:none;display:flex;flex-wrap:wrap;gap:6px 16px;margin:calc(-1 * var(--s5)) 0 var(--s5);padding:0;font-size:var(--t-sm);font-weight:600;color:var(--fg)}
+.hchips li{display:flex;align-items:center;gap:5px}.hchips li::before{content:"";width:12px;height:7px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(-45deg)}
+@media (max-width:600px){.hchips{margin:var(--s2) 0 var(--s4)}.hchips.np{display:none}}
 /* 最初の画面：図面の有無と、書き方のガイド（2026-11-15 Nori「ない場合のガイドがかなり重要」） */
 .hasdw{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);flex-wrap:wrap;margin:0 0 var(--s6);padding-bottom:var(--s5);border-bottom:1px solid var(--line)}
 .hdq{font-size:var(--t-md);font-weight:700}
@@ -1479,7 +1482,21 @@ function gtag(){window.dataLayer.push(arguments)}
   const sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id='+GA_IDS[0];document.head.appendChild(sc);
   gtag('js',new Date());GA_IDS.forEach(id=>gtag('config',id,{send_page_view:false}))})();
 function track(name,params){let lang='ja';try{lang=LANG}catch(e){}const p=Object.assign({site_lang:lang,dataset:S.scen==='demo'?'demo':'real'},params||{});
-  try{gtag('event',name,p)}catch(e){}try{if(localStorage.getItem('katachi-ga-debug'))console.info('[GA]',name,p)}catch(e){}}
+  try{gtag('event',name,p)}catch(e){}try{if(localStorage.getItem('katachi-ga-debug'))console.info('[GA]',name,p)}catch(e){}
+  const fs=FUNNEL_OF(name,p);if(fs)funnel(fs,name)}
+/* 依頼までの離脱を測る（2026-12-04）。トップを見た→始めた→候補を見た→送る画面を開いた→送った、を1回の訪問につき1回ずつ。
+   GA4 の「目標到達プロセス」で funnel_top → funnel_start → funnel_list → funnel_form → funnel_sent の順に並べて見る。
+   entry は来たところ（search/ai/guide/idea/factory/direct/other）。入力の中身・会社名は送らない */
+const FUNNEL_START=['pick_step','form_input_start','example_click','idea_click','idea_edit','idea_from_page','agent_referral','factory_category','add_photo','draw_start','start_choice','form_cta'];
+function FUNNEL_OF(n,p){if(n==='page_view')return p.page_path==='/'?'top':/^\/(companies|pick)$/.test(p.page_path)?'list':'';
+  if(FUNNEL_START.includes(n))return 'start';if(n==='open_inquiry')return 'form';if(n==='generate_lead'&&p.sent)return 'sent';return ''}
+const FUNNEL_ENTRY=(()=>{const k='katachi-entry';try{const v=sessionStorage.getItem(k);if(v)return v}catch(e){}let v='direct';
+  try{if(/[?&](from|q)=/.test(location.search))v='ai';else if(document.referrer){const u=new URL(document.referrer),h=u.hostname;
+    if(h===location.hostname)v=/^\/guide\//.test(u.pathname)?'guide':/^\/idea\//.test(u.pathname)?'idea':/^\/factory\//.test(u.pathname)?'factory':'site';
+    else v=/chatgpt|openai|perplexity|gemini|claude|copilot/.test(h)?'ai':/google\.|bing\.|yahoo\.|duckduckgo|ecosia|baidu|naver/.test(h)?'search':'other'}}catch(e){}
+  try{sessionStorage.setItem(k,v)}catch(e){}return v})();
+function funnel(step,via){const k='katachi-fn-'+step;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
+  let lang='ja';try{lang=LANG}catch(e){}const p={site_lang:lang,entry:FUNNEL_ENTRY,via};try{gtag('event','funnel_'+step,p)}catch(e){}try{if(localStorage.getItem('katachi-ga-debug'))console.info('[GA]','funnel_'+step,p)}catch(e){}}
 function pageview(path,title){track('page_view',{page_path:path,page_title:title})}
 
 let S={start:'idea',scen:'collar',lastReal:'collar',plan:0,assign:{},custom:false,cur:null,tab:'team',qty:'small',drawing:false,idea:'',files:[],answers:{},matched:null,flt:null};S.flt=Object.assign({},F0);
@@ -1582,6 +1599,7 @@ function renderHome(){
     ${G?'':stepBar(1)}
     <h1>${G?'選んで、<br>工場を探す。':'作りたいものを、<br>カタチに。'}</h1>
     <p class="sub${!G&&!DR?' pks':''}">${G?'ノベルティ・部品・袋物など、型が決まっているものは、選ぶだけで対応できる会社が見つかります。':DR?'図面・3Dデータ・仕様書を入れて、数と時期を伝えるだけ。担当者が図面を見て、作れる工場を探します。':PK?'押して選ぶだけで、合う会社を探せます。わからない点は「わからない」で進めます。':'アイデアを伝えるだけで、ものづくりの第一歩が始まります。'}</p>
+    ${G?'':'<ul class="hchips'+(PK?'':' np')+'" aria-label="KATACHIの使い方"><li>無料</li><li>会員登録なし</li><li>図面なしでOK</li></ul>'}
     ${G?modeTabs():''}
     <div class="composer gw" id="gw" ${G?'':'hidden'}></div>
     <form class="composer${DR?' drawm':''}${PK?' pickm':''}" id="cmp" autocomplete="off" novalidate ${G?'hidden':''}>
@@ -1707,7 +1725,10 @@ function agentFromUrl(q){const t=(q.get('q')||'').slice(0,2000).trim();if(!t)ret
   try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
   const n=parseInt(String(q.get('qty')||'').replace(/[^\d]/g,''),10);if(n>0)S.qty=n<=10?'proto':n<=1000?'small':'mass';
   track('agent_referral',{from});S.mode='free';location.hash='';renderHome();$('#idea').value=t;go(null);return true}
-function ideaFromUrl(){let q;try{q=new URLSearchParams(location.search)}catch(e){return false}if(q.get('q'))return agentFromUrl(q);const k=q.get('idea');const x=k&&IDEAS.find(i=>i.k===k);if(!x)return false;
+/* 記事から ?cat=<種類> で来たとき：選択式で種類を選んだ状態から始める（作る物を選ぶ問いから）。会社の並びは押して選んだときと同じ */
+function catFromUrl(q){const k=q.get('cat');if(!k||!PICK.cats.some(c=>c.k===k))return;try{q.delete('cat');const r=q.toString();history.replaceState(null,'',location.pathname+(r?'?'+r:'')+location.hash)}catch(e){}
+  S.start='idea';S.mode='free';S.inp='pick';S.pk={cat:k};track('cat_from_page',{category:k})}
+function ideaFromUrl(){let q;try{q=new URLSearchParams(location.search)}catch(e){return false}catFromUrl(q);if(q.get('q'))return agentFromUrl(q);const k=q.get('idea');const x=k&&IDEAS.find(i=>i.k===k);if(!x)return false;
   try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
   track('idea_from_page',{idea:x.k,edit:q.get('edit')==='1'});
   if(q.get('edit')==='1'&&!x.ex){location.hash='';renderHome();ideaEdit(x.k,'page');return true}

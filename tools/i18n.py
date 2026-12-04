@@ -1,5 +1,8 @@
 # ja -> (en, zh-Hans)
 T = {
+"会員登録なし": ("No sign-up", "无需注册"),
+"図面なしでOK": ("No drawings needed", "没有图纸也可以"),
+"KATACHIの使い方": ("How KATACHI works", "KATACHI 的使用方式"),
 # ---- nav / home
 "KATACHI トップ": ("KATACHI home", "KATACHI 首页"),
 "AI × 町工場 × あなた": ("AI × local factories × you", "AI × 工厂 × 你"),
