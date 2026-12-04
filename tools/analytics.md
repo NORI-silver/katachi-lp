@@ -7,6 +7,19 @@
 - ページビューは手動送信（`send_page_view:false`）。トップ `/` と結果 `/result` を仮想ページとして送る。
 - デバッグ: ブラウザで `localStorage.setItem('katachi-ga-debug','1')` を実行すると、送ったイベントがコンソールに出る。
 
+## 依頼までの流れ（目標到達プロセス、2026-12-04）
+1回の訪問（タブ）につき各1回。GA4 の「探索 → 目標到達プロセス」で、この順に5つのイベントを並べると離脱が見える。共通パラメータ `entry`（来たところ：search/ai/guide/idea/factory/site/direct/other）、`via`（その段階に入ったイベント名）。
+
+| イベント | 段階 | いつ |
+|---|---|---|
+| funnel_top | ① トップを見た | トップ（/）の表示 |
+| funnel_start | ② 始めた | 選択式で1問答えた・文章を書き始めた・例や作例を押した・添付した・工場のカテゴリを選んだ・「この内容で会社を探す」 |
+| funnel_list | ③ 候補を見た | 会社を選ぶ画面（/companies・/pick）の表示 |
+| funnel_form | ④ 送る画面を開いた | 見積依頼・相談の画面（open_inquiry） |
+| funnel_sent | ⑤ 送った | 見積依頼・相談の送信が受付に届いた（generate_lead の sent が true） |
+
+記事などのページ（`tools/site_common.py`）からは `site_cta`（page_type：guide/idea/factory/other、place：top/end/header/footer/crumb/text、cat：set/none）。ガイドから `?cat=<種類>` で来ると、選択式で種類を選んだ状態から始まり `cat_from_page`（category）が出る。記事の種類の対応は `tools/seo_pages.py` の `PICK_CAT`。
+
 ## イベント一覧（ペットサイトと同じ snake_case の命名）
 共通パラメータ: `site_lang`（ja/en/zh）、`dataset`（real/demo）
 

@@ -23,12 +23,42 @@ ORG = {"@type": "Organization", "@id": SITE + "/#org", "name": "KATACHI", "url":
 CSS = """<style>.crumb{font-size:12.5px;color:var(--mute);margin:0}.crumb a{color:var(--mute)}.upd{font-size:12.5px;color:var(--mute);margin:4px 0 18px}
 .points{background:#f3f6fd;border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:18px 0}.points b{display:block;margin-bottom:4px}
 .points ul{margin:0}h3{font-size:16px;margin:22px 0 4px}.cta{margin:36px 0 10px;padding:20px;border:1px solid var(--ice);border-radius:12px}
-.cta a.btn{display:inline-block;margin-top:8px;background:var(--ice);color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600}
+.cta.s{margin:18px 0;padding:14px 16px}.cta.s p{margin:2px 0 4px;font-size:14px;color:var(--mute)}.cta a.btn{display:inline-block;margin-top:8px;background:var(--ice);color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600}
 .tbl{overflow-x:auto;margin:12px 0}.tbl table{border-collapse:collapse;min-width:100%;font-size:14px;line-height:1.6}.tbl th,.tbl td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}.tbl th{background:#f3f6fd;white-space:nowrap}.src{font-size:13px;color:var(--mute)}.src li{color:var(--mute)}
 .list a{font-weight:600}.list p{margin:2px 0 18px;color:var(--mute)}</style>"""
-CTA = """<div class="cta"><b>つくりたいものを書くだけで、工程ごとに頼める会社をさがせます</b>
-<p>KATACHIでは、AIが作り方を工程に分け、図面なし・試作・小ロットで相談できる会社を組み合わせて提案します。工程の整理・会社の検索・見積の依頼は無料です。</p>
-<a class="btn" href="/">工場チームを組んでみる</a></div>"""
+CTA = """<div class="cta"><b>作りたいものを押して選ぶだけで、頼める会社の候補が出ます</b>
+<p>図面がなくても大丈夫です。種類・数量・用途などを選ぶと、1社で全部を受けられる会社がいれば先に出します。会社さがしと見積の依頼は無料で、会員登録もいりません。</p>
+<a class="btn" href="/">作りたいものから会社をさがす</a></div>"""
+# 記事から来た人を、記事の品目の種類を選んだ状態で最初の画面に送る（2026-12-04 依頼までの離脱を測って直す）。
+# 種類のキーは tools/pick.py の CATS。どれにも当たらない記事（進め方・制度など）は種類を選ばずにトップへ
+PICK_CAT = [(r'pet-food|coffee|seasoning|sweets|souvenir|retort|canned|frozen|jelly|restaurant|food', 'food'),
+            (r'pet-goods', 'pet'),
+            (r'cosmetic|lotion|shampoo|salon|soap|bath-salt|hair-oil|hand-cream|perfume|face-mask|detergent|aroma-candle', 'cosme'),
+            (r'apparel|uniform|sportswear|bag-oem|socks|towel', 'apparel'),
+            (r'novelty|store-original|goods-small-lot|outdoor', 'goods'),
+            (r'pcb|iot', 'elec'), (r'sheet-metal|cnc-machining|metal-3d', 'metal'),
+            (r'injection|resin|3d-print|dmm-make', 'resin')]
+PICK_NAME = {'food': '食品・飲料', 'pet': 'ペット用品', 'cosme': '化粧品・日用品', 'apparel': '服・布製品・バッグ', 'goods': '雑貨・ノベルティ',
+             'elec': '電子機器・IoT', 'metal': '金属の部品・製品', 'resin': 'プラスチック・ゴム'}
+
+
+def pick_cat(slug):
+    import re
+    for pat, k in PICK_CAT:
+        if re.search(pat, slug):
+            return k
+    return ''
+
+
+def cta(slug, top=False):
+    """記事の頼む入口。top=True は要点のすぐ下に置く短い版"""
+    k = pick_cat(slug)
+    href = f'/?cat={k}' if k else '/'
+    lab = f'{PICK_NAME[k]}の会社をさがす' if k else '作りたいものから会社をさがす'
+    if top:
+        return (f'<div class="cta s" data-place="top"><b>先に、頼める会社を見てみる</b>'
+                f'<p>押して選ぶだけ。図面なし・会員登録なし・無料です。</p><a class="btn" href="{href}">{lab}</a></div>')
+    return CTA.replace('href="/">作りたいものから会社をさがす', f'href="{href}">{lab}')
 
 
 def ld(obj):
@@ -56,7 +86,7 @@ def article(a):
     cat, fig = V.topic(a["slug"])
     body = (f'<p class="crumb"><a href="/">KATACHI</a> › <a href="/guide/">ガイド</a></p><h1>{a["h1"]}</h1>'
             f'<p class="upd">更新日：{a["updated"].replace("-", "/")}</p>{V.hero(cat, fig, a["main"])}<div class="lead">{a["lead"]}</div>'
-            + V.points("この記事の要点", a["points"]) + V.restructure(f'{secs}{faq}{CTA}{src}{rel}') + factory_rel(a["slug"]) + pillar_index(a["slug"]))
+            + V.points("この記事の要点", a["points"]) + cta(a["slug"], True) + V.restructure(f'{secs}{faq}{cta(a["slug"])}{src}{rel}') + factory_rel(a["slug"]) + pillar_index(a["slug"]))
     graph = [ORG,
              {"@type": "Article", "headline": a["h1"], "description": a["desc"], "dateModified": a["updated"],
               "datePublished": a.get("published", a["updated"]), "inLanguage": "ja", "mainEntityOfPage": url,
