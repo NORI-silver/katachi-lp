@@ -669,6 +669,38 @@ T.update({k: v for k, v in T_PICK.items() if k not in T})
 from designers import T_DESIGN
 T.update({k: v for k, v in T_DESIGN.items() if k not in T})
 
+# 英語・中国語の表示でフッターと用語の説明が日本語のまま残っていた分（2026-12-05）
+T.update({
+"まだわからないこと。減点せず、見積の依頼で確かめます。": ("Not known yet. It isn't counted against anyone; we confirm it in the quote request.", "尚不清楚的内容。不会扣分，在报价委托中确认。"),
+"ガイド": ("Guides", "指南"),
+"工場をさがす": ("Find factories", "查找工厂"),
+"利用規約": ("Terms of use", "使用条款"),
+"プライバシーポリシー": ("Privacy policy", "隐私政策"),
+"運営者情報": ("About the operator", "运营者信息"),
+"工場・開発企業の方へ": ("For factories and engineering firms", "致工厂与开发企业"),
+"個人ではじめる人へ：": ("For individuals getting started:", "致个人创业者："),
+"個人でも自分の商品は作れる": ("Individuals can make their own products", "个人也能做自己的产品"),
+"個人でアパレルブランドを立ち上げる": ("Launch an apparel brand as an individual", "个人创立服装品牌"),
+"化粧品OEMは個人でも頼める": ("Individuals can order cosmetics OEM", "个人也能委托化妆品OEM"),
+"3Dプリントを個人で依頼する": ("Order 3D printing as an individual", "个人委托3D打印"),
+"個人で試作を依頼する": ("Order a prototype as an individual", "个人委托试制"),
+"OEMを小ロットで頼む": ("Order OEM in small lots", "小批量委托OEM"),
+"よく読まれているガイド：": ("Popular guides:", "热门指南："),
+"ノベルティを小ロットで作る": ("Make novelty goods in small lots", "小批量制作赠品"),
+"サプリOEMを小ロットで": ("Supplement OEM in small lots", "小批量保健品OEM"),
+"レトルトカレーのOEM": ("Retort curry OEM", "即食咖喱OEM"),
+"入浴剤のOEM": ("Bath salt OEM", "入浴剂OEM"),
+"ゼリーのOEM": ("Jelly OEM", "果冻OEM"),
+"ハンドクリームのOEM": ("Hand cream OEM", "护手霜OEM"),
+"缶詰のOEM": ("Canned food OEM", "罐头OEM"),
+"食品OEMを小ロットで": ("Food OEM in small lots", "小批量食品OEM"),
+"meviyの使い方": ("How to use meviy", "meviy使用方法"),
+"DMM.make 3Dプリントの使い方": ("How to use DMM.make 3D printing", "DMM.make 3D打印使用方法"),
+"会社情報の一部は、出典「": ("Some company information is based on the source \"", "部分公司信息来源于\u201c"),
+"Gビズインフォ": ("gBizINFO", "gBizINFO"),
+"」(経済産業省)をもとにKATACHI作成　© 2026 KATACHI": ("\" (Ministry of Economy, Trade and Industry), compiled by KATACHI. © 2026 KATACHI", "\u201d（经济产业省），由KATACHI整理。© 2026 KATACHI"),
+})
+
 # 一社にまとめる案と組み合わせる案の比較、料金・品質・納期の並べ替え（2026-11-13）
 T.update({
 "おすすめ順": ("Recommended first", "推荐顺序"),
