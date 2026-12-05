@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工場への依頼文をつくる｜選ぶだけ・無料｜KATACHI</title><meta name="description" content="作りたいものの種類を選び、答えられるところだけ選ぶと、工場にそのまま送れる見積相談の依頼文ができる無料ツール。登録なし、入力内容は送信しません。">
+<link rel="canonical" href="https://katachi.shiokonbu.com/tool/spec-builder/">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-3C2RRECKB8"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-3C2RRECKB8");gtag("config","G-ZYX17VBTWB");</script>
+<style>:root{--bg:#fff;--fg:#0d1424;--mute:#566176;--line:rgba(16,28,58,.12);--ice:#2350c8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:"IBM Plex Sans JP","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;line-height:1.85;font-size:15.5px}
+header,main,footer{max-width:760px;margin:0 auto;padding:0 20px}header{display:flex;align-items:center;gap:10px;height:64px;border-bottom:1px solid var(--line);max-width:none}
+header a{color:var(--fg);text-decoration:none;font-weight:700;letter-spacing:.18em;font-size:14px;display:flex;gap:10px;align-items:center}
+main{padding-top:28px;padding-bottom:40px}h1{font-size:26px;line-height:1.4;margin:10px 0 6px}h2{font-size:18px;margin:34px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+p,li,dd{color:#1f2a40}ol,ul{padding-left:1.4em}a{color:var(--ice)}.lead{color:var(--mute)}dt{font-weight:600;margin-top:12px}dd{margin:2px 0 0}
+footer{border-top:1px solid var(--line);padding:22px 20px 40px;font-size:12.5px;color:var(--mute);display:flex;gap:18px;flex-wrap:wrap}footer a{color:var(--mute)}</style><style>.sbs{margin:22px 0}.sbs>b{display:block;font-size:16px;margin-bottom:6px}.sbc{display:flex;flex-wrap:wrap;gap:8px}
+.sbb{border:1px solid var(--line);background:#fff;color:var(--fg);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.sbb.on{background:var(--ice);border-color:var(--ice);color:#fff}.sbn{font-size:13.5px;color:var(--mute);margin:4px 0 10px}
+.sbl{display:block;font-size:14px;margin:12px 0}.sbl input,.sbl textarea{display:block;width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:15px}
+.sbf{border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:8px 12px}.sbf legend{font-size:14px;font-weight:700;padding:0 4px}
+.sbf legend em{font-style:normal;font-size:11.5px;font-weight:400;color:var(--ice);border:1px solid var(--ice);border-radius:999px;padding:0 7px;margin-left:6px}
+.sbo{display:inline-flex;align-items:center;gap:6px;margin:3px 14px 3px 0;font-size:14px;line-height:1.5}.sbo input{margin:0}
+#sbout{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;line-height:1.7;background:#f7f9fd}
+.sbw{font-size:13.5px;background:#fff7e6;border:1px solid #f0d9a8;border-radius:8px;padding:8px 12px;margin:6px 0}.sbw.ok{background:#eef8f0;border-color:#bfe0c6}
+#sbok{font-size:13.5px;color:var(--mute)}</style></head><body>
+<header><a href="/"><img src="/logo-mark.png" width="24" height="24" alt="" style="display:block;border-radius:50%">KATACHI</a></header>
+<main><p class="crumb"><a href="/">KATACHI</a> › 工場への依頼文をつくる</p>
+<h1>工場への依頼文をつくる：選ぶだけで、見積の相談メールができる（無料）</h1>
+<p class="upd">更新：2026年12月6日｜登録なし・送信なし</p>
+<p>作りたいものの種類を選び、答えられるところだけ選ぶと、工場にそのまま送れる日本語の依頼文ができます。図面がなくても使えます。できた文は、<strong>コピーして、工場のお問い合わせフォームやメールに貼る</strong>ためのものです。</p>
+<div id="sb" aria-live="polite"></div>
+<noscript><p class="sbw">このツールはJavaScriptを使います。ブラウザの設定で有効にしてください。</p></noscript>
+<h2>この依頼文に入る項目と、その理由</h2>
+<p>項目は、KATACHIが工場に見積を頼むときに使っている共通の表（品目ごとの必須の点）と同じです。工場が見積を出すのに要る点を、先に渡すためです。</p>
+<ul><li><strong>数量（試作・初回・継続）</strong>：最小ロットと単価は、数量で大きく変わります。「まだ決めていない」でも、目安の幅を伝えると返事が早くなります。</li>
+<li><strong>お願いしたい範囲</strong>：設計からか、図面があって作るだけか。工場が受けられるかどうかが分かれます。</li>
+<li><strong>手元の資料</strong>：図面、3Dデータ、スケッチ、写真、現物。なくても相談できる会社を選ぶ目安になります。</li>
+<li><strong>品目ごとの点</strong>：服なら生地・サイズ展開・プリント、食品なら配合・形態、化粧品なら品目・容量・容器、など。品目を選ぶと出ます。</li>
+<li><strong>希望の時期</strong>：サンプルと量産で分けて考えると、日程の相談が進めやすくなります。</li></ul>
+<h2>できた文の使い方</h2>
+<ol><li>「コピーする」を押し、工場の公式サイトのお問い合わせフォームかメールに貼ります。</li>
+<li>書き出しの名前や、補足の寸法・参考にしたい商品を自分の言葉で直します。</li>
+<li>返事が来たら、最小ロット・サンプルの費用・納期を表にして比べます。サンプルを承認して、届いたものを確かめる流れは<a href="/guide/sample-approval-inspection/">OEMの検収とサンプル承認</a>へ。</li></ol>
+<p>相手の会社をさがすところから始めるなら、<a href="/">トップ</a>で作りたいものを選ぶと、頼める会社の候補が出ます。工程ごとの会社は<a href="/factory/">工場をさがす</a>からも見られます。</p>
+<h2>気をつけること</h2>
+<ul><li><strong>入力した内容は送られません</strong>。このページの中で文を作るだけで、サーバーにもアクセス解析にも載せていません。</li>
+<li>依頼文は<strong>たたき台</strong>です。製品によっては、法律や表示の決まりで別に確かめることがあります。食品・化粧品は営業許可や表示、電気を使う製品は認証が要ることがあります。品目ごとのガイドで確かめてください。</li>
+<li>見積の額や、工場の返事の内容は、このツールでは分かりません。見積を出すのは工場です。</li>
+<li>金額や契約にかかわる約束は、依頼文には書かないでください。決まった内容は、見積書や発注書で残します。</li></ul>
+<p>数量ごとの作り方の違いは<a href="/guide/prototype-to-production/">試作から量産まで</a>、最小ロットの目安は<a href="/guide/oem-minimum-lot/">OEMの最小ロットの目安</a>、図面がないときは<a href="/guide/no-drawing/">図面がないときの頼み方</a>に書いています。</p><script type="application/json" id="fsd">{"common": [{"k": "purpose", "t": "何に使うか", "ch": ["自社・自分の商品として売る", "お店・施設で使う", "配る（ノベルティ・記念品）", "自分・家族で使う"], "need": "must", "multi": null}, {"k": "size", "t": "大きさ", "ch": ["手のひらに乗る（〜10cm）", "両手で持てる（〜30cm）", "机に置ける（〜60cm）", "それより大きい"], "need": "must", "multi": null}, {"k": "mat", "t": "素材", "ch": ["金属", "樹脂（プラスチック）", "木", "布・革", "紙", "ガラス・陶器", "シリコーン・ゴム"], "need": "must", "multi": 1}, {"k": "fin", "t": "仕上げ（色・表面・ロゴ）", "ch": ["そのまま（素材の色・素地）", "色を付ける（塗装・染め・着色）", "ロゴ・文字を入れる（印刷・刻印・刺繍）", "磨く・つやを出す"], "need": "factory", "multi": 1}, {"k": "scope", "t": "どこまで頼むか", "ch": ["設計から（図面がない）", "図面・データがあり、作るだけ", "試作だけ先に", "量産だけ（試作は済んでいる）"], "need": "must", "multi": null}, {"k": "fit", "t": "体・場所に合わせる調整", "ch": ["要る（体・場所に合わせる）", "要らない（決まった形・サイズ）"], "need": "nice", "multi": null}, {"k": "docs", "t": "手元の資料", "ch": ["図面", "3Dデータ", "手書きのスケッチ", "写真", "現物を送れる", "ない", "型紙・パターン", "配合・レシピ", "入稿データ（ロゴ・デザイン）"], "need": "must", "multi": 1}, {"k": "qs", "t": "試作・サンプルの数", "ch": ["1個", "2〜5個", "6〜20個", "試作はいらない"], "need": "must", "multi": null}, {"k": "qf", "t": "初回の数", "ch": ["〜100個", "〜500個", "〜3,000個", "それ以上", "まだ決めていない"], "need": "must", "multi": null}, {"k": "qc", "t": "継続して作る数（月あたり）", "ch": ["続けない", "月〜100個", "月〜1,000個", "それ以上", "まだ決めていない"], "need": "nice", "multi": null}, {"k": "due", "t": "希望の時期", "ch": ["1か月以内", "3か月以内", "半年以内", "1年以内", "決まっていない"], "need": "must", "multi": null}, {"k": "dueflex", "t": "納期の幅", "ch": ["この日までに必要（動かせない）", "1か月ほど前後してもよい", "2〜3か月のうち、いつでもよい", "急がない（工場の空き時期でよい）"], "need": "nice", "multi": null}, {"k": "sure", "t": "発注の確度", "ch": ["すぐ発注したい", "数か月以内に発注", "資金や販路が決まってから", "情報を集めている段階"], "need": "nice", "multi": null}], "cats": [{"id": "elec", "asks": ["技適（電波法）・PSE（電気用品安全法）など、必要な認証と費用を教えてください。", "設計費は見積に含まれますか。別ならその目安を教えてください。"], "items": [{"k": "escope", "t": "電子の部分でどこまで頼むか", "ch": ["回路の設計", "基板の設計・製造", "ファームウェア", "筐体（ケース）", "スマホのアプリ"], "need": "factory", "multi": 1}, {"k": "power", "t": "電源", "ch": ["乾電池", "充電式", "コンセント"], "need": "must", "multi": null}, {"k": "comm", "t": "通信", "ch": ["使わない", "Bluetooth", "Wi-Fi", "LTE（携帯回線）", "GPS"], "need": "must", "multi": 1}, {"k": "have", "t": "現物の試作品", "ch": ["ある", "ない"], "need": "nice", "multi": null}, {"k": "edata", "t": "回路・基板の設計データ", "ch": ["ある", "一部ある", "ない（設計から頼む）"], "need": "nice", "multi": null}, {"k": "psup", "t": "部品の支給", "ch": ["工場に任せる", "一部こちらで用意する", "全部こちらで用意する"], "need": "nice", "multi": null}]}, {"id": "metal", "asks": ["部品ごとの単価か一式の価格か、月あたりの数でどう変わるかを教えてください。"], "items": [{"k": "grade", "t": "材質（記号）", "ch": ["ステンレス（SUS304など）", "アルミ（A5052・A6061など）", "鉄（SS400など）"], "need": "factory", "multi": null}, {"k": "tol", "t": "公差（寸法の精度）", "ch": ["ふつう（一般公差でよい）", "高い（±0.05mm程度）"], "need": "factory", "multi": null}, {"k": "surf", "t": "表面処理", "ch": ["なし", "アルマイト", "塗装", "メッキ", "研磨"], "need": "factory", "multi": null}, {"k": "supply", "t": "材料の支給", "ch": ["工場に任せる", "こちらで用意する"], "need": "nice", "multi": null}, {"k": "insp", "t": "検査・成績書", "ch": ["要らない", "寸法の検査表", "材料の証明（ミルシート）も"], "need": "nice", "multi": null}]}, {"id": "resin", "asks": ["金型を作る場合、金型の費用と持ち主（こちらに残せるか）を教えてください。"], "items": [{"k": "rgrade", "t": "樹脂の種類", "ch": ["ABS", "PP", "PC（ポリカーボネート）", "アクリル（PMMA）", "POM", "シリコーン"], "need": "factory", "multi": null}, {"k": "color", "t": "透明・色", "ch": ["透明", "1色", "複数の色"], "need": "nice", "multi": null}, {"k": "finish", "t": "塗装・メッキ・印刷", "ch": ["なし", "塗装", "メッキ", "ロゴの印刷"], "need": "factory", "multi": null}, {"k": "method", "t": "作り方（削り出しか金型か）", "ch": ["削り出し・3Dプリント（少量）", "金型で成形（数が多い）", "数に合わせて相談"], "need": "factory", "multi": null}, {"k": "look", "t": "見える面の見た目", "ch": ["見えない部品（見た目は問わない）", "見える面はきれいに（傷・跡なし）", "全体を製品の外観で"], "need": "must", "multi": null}]}, {"id": "apparel", "asks": ["型紙（パターン）とサンプルは作ってもらえますか。その費用と、1型あたりの最小枚数を教えてください。"], "items": [{"k": "fabric", "t": "生地", "ch": ["綿", "ポリエステル", "ナイロン", "ウール", "革"], "need": "must", "multi": null}, {"k": "weave", "t": "ニットか布帛か", "ch": ["ニット（Tシャツなど）", "布帛（シャツなど）"], "need": "factory", "multi": null}, {"k": "sizes", "t": "サイズ展開と色数", "ch": ["1サイズ・1色", "3サイズ前後", "5サイズ以上"], "need": "must", "multi": null}, {"k": "deco", "t": "プリント・刺繍", "ch": ["なし", "プリント", "刺繍"], "need": "must", "multi": null}, {"k": "tag", "t": "付属（タグ・ネーム）", "ch": ["なし", "下げ札", "織りネーム"], "need": "nice", "multi": null}, {"k": "fsup", "t": "生地の支給", "ch": ["工場に任せる", "こちらで用意する"], "need": "nice", "multi": null}]}, {"id": "pet", "asks": ["サンプルの型（同じような製品の型）はありますか。新しく作る場合の費用も教えてください。"], "items": [{"k": "target", "t": "対象（犬猫・大きさ）", "ch": ["小型犬", "中型犬", "大型犬", "猫"], "need": "must", "multi": 1}, {"k": "psize", "t": "サイズ展開", "ch": ["1サイズ", "S・M・Lなど複数"], "need": "nice", "multi": null}, {"k": "wash", "t": "洗えるか", "ch": ["洗えるようにしたい", "洗えなくてよい"], "need": "nice", "multi": null}, {"k": "chew", "t": "誤飲・かじる対策", "ch": ["必要", "不要"], "need": "nice", "multi": null}]}, {"id": "food", "asks": ["初回の最小ロット（kg・個・食）と、包装・表示（ラベル）まで頼めるかを教えてください。"], "items": [{"k": "recipe", "t": "配合・レシピ", "ch": ["ある", "ない（作ってほしい）"], "need": "must", "multi": null}, {"k": "form", "t": "形態", "ch": ["常温", "冷蔵", "冷凍", "レトルト", "乾燥・粉"], "need": "must", "multi": null}, {"k": "raw", "t": "原料の持ち込み", "ch": ["持ち込む", "工場に任せる"], "need": "nice", "multi": null}, {"k": "sales", "t": "売り先", "ch": ["通販（EC）", "ふるさと納税", "店舗", "イベント"], "need": "nice", "multi": 1}, {"k": "fuse", "t": "市販用か業務用か", "ch": ["市販用（売る）", "業務用（お店・施設で使う）", "両方"], "need": "nice", "multi": null}, {"k": "shelf", "t": "賞味期限の目安", "ch": ["〜1週間", "〜1か月", "〜6か月", "1年以上"], "need": "nice", "multi": null}, {"k": "fpack", "t": "包装", "ch": ["袋", "箱", "瓶・缶", "ボトル", "個包装"], "need": "nice", "multi": 1}]}, {"id": "cosme", "asks": ["最小ロットと、試作の回数・期間の目安を教えてください。", "表示（全成分・薬機法）の確認まで頼めますか。"], "items": [{"k": "ctype", "t": "品目", "ch": ["スキンケア", "ヘアケア", "ボディケア", "メイク"], "need": "must", "multi": null}, {"k": "vol", "t": "容量", "ch": ["〜30mL", "〜100mL", "〜300mL", "それ以上"], "need": "must", "multi": null}, {"k": "box", "t": "容器・箱", "ch": ["既製の容器でよい", "オリジナルの容器", "箱も作る"], "need": "must", "multi": null}, {"k": "cuse", "t": "店販用か業務用か", "ch": ["店販用（売る）", "業務用（サロン・施設で使う）", "両方"], "need": "nice", "multi": null}, {"k": "cref", "t": "参考にしたい商品・入れたい成分", "ch": ["参考にしたい商品がある（依頼文に書く）", "入れたい成分がある（依頼文に書く）", "どちらもない（提案してほしい）"], "need": "nice", "multi": 1}, {"k": "csup", "t": "容器・ラベルの支給", "ch": ["工場に任せる", "容器を持ち込む", "ラベルを持ち込む"], "need": "nice", "multi": null}]}, {"id": "wood", "asks": ["設計から頼めますか。NC加工か手加工かで、費用がどう変わるかも教えてください。"], "items": [{"k": "wood", "t": "樹種", "ch": ["パイン", "ナラ・オーク", "ウォールナット", "合板"], "need": "factory", "multi": null}, {"k": "paint", "t": "塗装", "ch": ["なし", "オイル", "ウレタン", "着色"], "need": "factory", "multi": null}, {"k": "kd", "t": "組み立て式か", "ch": ["組み立て式", "完成品で納品"], "need": "nice", "multi": null}, {"k": "place", "t": "使う場所", "ch": ["家庭", "店舗", "施設", "子ども用"], "need": "must", "multi": null}, {"k": "carry", "t": "搬入の経路", "ch": ["1階・入口は広い", "階段で運ぶ", "エレベーターで運ぶ"], "need": "nice", "multi": null}, {"k": "inst", "t": "設置まで頼むか", "ch": ["届けるだけでよい", "組み立て・設置まで", "壁・床への取り付け工事まで"], "need": "must", "multi": null}]}, {"id": "goods", "asks": ["種類ごとの最小数と、使う日（イベント日）に間に合う日程かを教えてください。"], "items": [{"k": "colors", "t": "印刷の色数", "ch": ["1色", "2〜3色", "フルカラー"], "need": "must", "multi": null}, {"k": "art", "t": "入稿データ", "ch": ["ある", "ない（作ってほしい）"], "need": "must", "multi": null}, {"k": "indiv", "t": "個包装", "ch": ["なし", "OPP袋", "台紙付き"], "need": "nice", "multi": null}, {"k": "kinds", "t": "種類の数", "ch": ["1種類", "2〜5種類", "6種類以上"], "need": "nice", "multi": null}, {"k": "gdeco", "t": "特殊な加工", "ch": ["なし", "箔押し", "エンボス", "窓あけ"], "need": "factory", "multi": 1}, {"k": "gwt", "t": "中に入れる物の重さ（箱・袋）", "ch": ["箱・袋ではない", "〜100g", "〜1kg", "1kgより重い"], "need": "nice", "multi": null}]}, {"id": "struct", "asks": ["大きさの上限（置く場所・運ぶ道・車に積めるか）と、分割して運ぶ必要があるかを教えてください。"], "items": [{"k": "load", "t": "載せる重さ", "ch": ["乗らない（重さはかからない）", "〜20kg", "〜100kg", "100kgより重い"], "need": "must", "multi": null}, {"k": "where", "t": "置く場所", "ch": ["屋内", "屋外（雨が当たる）", "水の中・水まわり"], "need": "must", "multi": null}, {"k": "inst", "t": "据え付け・設置", "ch": ["届けるだけでよい（自分で置く）", "組み立て・設置まで", "取り付け工事まで（壁・床・車など）"], "need": "must", "multi": null}]}]}</script><script>
+(function(){
+var D=JSON.parse(document.getElementById('fsd').textContent);
+var UNK='わからない（工場の提案で）';
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function com(k){for(var i=0;i<D.common.length;i++)if(D.common[i].k===k)return D.common[i];return null}
+function cat(id){for(var i=0;i<D.cats.length;i++)if(D.cats[i].id===id)return D.cats[i];return null}
+// 画面に出す共通の項目（順番どおり）。選ぶ式は fspec.json の選択肢をそのまま使う
+var COMMON=['purpose','scope','docs','qs','qf','qc','due','size','mat','fin','fit'];
+function fieldsFor(id){
+  var c=cat(id),out=[];
+  COMMON.forEach(function(k){var f=com(k);if(f&&f.ch)out.push({k:k,t:f.t,ch:f.ch,need:f.need,multi:!!f.multi})});
+  c.items.forEach(function(it){if(it.ch)out.push({k:'c_'+it.k,t:it.t,ch:it.ch,need:it.need,multi:!!it.multi})});
+  return out;
+}
+function build(id,name,ans,memo,who){
+  var c=cat(id),F=fieldsFor(id),know=[],open=[],lines=[];
+  F.forEach(function(f){
+    var v=ans[f.k];
+    var has=v&&(Array.isArray(v)?v.length:v!==''),isUnk=(v===UNK);
+    if(has&&!isUnk)know.push([f.k,f.t,Array.isArray(v)?v.join('、'):v]);
+    else if(f.need==='must'||isUnk)open.push(f.t);
+  });
+  var q=function(k){return ans[k]&&ans[k]!==UNK?ans[k]:''};
+  lines.push('件名：見積のご相談｜'+(name||'（製品名）')+'（'+LABEL[id]+'）');
+  lines.push('');
+  lines.push('はじめまして。'+(who||'')+'と申します。次の製品について、概算でもかまいませんので、見積のご相談をしたく連絡しました。');
+  lines.push('');
+  lines.push('■ 作りたいもの');
+  lines.push('製品名：'+(name||'（未記入）'));
+  if(q('purpose'))lines.push('用途：'+q('purpose'));
+  if(q('scope'))lines.push('お願いしたい範囲：'+q('scope'));
+  var qt=[];
+  if(q('qs'))qt.push('試作・サンプル '+q('qs'));
+  if(q('qf'))qt.push('初回 '+q('qf'));
+  if(q('qc'))qt.push('継続 '+q('qc'));
+  if(qt.length||q('due')){lines.push('');lines.push('■ 数量と時期');
+    if(qt.length)lines.push('数量：'+qt.join(' ／ '));
+    if(q('due'))lines.push('希望の時期：'+q('due'));}
+  var rest=know.filter(function(p){return ['purpose','scope','docs','qs','qf','qc','due'].indexOf(p[0])<0});
+  if(rest.length){lines.push('');lines.push('■ 決まっていること');rest.forEach(function(p){lines.push('・'+p[1]+'：'+p[2])})}
+  if(open.length){lines.push('');lines.push('■ まだ決まっていないこと（ご提案をいただければ助かります）');open.forEach(function(t){lines.push('・'+t)})}
+  var docs=ans.docs&&ans.docs.length?ans.docs.join('、'):'';
+  if(docs){lines.push('');lines.push('■ 手元の資料');lines.push(docs)}
+  lines.push('');lines.push('■ お聞きしたいこと');
+  lines.push('・最小ロットと、試作・サンプルの費用と期間の目安');
+  c.asks.forEach(function(a){lines.push('・'+a)});
+  lines.push('・見積の提示に費用がかかる場合は、その金額');
+  if(memo){lines.push('');lines.push('■ 補足');lines.push(memo)}
+  lines.push('');
+  lines.push('お忙しいところ恐れ入りますが、ご確認をお願いいたします。');
+  return {text:lines.join('\n'),open:open,know:know.length};
+}
+var LABEL={"elec": "電子機器・基板", "metal": "金属の部品", "resin": "樹脂・アクリル", "apparel": "服・布製品・バッグ", "pet": "ペット用品", "food": "食品・飲料", "cosme": "化粧品・日用品", "wood": "木工・家具", "goods": "雑貨・ノベルティ", "struct": "大きな物・据え付け"};
+var root=document.getElementById('sb'),state={cat:'',name:'',memo:'',who:'',ans:{}};
+function render(){
+  var h='';
+  h+='<div class="sbs"><b>1. 何を作りますか</b><div class="sbc">';
+  ["apparel", "goods", "cosme", "food", "pet", "resin", "metal", "elec", "wood", "struct"].forEach(function(id){h+='<button type="button" class="sbb'+(state.cat===id?' on':'')+'" data-cat="'+id+'">'+esc(LABEL[id])+'</button>'});
+  h+='</div></div>';
+  if(state.cat){
+    var F=fieldsFor(state.cat);
+    h+='<div class="sbs"><b>2. 答えられるところだけ選ぶ</b><p class="sbn">わからないところは、そのままか「わからない」でかまいません。工場への依頼文では「ご提案ください」に入ります。</p>';
+    h+='<label class="sbl">製品名<input id="sbname" type="text" maxlength="60" value="'+esc(state.name)+'" placeholder="例：メンズ オーバーシャツ"></label>';
+    h+='<label class="sbl">あなたの呼び方（依頼文の書き出しに使います）<input id="sbwho" type="text" maxlength="40" value="'+esc(state.who)+'" placeholder="例：個人でブランドを準備している◯◯"></label>';
+    F.forEach(function(f){
+      var v=state.ans[f.k],must=f.need==='must';
+      h+='<fieldset class="sbf"><legend>'+esc(f.t)+(must?' <em>見積に必要</em>':'')+'</legend>';
+      var opts=f.ch.concat([UNK]);
+      opts.forEach(function(o,i){
+        var on=f.multi?(v&&v.indexOf(o)>=0):(v===o);
+        h+='<label class="sbo"><input type="'+(f.multi?'checkbox':'radio')+'" name="'+f.k+'" value="'+esc(o)+'"'+(on?' checked':'')+'><span>'+esc(o)+'</span></label>';
+      });
+      h+='</fieldset>';
+    });
+    h+='<label class="sbl">補足（寸法・参考にしたい商品・こだわりなど）<textarea id="sbmemo" rows="3" maxlength="600">'+esc(state.memo)+'</textarea></label></div>';
+    h+='<div class="sbs"><b>3. 工場に送る依頼文</b><div id="sbmiss"></div><textarea id="sbout" rows="16" readonly></textarea>';
+    h+='<p><button type="button" class="sbb on" id="sbcopy">コピーする</button> <span id="sbok" role="status"></span></p>';
+    h+='<p class="sbn">この内容はこのページの中だけで作っています。どこにも送られません。送るかどうかも、送り先も、あなたが決めます。</p></div>';
+  }
+  root.innerHTML=h;
+  if(state.cat)refresh();
+}
+function refresh(){
+  var r=build(state.cat,state.name,state.ans,state.memo,state.who);
+  document.getElementById('sbout').value=r.text;
+  document.getElementById('sbmiss').innerHTML=r.open.length?'<p class="sbw">まだ決まっていない点：'+esc(r.open.join('、'))+'。このまま送っても、工場が提案してくれることがあります。</p>':'<p class="sbw ok">必要な点はそろっています。</p>';
+}
+root.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-cat]');
+  if(b){state.cat=b.getAttribute('data-cat');state.ans={};render();return}
+  if(e.target.id==='sbcopy'){
+    var t=document.getElementById('sbout');t.select();
+    var done=function(){document.getElementById('sbok').textContent='コピーしました'};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(done,function(){document.execCommand('copy');done()})}
+    else{document.execCommand('copy');done()}
+  }
+});
+root.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.id==='sbname'){state.name=t.value}
+  else if(t.id==='sbwho'){state.who=t.value}
+  else if(t.id==='sbmemo'){state.memo=t.value}
+  else if(t.type==='radio'){state.ans[t.name]=t.value}
+  else if(t.type==='checkbox'){
+    var a=state.ans[t.name]||[],i=a.indexOf(t.value);
+    if(t.checked&&i<0)a.push(t.value);if(!t.checked&&i>=0)a.splice(i,1);state.ans[t.name]=a;
+  }
+  if(state.cat)refresh();
+});
+var q=location.search.match(/[?&]c=([a-z]+)/);
+if(q&&cat(q[1])){state.cat=q[1]}
+render();
+window.__sb={build:build,fieldsFor:fieldsFor};
+})();
+</script></main>
+<footer><a href="/">トップ</a><a href="/guide/">ガイド</a><a href="/idea/">作例</a><a href="/factory/">工場をさがす</a><a href="/terms/">利用規約</a><a href="/privacy/">プライバシーポリシー</a><a href="/privacy/#operator">運営者情報</a><a href="/partner/">工場・開発企業の方へ</a><span>© 2026 KATACHI</span></footer>
+<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u;try{u=new URL(a.getAttribute('href'),location.href)}catch(x){return}if(u.host!==location.host||u.pathname!=='/')return;var p=location.pathname,t=/^\/guide\//.test(p)?'guide':/^\/idea\//.test(p)?'idea':/^\/factory\//.test(p)?'factory':'other',c=a.closest('.cta'),pl=c?(c.getAttribute('data-place')||'end'):a.closest('header')?'header':a.closest('footer')?'footer':a.closest('.crumb')?'crumb':'text';try{gtag('event','site_cta',{page_type:t,place:pl,cat:u.searchParams.get('cat')||u.searchParams.get('idea')?'set':'none'})}catch(x){}})</script>
+</body></html>
