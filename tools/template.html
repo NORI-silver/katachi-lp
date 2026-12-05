@@ -3043,9 +3043,9 @@ const PK_NODOC=['food','cosme'],PK_COVER={fabric:'mat'};
 function pkExtra(){const c=pkCat();if(!c)return[];const fc=FSPEC.cats.find(x=>x.id===c.k),fe=c.k!=='elec'&&/^使う/.test(S.pk.elec||'')?FSPEC.cats.find(x=>x.id==='elec'):null;
   const its=[...(!PK_NODOC.includes(c.k)?FSPEC.common.filter(i=>i.k==='docs'):[]),...(fc?fc.items.filter(i=>i.need==='must'&&i.q&&(i.ch||[]).length&&!(PK_COVER[i.k]&&c.mats)):[]),...(fe?fe.items.filter(i=>i.need==='must'&&i.q&&(i.ch||[]).length):[])];
   return its.map(i=>({k:'x:'+i.k,fk:i.k,q:i.q,lab:i.t,ch:i.ch}))}
-function pkSteps(){const c=pkCat();const st=PICK.steps.filter(s=>!c||!(s.k==='mat'&&!c.mats||s.k==='size'&&!c.size||s.k==='elec'&&c.elec!==0));
+function pkSteps(){const c=pkCat();const st=PICK.steps.map(s=>c&&c.size==='a'&&s.k==='size'?{...s,q:PICK.sizeAq,lab:s.lab}:s).filter(s=>!c||!(s.k==='mat'&&!c.mats||s.k==='size'&&!c.size||s.k==='elec'&&c.elec!==0));
   const i=st.findIndex(s=>s.k==='due');return [...st.slice(0,i),...pkExtra(),...st.slice(i)]}
-function pkOpts(k){const c=pkCat();if(!c)return[];if(k.startsWith('x:'))return (pkExtra().find(x=>x.k===k)||{}).ch||[];return k==='item'?c.items:k==='qty'?PICK.qty:k==='use'?PICK.use:k==='mat'?c.mats:k==='size'?(c.size==='b'?PICK.sizeB:PICK.sizeS):k==='elec'?PICK.elec:k==='due'?PICK.due:[]}
+function pkOpts(k){const c=pkCat();if(!c)return[];if(k.startsWith('x:'))return (pkExtra().find(x=>x.k===k)||{}).ch||[];return k==='item'?c.items:k==='qty'?PICK.qty:k==='use'?PICK.use:k==='mat'?c.mats:k==='size'?(c.size==='b'?PICK.sizeB:c.size==='a'?PICK.sizeA:PICK.sizeS):k==='elec'?PICK.elec:k==='due'?PICK.due:[]}
 const pkSoft=k=>k==='mat'?PICK.omakase:k==='item'?PK_UNDEC:['qty','use','size','due'].includes(k)||k.startsWith('x:')?PICK.unk:'';
 const PK_UNDEC='まだ決まっていない（相談したい）';
 function pkWhat(){const p=S.pk,c=pkCat();if(!c)return '';return (p.own||'').trim()||(p.item&&p.item!==PK_UNDEC?p.item:'')}

@@ -41,8 +41,10 @@ CATS = [
          items=[('Tシャツ', 'T-shirt', 'T恤'), ('ユニフォーム・作業着', 'Uniform / workwear', '制服・工作服'), ('パーカー・スウェット', 'Hoodie / sweatshirt', '卫衣'),
                 ('トートバッグ', 'Tote bag', '托特包'), ('ポーチ・小物入れ', 'Pouch', '收纳包'), ('エプロン', 'Apron', '围裙'),
                 ('タオル・ハンカチ', 'Towel / handkerchief', '毛巾・手帕'), ('帽子・キャップ', 'Hat / cap', '帽子'),
-                ('革の財布・小物', 'Leather wallet / small goods', '皮革钱包・小物'), ('ぬいぐるみ', 'Plush toy', '毛绒玩具')],
-         mats=[('綿（コットン）', 'Cotton', '棉'), ('ポリエステル', 'Polyester', '涤纶'), ('帆布', 'Canvas', '帆布'), ('革・合皮', 'Leather / faux leather', '皮革・人造革'), ('ニット・ウール', 'Knit / wool', '针织・羊毛')], size='s', elec=None),
+                ('革の財布・小物', 'Leather wallet / small goods', '皮革钱包・小物'), ('ぬいぐるみ', 'Plush toy', '毛绒玩具'),
+                ('シャツ・ブラウス', 'Shirt / blouse', '衬衫'), ('オーバーシャツ・シャツジャケット', 'Overshirt / shirt jacket', '衬衫外套'),
+                ('ジャケット・ブルゾン', 'Jacket / blouson', '夹克'), ('パンツ・スカート', 'Pants / skirt', '裤子・裙子')],
+         mats=[('綿（コットン）', 'Cotton', '棉'), ('ポリエステル', 'Polyester', '涤纶'), ('帆布', 'Canvas', '帆布'), ('革・合皮', 'Leather / faux leather', '皮革・人造革'), ('ニット・ウール', 'Knit / wool', '针织・羊毛')], size='a', elec=None),
     dict(k='pet', t=('ペット用品', 'Pet products', '宠物用品'), d=('首輪、服、ベッド、車椅子、スロープ', 'Collars, clothes, beds, wheelchairs, ramps', '项圈、衣服、窝、轮椅、坡道'),
          noun=('ペット用品', 'pet product', '宠物用品'), hint='ペット用品',
          items=[('犬・猫の首輪・リード', 'Dog / cat collar or leash', '猫狗项圈・牵引绳'), ('犬の服', 'Dog clothes', '狗衣服'), ('ペットのベッド・クッション', 'Pet bed / cushion', '宠物窝・垫子'),
@@ -91,6 +93,10 @@ USE = [('お店・ネットで売る', 'Sell it in a shop or online', '在店铺
        ('配る（ノベルティ・記念品）', 'Give it away (novelty, souvenir)', '赠送（赠品、纪念品）'), ('自分・家族で使う', 'Use it myself / with family', '自己、家人使用')]
 SIZE_S = [('手のひらくらい（約10cm）', 'Palm-sized (about 10 cm)', '手掌大小（约10cm）'), ('両手で持てるくらい（約30cm）', 'Two-hand size (about 30 cm)', '双手可拿（约30cm）'),
           ('机に置けるくらい（約60cm）', 'Desk size (about 60 cm)', '可放桌上（约60cm）'), ('それより大きい（1m以上）', 'Larger (1 m or more)', '更大（1m以上）')]
+SIZE_A = [('S〜XLの標準サイズ（4サイズくらい）', 'Standard S-XL (about 4 sizes)', '标准S～XL（约4个尺码）'), ('SS〜3Lなど幅広く', 'Wide range, e.g. SS-3L', '范围较广，如SS～3L'),
+          ('1サイズだけ（フリーサイズ）', 'One size (free size)', '单一尺码（均码）'), ('レディース・メンズ両方', 'Both women\'s and men\'s', '男女款都要'),
+          ('キッズ・子ども用', 'Kids', '儿童款'), ('まだ決めていない', 'Not decided yet', '尚未决定')]
+SIZE_A_Q = ('サイズ展開はどうしますか？', 'Which size range do you need?', '需要哪些尺码？')
 SIZE_B = [('机くらい（約1m）', 'Desk size (about 1 m)', '桌子大小（约1m）'), ('1〜3mくらい', 'About 1–3 m', '约1～3m'),
           ('3m以上', '3 m or more', '3m以上'), ('手で持てるくらい（1m未満）', 'Hand-held (under 1 m)', '手可拿（不到1m）')]
 ELEC = [('使う（センサー・電池・ライトなど）', 'Yes (sensors, batteries, lights, etc.)', '使用（传感器、电池、灯等）'), ('使わない', 'No', '不使用')]
@@ -133,7 +139,7 @@ def data():
         return dict(k=c['k'], t=_j(c['t']), d=_j(c['d']), noun=_j(c['noun']), hint=c['hint'], items=[_j(i) for i in c['items']],
                     mats=[_j(m) for m in c['mats']] if c['mats'] else None, size=c['size'], elec=c['elec'])
     return dict(cats=[cat(c) for c in CATS], omakase=OMAKASE[0], unk=UNK[0],
-                qty=[_j(x) for x in QTY], use=[_j(x) for x in USE], sizeS=[_j(x) for x in SIZE_S], sizeB=[_j(x) for x in SIZE_B],
+                qty=[_j(x) for x in QTY], use=[_j(x) for x in USE], sizeS=[_j(x) for x in SIZE_S], sizeB=[_j(x) for x in SIZE_B], sizeA=[_j(x) for x in SIZE_A], sizeAq=_j(SIZE_A_Q),
                 elec=[_j(x) for x in ELEC], due=[_j(x) for x in DUE],
                 steps=[dict(k=s['k'], q=_j(s['q']), lab=_j(s['lab']), v=s.get('v', '')) for s in STEPS])
 
@@ -143,7 +149,7 @@ def js():
 
 
 def _pairs():
-    out = [OMAKASE, UNK] + QTY + USE + SIZE_S + SIZE_B + ELEC + DUE + UI
+    out = [OMAKASE, UNK] + QTY + USE + SIZE_S + SIZE_B + SIZE_A + [SIZE_A_Q] + ELEC + DUE + UI
     for c in CATS:
         out += [c['t'], c['d'], c['noun']] + c['items'] + (c['mats'] or [])
     for s in STEPS:
