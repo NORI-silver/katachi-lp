@@ -23,3 +23,5 @@
 - /scope/ は tools/scope_page.py が作る。利用規約第6条を変えたら一緒に直す。
 
 - 靴のOEMガイドは tools/guides_b6_shoes.py。水着・サングラス・ベビー用品の専用ガイドはまだない。
+
+- 水着のOEMガイドは tools/guides_b6_swimwear.py。

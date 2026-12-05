@@ -50,3 +50,5 @@
 - 2026-12-06 /scope/ 新設（取り扱わない分野）。tools/scope_page.py。根拠は利用規約第6条。フッターにリンク。全ページ再生成。
 
 - 2026-12-06 /guide/shoes-oem-small-lot/ 新設（靴のOEM）。tools/guides_b6_shoes.py。靴工場3社と消費者庁の公式ページが出典。水着・サングラス・ベビー用品は未着手。
+
+- 2026-12-06 /guide/swimwear-oem-small-lot/ 新設（水着のOEM）。tools/guides_b6_swimwear.py。水着工場2社と消費者庁が出典。サングラス・ベビー用品は未着手。
