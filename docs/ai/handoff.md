@@ -16,3 +16,4 @@
 - 2026-12-01 / Claude / 最初の画面を選択式に（自由記述はベータのタブ）。表は tools/pick.py、テスト tools/tests/pick_cases.js / このPR / 品目は利用の多いものから増やす
 - 2026-11-30 / Claude / 工場を13カテゴリに分け、カテゴリごとにカードの項目を定義（#factories、②のカードにも項目を足す） / このPR / 能力DB（profiles.jsonl）を増やすと「見積で確認」が減る
 - 2026-11-22 / Claude / どのAIでも同じ作業ができるように docs/ai/ と GEMINI.md を用意 / このPR / —
+- 2026-12-06 / Instinct / 類似サービス（AnyLot・Fuji Up・OEM JAPAN・産地OEMナビ・YOUTOWN・ミスミ・CADDi・Mitsuri）と比べて足りない記事2本を追加 / このPR / 残り：問い合わせ文面ジェネレータ・仕様書ビルダー・靴/水着ガイド・扱わない分野の明記
