@@ -9,7 +9,7 @@ import factory_pages as F
 
 # 記事 → 工程（PROC の関連ガイドにない記事の分）
 EXTRA = {
-    "socks-oem": "apparel.knit", "knit-oem": "apparel.knit", "tshirt-oem": "apparel.garment_oem", "hoodie-oem": "apparel.garment_oem",
+    "socks-oem": "apparel.knit", "knit-oem": "apparel.knit", "tshirt-oem": "apparel.garment_oem", "shirt-oem": "apparel.garment_oem", "hoodie-oem": "apparel.garment_oem",
     "towel-oem": "manufacturing.textile", "plush-toy-small-lot": "manufacturing.textile", "cap-oem": "apparel.print_embroidery",
     "leather-goods-oem": "apparel.leather", "accessory-oem": "crafts.metal_goods", "ceramics-oem": "crafts.ceramics_glass",
     "vacuum-casting": "manufacturing.silicone_molding", "cosmetic-container-small-lot": "packaging.container",

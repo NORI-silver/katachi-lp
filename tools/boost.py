@@ -301,7 +301,7 @@ def apply(articles):
                       ("small-lot-oem", "contract-manufacturing"), ("find-manufacturer", "contract-manufacturing"),
                       ("subcontractor-own-product", "machi-koba-orders"), ("own-product-development", "machi-koba-orders"),
                       ("supplement-oem-small-lot", "protein-oem"), ("supplement-oem-small-lot", "aojiru-oem"), ("coffee-oem", "tea-oem"),
-                      ("apparel-oem-small-lot", "tshirt-oem"), ("sportswear-oem", "hoodie-oem"), ("socks-oem", "knit-oem"),
+                      ("apparel-oem-small-lot", "tshirt-oem"), ("apparel-oem-small-lot", "shirt-oem"), ("uniform-custom", "shirt-oem"), ("tshirt-oem", "shirt-oem"), ("sportswear-oem", "hoodie-oem"), ("socks-oem", "knit-oem"),
                       ("bag-oem", "leather-goods-oem"), ("novelty-small-lot", "accessory-oem"), ("uniform-custom", "cap-oem"),
                       ("resin-prototype", "vacuum-casting"), ("injection-molding-small-lot", "vacuum-casting"), ("sheet-metal-prototype", "laser-cutting-request"),
                       ("store-original-goods", "ceramics-oem"), ("cosmetics-oem-small-lot", "skincare-oem"), ("lotion-oem", "cosmetic-container-small-lot"),
