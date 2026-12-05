@@ -48,3 +48,5 @@
 - 2026-12-06 /tool/spec-builder/ 新設（工場への依頼文をつくる）。tools/spec_tool.py。data/fspec.json の項目を使う。入力は送信しない。競合の仕様書ビルダー・問い合わせ文面ジェネレータとの差を埋める。
 
 - 2026-12-06 /scope/ 新設（取り扱わない分野）。tools/scope_page.py。根拠は利用規約第6条。フッターにリンク。全ページ再生成。
+
+- 2026-12-06 /guide/shoes-oem-small-lot/ 新設（靴のOEM）。tools/guides_b6_shoes.py。靴工場3社と消費者庁の公式ページが出典。水着・サングラス・ベビー用品は未着手。

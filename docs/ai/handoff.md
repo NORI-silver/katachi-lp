@@ -21,3 +21,5 @@
 - /tool/spec-builder/ は tools/spec_tool.py が作る（seo_pages.py から呼ぶ）。項目は data/fspec.json が元。
 
 - /scope/ は tools/scope_page.py が作る。利用規約第6条を変えたら一緒に直す。
+
+- 靴のOEMガイドは tools/guides_b6_shoes.py。水着・サングラス・ベビー用品の専用ガイドはまだない。
