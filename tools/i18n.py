@@ -494,6 +494,8 @@ T.update({
 "工程ごとに見積を取りたい会社を選べます（合計8社まで）。選ばずに依頼すると、担当者が選んで打診します。": ("Pick companies to get quotes from for each step (up to 8 in total). If you don't pick any, our staff will choose.", "可按工序选择想索取报价的公司（合计最多8家）。不选择也可以，工作人员会挑选并联系。"),
 "公式サイト等で確認": ("Verified on official site etc.", "已在官网等确认"),
 "公式サイト": ("Official site", "官网"),
+"写真：": ("Photo: ", "照片："),
+"（会社の公式サイトより）": (" (from the company's official site)", "（来自该公司官网）"),
 "試作に対応": ("Does prototypes", "可试制"), "図面なしで相談可": ("No drawing needed", "无图纸可咨询"), "材料を手配": ("Sources materials", "可代购材料"),
 "さらに表示": ("Show more", "显示更多"), "残り": ("remaining", "剩余"),
 "条件に合う会社が見つかりませんでした": ("No companies match these conditions", "没有符合条件的公司"),

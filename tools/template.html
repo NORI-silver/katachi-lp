@@ -3151,7 +3151,7 @@ function canOrder(r){const x=r[14]||{};if(r[1]===USER_CT)return true;if(x.ord===
 function useGDB(j){if(j&&!j.__ord){const all=j.c.length;j.c=j.c.filter(canOrder);j.hiddenAbroad=all-j.c.length;j.__ord=1}GDB=j;fillCAPN();return j}
 const phLoad=()=>window.KPHP||(window.KPHP=fetch('data/photos.json').then(r=>r.ok?r.json():{}).then(p=>{window.KPH=p;return p}).catch(()=>{window.KPH={};return {}}));
 function phHtml(n){const p=(window.KPH||{})[n];if(!p||!p.i||!p.i.length)return'';let h='';try{h=new URL(p.p).hostname.replace(/^www\./,'')}catch(e){}
-  return `<div class="gph">${p.i.map(f=>`<img src="data/p/${f}" alt="${esc(n)}の写真" loading="lazy" decoding="async" height="104">`).join('')}</div><div class="gphc">写真：${p.p?`<a href="${esc(p.p)}" target="_blank" rel="noopener">${esc(h||'公式サイト')}</a>`:'公式サイト'}（会社の公式サイトより）</div>`}
+  return `<div class="gph">${p.i.map(f=>`<img src="data/p/${f}" alt="${esc(n)}の写真" loading="lazy" decoding="async" height="104">`).join('')}</div><div class="gphc"><span>写真：</span>${p.p?`<a href="${esc(p.p)}" target="_blank" rel="noopener">${esc(h||'公式サイト')}</a>`:'<span>公式サイト</span>'}<span>（会社の公式サイトより）</span></div>`}
 function loadGDB(){return Promise.all([loadGDB0(),phLoad()]).then(x=>x[0])}
 function loadGDB0(){if(GDB)return Promise.resolve(GDB);if(window.KATACHI_COMPANIES)return Promise.resolve(useGDB(window.KATACHI_COMPANIES));
   return gdbP||(gdbP=fetch('data/companies.json').then(r=>r.json()).then(useGDB).catch(()=>{gdbP=null;return null}))}
