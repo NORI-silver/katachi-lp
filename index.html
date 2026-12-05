@@ -760,6 +760,7 @@ details.grp>.in{display:grid;gap:12px;padding:0 14px 14px}
 .gmeta{font-size:12.5px;color:var(--mute)}.gmeta span{color:var(--fg)}
 .gcaps{display:flex;flex-wrap:wrap;gap:5px}
 .gsumtxt{margin:0;font-size:13px;color:var(--mute);line-height:1.6}
+.gph{display:flex;gap:6px;margin:8px 0 2px;overflow-x:auto;-webkit-overflow-scrolling:touch}.gph img{height:104px;width:auto;max-width:78%;border-radius:8px;object-fit:cover;flex:none;background:#eee}.gphc{font-size:11.5px;color:var(--mute);margin:0 0 6px}.gphc a{color:inherit}
 .glinks{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;align-items:center}
 .glinks .glink,.opt .glink{font-size:12.5px}.opt .glink{justify-self:start;margin-top:2px}
 .pfb{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.pfb a.chip{text-decoration:none;color:inherit}
@@ -3187,7 +3188,11 @@ const DOMESTIC_ONLY=/(^|\/\/|\.)(1688\.com|taobao\.com|tmall\.com)/i;
 function canOrder(r){const x=r[14]||{};if(r[1]===USER_CT)return true;if(x.ord===0)return false;
   if(DOMESTIC_ONLY.test((r[4]||'')+' '+(r[12]||''))&&!x.ord)return false;return x.sh===1||x.ord===1}
 function useGDB(j){if(j&&!j.__ord){const all=j.c.length;j.c=j.c.filter(canOrder);j.hiddenAbroad=all-j.c.length;j.__ord=1}GDB=j;fillCAPN();return j}
-function loadGDB(){if(GDB)return Promise.resolve(GDB);if(window.KATACHI_COMPANIES)return Promise.resolve(useGDB(window.KATACHI_COMPANIES));
+const phLoad=()=>window.KPHP||(window.KPHP=fetch('data/photos.json').then(r=>r.ok?r.json():{}).then(p=>{window.KPH=p;return p}).catch(()=>{window.KPH={};return {}}));
+function phHtml(n){const p=(window.KPH||{})[n];if(!p||!p.i||!p.i.length)return'';let h='';try{h=new URL(p.p).hostname.replace(/^www\./,'')}catch(e){}
+  return `<div class="gph">${p.i.map(f=>`<img src="data/p/${f}" alt="${esc(n)}の写真" loading="lazy" decoding="async" height="104">`).join('')}</div><div class="gphc">写真：${p.p?`<a href="${esc(p.p)}" target="_blank" rel="noopener">${esc(h||'公式サイト')}</a>`:'公式サイト'}（会社の公式サイトより）</div>`}
+function loadGDB(){return Promise.all([loadGDB0(),phLoad()]).then(x=>x[0])}
+function loadGDB0(){if(GDB)return Promise.resolve(GDB);if(window.KATACHI_COMPANIES)return Promise.resolve(useGDB(window.KATACHI_COMPANIES));
   return gdbP||(gdbP=fetch('data/companies.json').then(r=>r.json()).then(useGDB).catch(()=>{gdbP=null;return null}))}
 function gRank(){const codes=gCodes(),idx=codes.map(c=>GDB.caps.indexOf(c)).filter(i=>i>=0),allIdx=gCat().proc.flatMap(p=>p[1]).map(c=>GDB.caps.indexOf(c));
   const q=GQ.find(x=>x[0]===S.g.qty),qmax=q?q[2]:1e9,jpOnly=S.g.reg==='国内の工場だけ',noDraw=/写真|まだ/.test(S.g.draw||'');
@@ -3222,7 +3227,7 @@ async function renderPick(){
       return `<li class="gco ${on?'on':''}"><label class="gsel"><input type="checkbox" data-pick="${esc(n)}" ${on?'checked':''} aria-label="${esc(n)}を選ぶ"></label>
         <div class="gbody"><div class="gname"><b translate="no">${esc(n)}</b>${lvTag(lv)}</div>
         <div class="gmeta">${esc(ct==='JP'?[pref,city].filter(Boolean).join(' ')||'国内':(CTRY[ct]||ct))}${proto?' · <span>試作に対応</span>':''}${nodraw?' · <span>図面なしで相談可</span>':''}${ml!=null?` · <span>最小ロット ${fmt(ml)}個</span>`:''}${mat==='factory'||mat==='both'?' · <span>材料を手配</span>':''}</div>
-        <div class="gcaps">${caps.map(i=>GDB.caps[i]).filter(c=>gCodes().includes(c)||gCat().proc.some(p=>p[1].includes(c))).map(c=>`<span class="chip">${esc(CAPN[c]||c)}</span>`).join('')}</div>
+        ${phHtml(n)}<div class="gcaps">${caps.map(i=>GDB.caps[i]).filter(c=>gCodes().includes(c)||gCat().proc.some(p=>p[1].includes(c))).map(c=>`<span class="chip">${esc(CAPN[c]||c)}</span>`).join('')}</div>
         ${fcMini(r,gCodes().length?gCodes():gCat().proc.flatMap(p=>p[1]))}${axHtml(r,S.axq||1e9)}
         ${sum?`<p class="gsumtxt" translate="no">${esc(sum)}</p>`:''}
         <div class="glinks">${profA(r)}${web?`<a href="${esc(web)}" target="_blank" rel="noopener">公式サイト</a>`:''}${src&&src!==web?`<a href="${esc(src)}" target="_blank" rel="noopener">出典</a>`:''}${gmapA(r,'list')}</div></div></li>`}).join('')}</ol>
@@ -3357,7 +3362,7 @@ function fcCard(r,c){const[n,ct,pref,city,web,caps,proto,nodraw,ml,mat,lv,sum,sr
   return `<li class="gco fcc ${on?'on':''}"><label class="gsel"><input type="checkbox" data-fpick="${esc(n)}" ${on?'checked':''} aria-label="${esc(n)}を選ぶ"></label>
     <div class="gbody"><div class="gname"><b translate="no">${esc(n)}</b>${lvt}</div>
     <div class="gmeta">${esc(ct==='JP'?[pref,city].filter(Boolean).join(' ')||'国内':(CTRY[ct]||ct))}</div>
-    <dl class="fcf">${c.f.map(k=>fcRow(r,c,k,1)).join('')}${c.o.map(k=>fcRow(r,c,k,0)).join('')}</dl>
+    ${phHtml(n)}<dl class="fcf">${c.f.map(k=>fcRow(r,c,k,1)).join('')}${c.o.map(k=>fcRow(r,c,k,0)).join('')}</dl>
     ${sum?`<p class="gsumtxt" translate="no">${esc(sum)}</p>`:''}
     <div class="glinks">${profA(r)}${web?`<a href="${esc(web)}" target="_blank" rel="noopener">公式サイト</a>`:''}${src&&src!==web?`<a href="${esc(src)}" target="_blank" rel="noopener">出典</a>`:''}${pfOf(r).src&&pfOf(r).src!==web?`<a href="${esc(pfOf(r).src)}" target="_blank" rel="noopener">項目の出典</a>`:''}${typeof gmapA==='function'?gmapA(r,'list'):''}</div></div></li>`}
 /* ②・選んで探すのカードに足す、そのカテゴリの項目（工程・所在地・試作・図面なし・最小ロット・料金・品質・納期は上に出ているので、それ以外で書いてあるものだけ） */
@@ -3715,7 +3720,7 @@ function coCard(r,chipCodes){const[n,ct,pref,city,web,caps,proto,nodraw,ml,mat,l
   return `<li class="gco ${on?'on':''}"><label class="gsel"><input type="checkbox" data-pick="${esc(n)}" ${on?'checked':''} aria-label="${esc(n)}"></label>
     <div class="gbody"><div class="gname"><b translate="no">${esc(n)}</b>${lv==='pub'?mk('pub','公式サイト等で確認'):lv==='gov'?mk('unk','国の登録情報のみ',LV.gov[2]):mk('unk','要確認')}</div>
     <div class="gmeta">${esc(ct==='JP'?[pref,city].filter(Boolean).join(' ')||'国内':(CTRY[ct]||ct))}${proto?' · <span>試作に対応</span>':''}${nodraw?' · <span>図面なしで相談可</span>':''}${ml!=null?` · <span>最小ロット ${fmt(ml)}個</span>`:''}${mat==='factory'||mat==='both'?' · <span>材料を手配</span>':''}</div>
-    <div class="gcaps">${caps.map(i=>GDB.caps[i]).filter(c=>chipCodes.includes(c)).map(c=>`<span class="chip">${esc(CAPN[c]||c)}</span>`).join('')}</div>
+    ${phHtml(n)}<div class="gcaps">${caps.map(i=>GDB.caps[i]).filter(c=>chipCodes.includes(c)).map(c=>`<span class="chip">${esc(CAPN[c]||c)}</span>`).join('')}</div>
     ${fcMini(r,chipCodes)}${axHtml(r,S.axq||500)}
     ${sum?`<p class="gsumtxt" translate="no">${esc(sum)}</p>`:''}
     <div class="glinks">${profA(r)}${web?`<a href="${esc(web)}" target="_blank" rel="noopener">公式サイト</a>`:''}${src&&src!==web?`<a href="${esc(src)}" target="_blank" rel="noopener">出典</a>`:''}${gmapA(r,'list')}</div></div></li>`}
