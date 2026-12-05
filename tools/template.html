@@ -3645,6 +3645,10 @@ function mctxBuild(A,qmax){const t=denyStrip(String(S.idea||''));let p=null;try{
 /* 工程の並び（rankFor）・一社案・完成品メーカーの並びに足す点 */
 function fitOf(r,M){if(!M)return 0;const[n,ct,pref,city,web,caps,proto,nodraw,ml,mat,lv,sum]=r;const x=r[14]||{};const txt=(n||'')+' '+(sum||'');let s=0;
   const rel=relOf(r,M.R);s+=Math.min(rel,14)*.8;
+  /* 衣料で、依頼が男女のどちらかを指定しているのに、会社がもう一方だけを書いているときは下げる（メンズのシャツの依頼に婦人服だけの会社など。Nori 2026-12-05 マッチング精度） */
+  if(M.fam&&M.fam.has('apparel')){const rqM=/メンズ|紳士|男性用/.test(M.tl),rqW=/レディース|ウィメンズ|婦人|女性用/.test(M.tl);
+    if(rqM!==rqW){const cW=/レディース|ウィメンズ|婦人|女性用/.test(txt),cM=/メンズ|紳士|男性用/.test(txt);
+      if(rqM&&cW&&!cM)s-=3;else if(rqW&&cM&&!cW)s-=3}}
   /* 公式サイトに書いてある材料・電子の扱いと、依頼が合うか（書いていない会社は上げも下げもしない） */
   const pf=x.pf;if(pf){if(pf.m&&M.mats&&M.mats.length){if(!M.mats.some(m=>pf.m.includes(m)))s-=4}
     if(M.hw&&pf.el===0)s-=6;
@@ -3727,8 +3731,11 @@ function bindAxBar(re,src){const f=S.gf;
 /* 一社にまとめる案と、工程ごとに組み合わせる案を並べて比べる。どちらも、いまの並べ替え・絞り込みの先頭の会社から作る */
 /* 食品・化粧品のOEMの会社は、箱・容器・ラベルの手配もふつう受ける（中身を詰めて仕上げる）ので、包装の工程も受けるとみなす */
 const OEM_CAPS=['food.processed_oem','food.beverage_oem','food.pet_food','cosmetics.oem','cosmetics.household'];
+/* 衣料品OEM（縫製）の会社は、ブランドのタグ・下げ札・洗濯表示のラベル付けもふつう一緒に受ける。箱・容器は作らないのでラベルの工程だけ。
+   これが無いと「シャツ＋タグ付き」の依頼で縫製工場が全部1社の案から外れ、雑貨OEMなどが★になる（Nori 2026-12-05 マッチング精度） */
 const capCovers=(r,c)=>{const own=GDB.caps.indexOf(c),par=c.includes('.')?GDB.caps.indexOf(c.split('.').slice(0,-1).join('.')):-1;
-  return r[5].includes(own)||(par>=0&&r[5].includes(par))||(/^packaging/.test(c)&&r[5].some(i=>OEM_CAPS.includes(GDB.caps[i])))};
+  return r[5].includes(own)||(par>=0&&r[5].includes(par))||(/^packaging/.test(c)&&r[5].some(i=>OEM_CAPS.includes(GDB.caps[i])))
+    ||(c==='packaging.label_print'&&r[5].includes(GDB.caps.indexOf('apparel.garment_oem')))};
 function planOf(secs,one){
   /* 1社ですべての工程を受けられる会社（候補の並び＝おすすめ順）。利用者が別の会社を選んだら（S.onePick）、その会社を窓口にする */
   const ones=one.filter(x=>x[1]===secs.length).map(x=>x[2]);
