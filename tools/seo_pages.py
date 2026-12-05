@@ -17,7 +17,7 @@ import factory_pages as F
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "."
 SITE = "https://katachi.shiokonbu.com"
-STATIC = [("/", "2026-11-12"), ("/terms/", "2026-11-12"), ("/privacy/", "2026-11-13"), ("/partner/", "2026-11-13"), ("/tool/spec-builder/", "2026-12-06")]
+STATIC = [("/", "2026-11-12"), ("/terms/", "2026-11-12"), ("/privacy/", "2026-11-13"), ("/partner/", "2026-11-13"), ("/tool/spec-builder/", "2026-12-06"), ("/scope/", "2026-12-06")]
 ORG = {"@type": "Organization", "@id": SITE + "/#org", "name": "KATACHI", "url": SITE + "/", "logo": SITE + "/icon-512.png"}
 
 CSS = """<style>.crumb{font-size:12.5px;color:var(--mute);margin:0}.crumb a{color:var(--mute)}.upd{font-size:12.5px;color:var(--mute);margin:4px 0 18px}
@@ -245,6 +245,8 @@ if __name__ == "__main__":
     idea_pages()
     import spec_tool
     spec_tool.build(OUT)
+    import scope_page
+    scope_page.build(OUT)
     fp = factory()
     sitemap(fp)
     llms(fp)

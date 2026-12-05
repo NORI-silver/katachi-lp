@@ -46,3 +46,5 @@
 - 2026-12-06 新記事2本（tools/guides_b6_flow.py）：/guide/sample-approval-inspection/（OEM 検収・サンプル 承認。AQLの目安・限度見本・取適法の受領日と返品のQ&A）、/guide/prototype-to-production/（試作 量産 切り替え。数量ごとの工法の目安・金型の分かれ目）。きっかけ：産地OEMナビ・ミスミ・CADDi と比べて、見積後の流れと工法の切り替えの記事が無かった。数字は出典つきのみ
 
 - 2026-12-06 /tool/spec-builder/ 新設（工場への依頼文をつくる）。tools/spec_tool.py。data/fspec.json の項目を使う。入力は送信しない。競合の仕様書ビルダー・問い合わせ文面ジェネレータとの差を埋める。
+
+- 2026-12-06 /scope/ 新設（取り扱わない分野）。tools/scope_page.py。根拠は利用規約第6条。フッターにリンク。全ページ再生成。

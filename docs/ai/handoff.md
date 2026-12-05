@@ -19,3 +19,5 @@
 - 2026-12-06 / Instinct / 類似サービス（AnyLot・Fuji Up・OEM JAPAN・産地OEMナビ・YOUTOWN・ミスミ・CADDi・Mitsuri）と比べて足りない記事2本を追加 / このPR / 残り：問い合わせ文面ジェネレータ・仕様書ビルダー・靴/水着ガイド・扱わない分野の明記
 
 - /tool/spec-builder/ は tools/spec_tool.py が作る（seo_pages.py から呼ぶ）。項目は data/fspec.json が元。
+
+- /scope/ は tools/scope_page.py が作る。利用規約第6条を変えたら一緒に直す。
