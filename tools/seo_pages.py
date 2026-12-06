@@ -17,7 +17,7 @@ import factory_pages as F
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "."
 SITE = "https://katachi.shiokonbu.com"
-STATIC = [("/", "2026-11-12"), ("/terms/", "2026-11-12"), ("/privacy/", "2026-11-13"), ("/partner/", "2026-11-13"), ("/tool/spec-builder/", "2026-12-06"), ("/scope/", "2026-12-06")]
+STATIC = [("/", "2026-11-12"), ("/terms/", "2026-11-12"), ("/privacy/", "2026-11-13"), ("/partner/", "2026-11-13"), ("/tool/spec-builder/", "2026-12-06"), ("/scope/", "2026-12-06"), ("/tool/estimate/", "2026-12-06"), ("/tool/quote-compare/", "2026-12-06"), ("/requests/", "2026-12-06")]
 ORG = {"@type": "Organization", "@id": SITE + "/#org", "name": "KATACHI", "url": SITE + "/", "logo": SITE + "/icon-512.png"}
 
 CSS = """<style>.crumb{font-size:12.5px;color:var(--mute);margin:0}.crumb a{color:var(--mute)}.upd{font-size:12.5px;color:var(--mute);margin:4px 0 18px}
@@ -209,6 +209,7 @@ def llms(fpages=()):
     head = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "llms_head.md")).read()
     s = head + "## ページ\n"
     s += f"- [トップ（入力と工場チームの提案）]({SITE}/)\n- [ガイド一覧]({SITE}/guide/)\n- [工場をさがす（工程×都道府県）]({SITE}/factory/)\n- [全文版（ガイドの本文）]({SITE}/llms-full.txt)\n"
+    s += f"- [工場への依頼文をつくる]({SITE}/tool/spec-builder/)\n- [見積の目安をその場で計算]({SITE}/tool/estimate/)\n- [見積の比較表をつくる]({SITE}/tool/quote-compare/)\n- [公開の依頼掲示板]({SITE}/requests/)\n"
     s += f"- [利用規約]({SITE}/terms/)\n- [プライバシーポリシー・運営者情報]({SITE}/privacy/)\n"
     s += "\n## ガイド\n" + "".join(f"- [{a['h1']}]({SITE}/guide/{a['slug']}/): {a['summary']}\n" for a in ARTICLES)
     s += f"\n## 作例（業種別に、小ロットから作りやすいもの）\n- [作例の一覧]({SITE}/idea/)\n"
@@ -247,6 +248,12 @@ if __name__ == "__main__":
     spec_tool.build(OUT)
     import scope_page
     scope_page.build(OUT)
+    import estimate_tool
+    estimate_tool.build(OUT)
+    import compare_tool
+    compare_tool.build(OUT)
+    import requests as requests_page
+    requests_page.build(OUT)
     fp = factory()
     sitemap(fp)
     llms(fp)

@@ -52,3 +52,4 @@
 - 2026-12-06 /guide/shoes-oem-small-lot/ 新設（靴のOEM）。tools/guides_b6_shoes.py。靴工場3社と消費者庁の公式ページが出典。水着・サングラス・ベビー用品は未着手。
 
 - 2026-12-06 /guide/swimwear-oem-small-lot/ 新設（水着のOEM）。tools/guides_b6_swimwear.py。水着工場2社と消費者庁が出典。サングラス・ベビー用品は未着手。
+- 2026-12-06 ツール2本＋掲示板：/tool/estimate/（工程と数量で公開相場から概算を計算。数字は estimates.py の出典つきのみ）、/tool/quote-compare/（届いた見積を同じ軸で比べる表。記入例は架空）、/requests/（依頼の公開掲示板。要点だけ公開・提案は運営者取り次ぎ。受付の改修なしで動く）。きっかけ：AnyLot・ミスミ・CADDi との比較で即時見積・見積比較・公開依頼が無かった

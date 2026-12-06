@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>見積の目安をその場で計算｜工程と数量を選ぶだけ｜KATACHI</title><meta name="description" content="射出成形・切削加工・基板実装・衣料品OEMなどの工程と数量を選ぶと、公開の料金表・記事の数字から概算の目安をその場で計算する無料ツール。登録なし、入力は送信しません。">
+<link rel="canonical" href="https://katachi.shiokonbu.com/tool/estimate/">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-3C2RRECKB8"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-3C2RRECKB8");gtag("config","G-ZYX17VBTWB");</script>
+<style>:root{--bg:#fff;--fg:#0d1424;--mute:#566176;--line:rgba(16,28,58,.12);--ice:#2350c8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:"IBM Plex Sans JP","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;line-height:1.85;font-size:15.5px}
+header,main,footer{max-width:760px;margin:0 auto;padding:0 20px}header{display:flex;align-items:center;gap:10px;height:64px;border-bottom:1px solid var(--line);max-width:none}
+header a{color:var(--fg);text-decoration:none;font-weight:700;letter-spacing:.18em;font-size:14px;display:flex;gap:10px;align-items:center}
+main{padding-top:28px;padding-bottom:40px}h1{font-size:26px;line-height:1.4;margin:10px 0 6px}h2{font-size:18px;margin:34px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+p,li,dd{color:#1f2a40}ol,ul{padding-left:1.4em}a{color:var(--ice)}.lead{color:var(--mute)}dt{font-weight:600;margin-top:12px}dd{margin:2px 0 0}
+footer{border-top:1px solid var(--line);padding:22px 20px 40px;font-size:12.5px;color:var(--mute);display:flex;gap:18px;flex-wrap:wrap}footer a{color:var(--mute)}</style><style>.eqs{margin:22px 0}.eqs>b{display:block;font-size:16px;margin-bottom:6px}.eqc{display:flex;flex-wrap:wrap;gap:8px}
+.eqb{border:1px solid var(--line);background:#fff;color:var(--fg);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.eqb.on{background:var(--ice);border-color:var(--ice);color:#fff}.eqn{font-size:13.5px;color:var(--mute);margin:8px 0}
+.eql{display:block;font-size:14px;margin:8px 0}.eql input{display:block;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:15px;width:160px}
+.eqtotal{background:#f3f6fd;border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:12px 0;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.eqtotal span{font-size:14px;color:var(--mute)}.eqtotal b{font-size:22px}
+.eqparts{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:4px}.eqparts li{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;border-bottom:1px dashed var(--line);padding:4px 0}
+.eqparts li span{color:var(--mute)}
+.eqw{font-size:13.5px;background:#fff7e6;border:1px solid #f0d9a8;border-radius:8px;padding:8px 12px;margin:8px 0}
+.eqtbl{overflow-x:auto;margin:12px 0}.eqtbl table{border-collapse:collapse;min-width:100%;font-size:13.5px;line-height:1.6}
+.eqtbl th,.eqtbl td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}.eqtbl th{background:#f3f6fd;white-space:nowrap}
+.eqk{display:inline-block;font-size:11.5px;color:var(--ice);border:1px solid var(--ice);border-radius:999px;padding:0 7px;margin-right:6px}
+.eqnum{white-space:nowrap;font-weight:600}.eqlv{display:block;font-size:11.5px;color:var(--mute)}</style></head><body>
+<header><a href="/"><img src="/logo-mark.png" width="24" height="24" alt="" style="display:block;border-radius:50%">KATACHI</a></header>
+<main><p class="crumb"><a href="/">KATACHI</a> › 見積の目安をその場で計算</p>
+<h1>見積の目安をその場で計算：工程と数量を選ぶだけ（無料）</h1>
+<p class="upd">更新：2026年12月06日｜登録なし・送信なし</p>
+<p>作りたいものの工程（射出成形・切削加工・基板実装・衣料品OEMなど）を選んで数量を入れると、<strong>公開されている料金表・記事の数字から、その場で概算の目安</strong>がわかります。工場に依頼を出す前の「だいたいいくらか」の確認用です。</p>
+<div id="eq" aria-live="polite"></div>
+<noscript><p class="eqw">このツールはJavaScriptを使います。ブラウザの設定で有効にしてください。</p></noscript>
+<h2>この数字の読み方</h2>
+<ul><li><strong>目安であって、確定見積ではありません</strong>。ものづくりの値段は、形・材料・精度・時期で変わります。必ず工場の見積で確かめてください。</li>
+<li><strong>「計算」とある数字</strong>は、公開の数字を画面で足し算・かけ算したものです（例：単価×数量、ドルの出典値×円の換算レート）。出典にそのまま書かれた金額ではありません。</li>
+<li><strong>出典のない数字は入れていません</strong>。各工程の表には、公開された料金表・記事の数字だけを、出典と確かさの区分つきで載せています。</li>
+<li>公開相場が見つかっていない工程は「公開相場なし・見積が必要」と出します。数字をでっち上げることはしません。</li></ul>
+<h2>出典の確かさの区分</h2>
+<ul><li><strong>会社・公的機関の料金表</strong>：サービス提供会社や公的機関が公開している価格表。いちばん確かです。</li>
+<li><strong>報道・記事</strong>：専門メディアの記事に書かれた価格例。時期が古いものは、いまの相場とずれることがあります。</li>
+<li><strong>掲載ページ・まとめサイト</strong>：業者の掲載ページや比較サイトの数字。条件が限られる例があります。</li>
+<li><strong>根拠の記載のない目安</strong>：出典内に根拠の説明がない数字。参考程度に見てください。</li></ul>
+<h2>目安がわかったら、次は</h2>
+<ol><li><a href="/tool/spec-builder/"><strong>工場への依頼文をつくる</strong></a>：種類を選んで答えるだけで、見積の相談メールの文ができます。</li>
+<li><a href="/">作りたいものから会社をさがす</a>：頼める会社の候補が出て、そのまま見積を依頼できます（無料・会員登録なし）。工程と都道府県からは<a href="/factory/">工場をさがす</a>でも。</li>
+<li>見積が届いたら <a href="/tool/quote-compare/"><strong>見積の比較表をつくる</strong></a>：複数の工場の見積を同じ軸で並べて比べられます。</li></ol>
+<h2>工程・品目ごとのくわしいガイド</h2>
+<ul><li><a href="/guide/oem-minimum-lot/">OEMの最小ロットの目安</a>：業界別の比較表と、小さく始める方法。</li>
+<li><a href="/guide/prototype-cost/">試作品の費用の目安</a>：工法別の比較表と、費用を安くする方法。</li>
+<li><a href="/guide/sheet-metal-quote/">板金の見積の取り方</a>：費用が決まる要素と、見積の比べ方。</li>
+<li><a href="/guide/meviy-guide/">meviy（メビー）の使い方</a>：3D CADの即時見積との違いと使い分け。</li>
+<li><a href="/guide/sample-approval-inspection/">OEMの検収とサンプル承認</a>：見積のあと、発注から届いたものを確かめるまで。</li></ul>
+<p>依頼を公開して工場からの提案を待ちたいときは、<a href="/requests/">公開の依頼掲示板</a>へ。</p><script type="application/json" id="eqd">{"rows": [{"code": "apparel.garment_oem", "name": "衣料品OEM(企画・パターン・縫製)", "rows": [{"k": "moq", "t": "簡易OEM（無地＋プリント）", "lo": 10, "hi": 10, "u": "pcs", "s": "ckbapparel"}, {"k": "moq", "t": "スポーツウェア", "lo": 30, "hi": 30, "u": "pcs", "s": "ckbapparel"}, {"k": "moq", "t": "1カラーあたり", "lo": 50, "hi": 50, "u": "pcs", "s": "ecnomikata"}, {"k": "moq", "t": "一般的なアパレル（1カラーあたり）", "lo": 200, "hi": 200, "u": "pcs", "s": "ckb200"}, {"k": "note", "t": "生地は1反（約200〜300枚分）単位で買うことが多く、少ない数量では割高になります。", "u": "none", "s": "ckbapparel"}], "calc": null}, {"code": "apparel.leather", "name": "革製品・バッグ・靴", "rows": [{"k": "moq", "t": "革小物・布小物のOEM", "lo": 30, "hi": 30, "u": "pcs", "s": "nikoniko"}, {"k": "note", "t": "ロゴを入れる場合は版代がかかることがあります（金額は非公開）。", "u": "none", "s": "nikoniko"}], "calc": null}, {"code": "apparel.print_embroidery", "name": "プリント・刺繍・染色", "rows": [{"k": "unit", "t": "Tシャツ片面1色シルク印刷 10枚", "lo": 2500, "hi": 2500, "u": "yen", "s": "ckbgoods"}, {"k": "unit", "t": "同 30枚", "lo": 1800, "hi": 1800, "u": "yen", "s": "ckbgoods"}, {"k": "unit", "t": "同 50枚", "lo": 1500, "hi": 1500, "u": "yen", "s": "ckbgoods"}, {"k": "unit", "t": "同 100枚", "lo": 1200, "hi": 1200, "u": "yen", "s": "ckbgoods"}, {"k": "min", "t": "10枚の合計", "lo": 25000, "hi": 25000, "u": "yen", "s": "ckbgoods"}], "calc": {"tiers": [[10, 2500, 2500], [30, 1800, 1800], [50, 1500, 1500], [100, 1200, 1200]], "assume": "Tシャツ片面1色シルク印刷の相場"}}, {"code": "cosmetics.oem", "name": "化粧品OEM", "rows": [{"k": "unit", "t": "化粧水・美容液など 100個〜", "lo": 900, "hi": 2000, "u": "yen", "s": "jpcosme"}, {"k": "unit", "t": "同 500個〜", "lo": 800, "hi": 1000, "u": "yen", "s": "jpcosme"}, {"k": "unit", "t": "同 1,000個〜", "lo": 600, "hi": 800, "u": "yen", "s": "jpcosme"}, {"k": "moq", "t": "化粧水・美容液・乳液", "lo": 100, "hi": 1000, "u": "pcs", "s": "jpcosme"}, {"k": "moq", "t": "リップ", "lo": 500, "hi": 3000, "u": "pcs", "s": "jpcosme"}, {"k": "moq", "t": "ファンデーション（パウダー）", "lo": 1000, "hi": 5000, "u": "pcs", "s": "jpcosme"}, {"k": "moq", "t": "固形石けん", "lo": 100, "hi": 300, "u": "pcs", "s": "jpcosme"}], "calc": {"tiers": [[100, 900, 2000], [500, 800, 1000], [1000, 600, 800]], "assume": "化粧水・美容液などの相場"}}, {"code": "electronics.pcb_design", "name": "回路・基板設計", "rows": [{"k": "fee", "t": "シンプルな2層基板の設計（1件）", "lo": 30000, "hi": 30000, "u": "yen", "s": "atsoho"}, {"k": "fee", "t": "一般的な4層基板の設計（1件）", "lo": 50000, "hi": 150000, "u": "yen", "s": "atsoho"}, {"k": "note", "t": "根拠の調査データが示されていない目安です。高速信号・電源を含むと20万円を超えることもあるとされています。", "u": "none", "s": "atsoho"}], "calc": {"fixed": [30000, 150000], "assume": "基板1枚の設計（2層〜4層）"}}, {"code": "electronics.pcba", "name": "基板実装(PCBA)", "rows": [{"k": "fee", "t": "基板10枚（10cm角まで）の製造", "lo": 2, "hi": 2, "u": "usd", "s": "jlcpcb2"}, {"k": "init", "t": "実装の段取り費", "lo": 8.18, "hi": 51.12, "u": "usd", "s": "jlcpcba"}, {"k": "init", "t": "メタルマスク", "lo": 1.53, "hi": 16.42, "u": "usd", "s": "jlcpcba"}, {"k": "unit", "t": "はんだ付け1点あたり", "lo": 0.0016, "hi": 0.0164, "u": "usd", "s": "jlcpcba"}, {"k": "note", "t": "中国の格安サービスの例です。部品代・送料・関税は別。国内の実装会社の公開相場は見つかっていません。", "u": "none"}], "calc": {"usd_fixed": [11.71, 69.54], "qmax": 10, "assume": "中国の格安サービスで基板10枚まで（基板＋段取り＋マスク）。部品代・送料は別"}}, {"code": "food.beverage_oem", "name": "清涼飲料・健康食品OEM", "rows": [{"k": "moq", "t": "200mlびん", "lo": 500, "hi": 500, "u": "pcs", "s": "miyagi"}, {"k": "moq", "t": "500mlびん", "lo": 200, "hi": 200, "u": "pcs", "s": "miyagi"}, {"k": "note", "t": "宮城県の食品OEM事業者の掲載条件です。価格は掲載されていません。", "u": "none", "s": "miyagi"}], "calc": null}, {"code": "food.processed_oem", "name": "加工食品OEM", "rows": [{"k": "moq", "t": "菓子", "lo": 100, "hi": 100, "u": "pcs", "s": "miyagi"}, {"k": "moq", "t": "レトルト", "lo": 250, "hi": 500, "u": "pcs", "s": "miyagi"}, {"k": "moq", "t": "冷凍惣菜", "lo": 2000, "hi": 2000, "u": "pcs", "s": "miyagi"}, {"k": "moq", "t": "缶詰", "lo": 2000, "hi": 5000, "u": "pcs", "s": "miyagi"}, {"k": "note", "t": "宮城県の食品OEM事業者の掲載条件です。価格は掲載されていません。", "u": "none", "s": "miyagi"}], "calc": null}, {"code": "manufacturing.cnc", "name": "切削加工(CNC)", "rows": [{"k": "unit", "t": "1個の価格例（50mm角の樹脂〜200mmのステンレス）", "lo": 3900, "hi": 52220, "u": "yen", "s": "meviy"}, {"k": "unit", "t": "丸物1個の価格例（φ50樹脂〜φ128鉄）", "lo": 8016, "hi": 27510, "u": "yen", "s": "meviy"}, {"k": "moq", "t": "最低ロット", "lo": 1, "hi": 1, "u": "pcs", "s": "meviy"}, {"k": "note", "t": "丸物は101個以上で最大70%引き。数量割引は概算に入れていません。", "u": "none", "s": "meviy"}], "calc": {"unit": [3900, 52220], "assume": "1個の価格例×数量（数量割引なし）"}}, {"code": "manufacturing.injection_molding", "name": "射出成形", "rows": [{"k": "init", "t": "試作・少量向けの金型（プロトラブズの例）", "lo": 300000, "hi": 400000, "u": "yen", "s": "monoist15"}, {"k": "init", "t": "アルミ金型（CNC加工）", "lo": 2000, "hi": 5000, "u": "usd", "s": "rapiddirect"}, {"k": "init", "t": "国内で量産金型を見積もった例", "lo": 3000000, "hi": 3000000, "u": "yen", "s": "monoist15"}, {"k": "init", "t": "大量生産用の鉄製金型", "lo": 5000000, "hi": 6000000, "u": "yen", "s": "mynavi15"}, {"k": "init", "t": "金型の修正1回", "lo": 100000, "hi": 200000, "u": "yen", "s": "monoist15"}, {"k": "moq", "t": "アルミ金型が向く数量", "lo": 100, "hi": 10000, "u": "pcs", "s": "rapiddirect"}, {"k": "note", "t": "成形1個あたりの単価は形・樹脂で大きく変わり、公開された相場は見つかっていません。", "u": "none"}], "calc": {"init": [300000, 3000000], "qmin": 100, "assume": "金型代のみ（試作向け30万円〜国内量産300万円）。成形単価・材料費は別"}}, {"code": "manufacturing.rapid_proto", "name": "試作(3Dプリント・簡易型)", "rows": [{"k": "unit", "t": "ナイロン造形の体積単価（DMM.make）", "lo": 112, "hi": 112, "u": "yen_cm3", "s": "imitsu3d"}, {"k": "unit", "t": "手のひら大のボディ1個（ナイロン造形）", "lo": 3000, "hi": 4000, "u": "yen", "s": "monoist16"}, {"k": "moq", "t": "最低ロット", "lo": 1, "hi": 1, "u": "pcs", "s": "monoist16"}, {"k": "moq", "t": "3Dプリントが向く数量（100個未満）", "lo": 1, "hi": 99, "u": "pcs", "s": "rapiddirect"}, {"k": "min", "t": "金属3Dプリントの最低注文額（よくある条件）", "lo": 500, "hi": 500, "u": "usd", "s": "jlc3dp"}], "calc": {"unit": [3000, 4000], "qmax": 99, "assume": "手のひら大のナイロン造形1個×数量。大きさで大きく変わる"}}, {"code": "manufacturing.sheet_metal", "name": "板金加工", "rows": [{"k": "unit", "t": "1個の価格例（アルミ・鉄・ステンレスの曲げ品など）", "lo": 3110, "hi": 5830, "u": "yen", "s": "meviy"}, {"k": "moq", "t": "最低ロット", "lo": 1, "hi": 1, "u": "pcs", "s": "meviy"}, {"k": "note", "t": "101個以上で最大60%引き。数量割引は概算に入れていません。", "u": "none", "s": "meviy"}], "calc": {"unit": [3110, 5830], "assume": "1個の価格例×数量（数量割引なし）"}}, {"code": "manufacturing.silicone_molding", "name": "シリコーン・ゴム成形", "rows": [{"k": "moq", "t": "真空注型（シリコン型）で受ける数量", "lo": 1, "hi": 1000, "u": "pcs", "s": "xeffect"}, {"k": "note", "t": "型代・単価は各社とも「応相談」で、公開された金額は見つかっていません。", "u": "none"}], "calc": null}, {"code": "packaging.box", "name": "化粧箱・紙器・パッケージ", "rows": [{"k": "min", "t": "キャラメル箱 50個（印刷あり）", "lo": 51502, "hi": 51502, "u": "yen", "s": "imitsubox"}, {"k": "min", "t": "無地のギフト箱 1,000個", "lo": 69000, "u": "yen", "s": "imitsubox"}, {"k": "moq", "t": "最低ロット", "lo": 1, "hi": 1, "u": "pcs", "s": "imitsubox"}], "calc": null}, {"code": "software.mobile_app", "name": "スマホアプリ開発", "rows": [{"k": "fee", "t": "ツール系アプリの開発費", "lo": 500000, "hi": 3000000, "u": "yen", "s": "imitsuapp"}, {"k": "fee", "t": "アプリ開発の平均", "lo": 2500000, "u": "yen", "s": "imitsuapp"}, {"k": "note", "t": "機器とBluetoothでつなぐアプリの公開相場は見つかっていません。", "u": "none"}], "calc": {"fixed": [500000, 3000000], "assume": "ツール系アプリの相場"}}, {"code": "testing.radio_cert", "name": "電波法(技適)・EMC対応", "rows": [{"k": "fee", "t": "技適（2.4GHz帯）申込の基本料", "lo": 36000, "hi": 36000, "u": "yen", "s": "telec"}, {"k": "fee", "t": "1台目の試験手数料", "lo": 38000, "hi": 38000, "u": "yen", "s": "telec"}, {"k": "note", "t": "TELECで技術基準適合証明を受ける場合の手数料です。技適を取った無線モジュールを使うと、製品としての取得が不要になる場合があります。", "u": "none", "s": "telec"}], "calc": {"fixed": [74000, 74000], "assume": "TELECの手数料（申込＋1台目の試験）"}}], "src": {"meviy": {"t": "ミスミ meviy パンフレット（価格例）", "url": "https://jp.meviy.misumi-ec.com/info/ja/wp-content/uploads/2024/06/meviy_brochure20240601.pdf", "level": "official"}, "monoist15": {"t": "MONOist「コストは金型代だけじゃない!」", "url": "https://monoist.itmedia.co.jp/mn/articles/1504/24/news001.html", "level": "article"}, "mynavi15": {"t": "マイナビニュース TECH+（プロトラブズ）", "url": "https://news.mynavi.jp/techplus/article/protolabs-54/", "level": "article"}, "rapiddirect": {"t": "RapidDirect「少量の射出成形」", "url": "https://www.rapiddirect.com/ja/blog/low-volume-injection-molding/", "level": "listing"}, "monoist16": {"t": "MONOist「DMM.makeでミニ四駆ボディー」", "url": "https://monoist.itmedia.co.jp/mn/articles/1605/10/news011.html", "level": "article"}, "imitsu3d": {"t": "アイミツ「3Dプリント出力サービス比較」", "url": "https://imitsu.jp/list/printing/3d-printing-service-comparison", "level": "listing"}, "jlc3dp": {"t": "JLC3DP「3Dプリントのコスト」", "url": "https://jlc3dp.com/jp/blog/estimate-3d-printing-cost", "level": "listing"}, "xeffect": {"t": "イプロス「真空注型サービス」（クロスエフェクト）", "url": "https://mono.ipros.com/cg3/%E7%9C%9F%E7%A9%BA%E6%B3%A8%E5%9E%8B%E3%82%B5%E3%83%BC%E3%83%93%E3%82%B9/", "level": "listing"}, "jlcpcba": {"t": "JLCPCB「PCB assembly price」", "url": "https://jlcpcb.com/help/article/pcb-assembly-price", "level": "official"}, "jlcpcb2": {"t": "EasyEDA「JLCPCBで基板10枚2ドル」", "url": "https://easyeda.com/Amy14/Prototype_PCBs_for_Only_2_with_JLCPCB-ac671d662f06446f8930849caa25f641", "level": "listing"}, "atsoho": {"t": "@SOHO「基板設計の単価の相場」", "url": "https://atsoho.com/blog/kicad-pcb-design-side-hustle-2026", "level": "rough"}, "imitsuapp": {"t": "アイミツ「アプリ開発の費用相場」", "url": "https://imitsu.jp/matome/app-developer/5622501620282270", "level": "listing"}, "telec": {"t": "TELEC 技術基準適合証明 手数料表", "url": "https://telec.or.jp/services/tech/files/giteki_charge4.pdf", "level": "official"}, "ckbgoods": {"t": "THE CKB「小ロットのオリジナルグッズ」", "url": "https://www.theckb.com/archive/how-to-make-small-lot-original-goods/", "level": "listing"}, "ckbapparel": {"t": "THE CKB「小ロットのアパレルOEM」", "url": "https://www.theckb.com/archive/how-to-start-a-small-lot-apparel-oem-even-for-the-faint-of-heart/", "level": "listing"}, "ckb200": {"t": "THE CKB（アパレルOEM 1カラー200点）", "url": "https://www.theckb.com/?p=26984", "level": "listing"}, "ecnomikata": {"t": "ECのミカタ（アパレルOEM）", "url": "https://ecnomikata.com/column/6971/", "level": "article"}, "jpcosme": {"t": "日本郵便「化粧品OEMの費用と最小ロット」", "url": "https://www.post.japanpost.jp/bizpost/column/sales_promotion22/cosmetics-oem/", "level": "article"}, "miyagi": {"t": "宮城県「みやぎOEM」事業者一覧", "url": "https://www.pref.miyagi.jp/site/miyagi_oem/jigyosha/index.html", "level": "official"}, "imitsubox": {"t": "アイミツ「小ロットの化粧箱」", "url": "https://imitsu.jp/list/printing/cosmetic-box-small-lot", "level": "listing"}, "nikoniko": {"t": "楽天 にこにこ雑貨「OEM」", "url": "https://www.rakuten.co.jp/nikonikozakka/contents/oem/", "level": "listing"}}, "usdjpy": 150, "retrieved": "2026-11-12"}</script><script>
+(function(){
+var D=JSON.parse(document.getElementById('eqd').textContent);
+var USDJPY=D.usdjpy;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function yen(n){return Math.round(n).toLocaleString('ja-JP')+'円'}
+function proc(id){for(var i=0;i<D.rows.length;i++)if(D.rows[i].code===id)return D.rows[i];return null}
+function num(r){
+  if(r.u==='none')return '';
+  var u=UNIT[r.u]||'';
+  if(r.lo===r.hi)return r.lo.toLocaleString('ja-JP')+u;
+  return r.lo.toLocaleString('ja-JP')+'〜'+r.hi.toLocaleString('ja-JP')+u;
+}
+var UNIT={"yen": "円", "usd": "ドル", "pcs": "個", "yen_cm3": "円/cm³", "none": ""},KIND={"init": "初期費用", "unit": "単価", "moq": "最低ロット", "min": "最低発注額", "fee": "費用", "note": "補足"},LEVEL={"official": "会社・公的機関の料金表", "article": "報道・記事", "listing": "掲載ページ・まとめサイト", "rough": "根拠の記載のない目安"};
+function calcOf(e,q){
+  var c=e.calc;if(!c)return null;
+  var lo=0,hi=0,parts=[];
+  if(c.init){lo+=c.init[0];hi+=c.init[1];parts.push(['初期費用',c.init[0],c.init[1],0]);}
+  if(c.fixed){lo+=c.fixed[0];hi+=c.fixed[1];parts.push(['数量によらない費用',c.fixed[0],c.fixed[1],0]);}
+  if(c.usd_fixed){var a=c.usd_fixed[0]*USDJPY,b=c.usd_fixed[1]*USDJPY;lo+=a;hi+=b;parts.push(['数量によらない費用（ドルの出典値×'+USDJPY+'円・計算）',a,b,0]);}
+  if(c.unit){lo+=c.unit[0]*q;hi+=c.unit[1]*q;parts.push(['単価 '+c.unit[0].toLocaleString('ja-JP')+'〜'+c.unit[1].toLocaleString('ja-JP')+'円 × '+q.toLocaleString('ja-JP')+'個（計算）',c.unit[0]*q,c.unit[1]*q,0]);}
+  if(c.tiers){var t=null,i;for(i=0;i<c.tiers.length;i++)if(c.tiers[i][0]<=q)t=c.tiers[i];var under=!t;if(!t)t=c.tiers[0];
+    lo+=t[1]*q;hi+=t[2]*q;parts.push(['単価（出典の「'+t[0].toLocaleString('ja-JP')+'個以上」の値 '+t[1].toLocaleString('ja-JP')+'〜'+t[2].toLocaleString('ja-JP')+'円）× '+q.toLocaleString('ja-JP')+'個（計算）'+(under?' ※入力の数量は出典の最小の数量より少ない':''),t[1]*q,t[2]*q,0]);}
+  return {lo:lo,hi:hi,parts:parts,qmin:c.qmin||0,qmax:c.qmax||0,assume:c.assume||''};
+}
+var root=document.getElementById('eq'),state={code:'',qty:100};
+function render(){
+  var h='';
+  h+='<div class="eqs"><b>1. 工程を選ぶ</b><div class="eqc">';
+  D.rows.forEach(function(e){h+='<button type="button" class="eqb'+(state.code===e.code?' on':'')+'" data-code="'+e.code+'">'+esc(e.name)+'</button>'});
+  h+='</div></div>';
+  if(state.code){
+    var e=proc(state.code);
+    h+='<div class="eqs"><b>2. 数量を入れる</b><p class="eqn">試作なら 1〜10、初回の量産ならその個数で。入れ直すとすぐ計算し直します。</p>';
+    h+='<label class="eql">数量（個）<input id="eqq" type="number" min="1" max="10000000" step="1" value="'+state.qty+'"></label></div>';
+    h+='<div class="eqs"><b>3. 目安の結果</b><div id="eqout"></div></div>';
+  }
+  root.innerHTML=h;
+  if(state.code)refresh();
+}
+function refresh(){
+  var e=proc(state.code),q=Math.max(1,Math.min(10000000,parseInt(state.qty,10)||1));
+  var out=document.getElementById('eqout'),h='';
+  var r=calcOf(e,q);
+  if(r){
+    h+='<div class="eqtotal"><span>合計の目安（'+q.toLocaleString('ja-JP')+'個・計算）</span><b>'+yen(r.lo)+(r.lo!==r.hi?' 〜 '+yen(r.hi):'')+'</b></div>';
+    h+='<ul class="eqparts">'+r.parts.map(function(p){return '<li><span>'+esc(p[0])+'</span><b>'+yen(p[1])+(p[1]!==p[2]?' 〜 '+yen(p[2]):'')+'</b></li>'}).join('')+'</ul>';
+    if(r.qmin&&q<r.qmin)h+='<p class="eqw">出典の数字は '+r.qmin.toLocaleString('ja-JP')+'個以上が前提です。それより少ない数量は工場の見積で確かめてください。</p>';
+    if(r.qmax&&q>r.qmax)h+='<p class="eqw">出典の数字は '+r.qmax.toLocaleString('ja-JP')+'個までが前提です。それより多い数量は工場の見積で確かめてください。</p>';
+    if(r.assume)h+='<p class="eqn">前提：'+esc(r.assume)+'</p>';
+    h+='<p class="eqn">合計は公開の数字の足し算・かけ算（計算）です。確定見積ではありません。工場の見積で必ず変わります。</p>';
+  }else{
+    h+='<p class="eqw">この工程は、公開相場の数字だけでは合計を計算できません（形・材料・仕様で大きく変わるため）。下の公開の数字を確かめて、工場の見積を取ってください。</p>';
+  }
+  h+='<h3>公開されている数字（出典つき・'+esc(D.retrieved)+'に確認）</h3>';
+  h+='<div class="eqtbl"><table><thead><tr><th>項目</th><th>公開の数字</th><th>出典</th></tr></thead><tbody>';
+  e.rows.forEach(function(x){
+    var s=x.s?D.src[x.s]:null;
+    h+='<tr><td><span class="eqk">'+esc(KIND[x.k]||x.k)+'</span>'+esc(x.t)+'</td><td class="eqnum">'+esc(num(x))+'</td>'
+      +'<td>'+(s?'<a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.t)+'</a><span class="eqlv">'+esc(LEVEL[s.level]||s.level)+'</span>':'—')+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  out.innerHTML=h;
+}
+root.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-code]');
+  if(b){state.code=b.getAttribute('data-code');render()}
+});
+root.addEventListener('input',function(e){
+  if(e.target.id==='eqq'){state.qty=e.target.value;refresh()}
+});
+var q=location.search.match(/[?&]p=([a-z_.]+)/);
+if(q&&proc(q[1]))state.code=q[1];
+render();
+window.__eq={calcOf:calcOf};
+})();
+</script></main>
+<footer><a href="/">トップ</a><a href="/guide/">ガイド</a><a href="/idea/">作例</a><a href="/factory/">工場をさがす</a><a href="/scope/">取り扱わない分野</a><a href="/terms/">利用規約</a><a href="/privacy/">プライバシーポリシー</a><a href="/privacy/#operator">運営者情報</a><a href="/partner/">工場・開発企業の方へ</a><span>© 2026 KATACHI</span></footer>
+<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u;try{u=new URL(a.getAttribute('href'),location.href)}catch(x){return}if(u.host!==location.host||u.pathname!=='/')return;var p=location.pathname,t=/^\/guide\//.test(p)?'guide':/^\/idea\//.test(p)?'idea':/^\/factory\//.test(p)?'factory':'other',c=a.closest('.cta'),pl=c?(c.getAttribute('data-place')||'end'):a.closest('header')?'header':a.closest('footer')?'footer':a.closest('.crumb')?'crumb':'text';try{gtag('event','site_cta',{page_type:t,place:pl,cat:u.searchParams.get('cat')||u.searchParams.get('idea')?'set':'none'})}catch(x){}})</script>
+</body></html>

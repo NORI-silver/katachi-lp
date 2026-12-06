@@ -13,6 +13,10 @@
 - [ガイド一覧](https://katachi.shiokonbu.com/guide/)
 - [工場をさがす（工程×都道府県）](https://katachi.shiokonbu.com/factory/)
 - [全文版（ガイドの本文）](https://katachi.shiokonbu.com/llms-full.txt)
+- [工場への依頼文をつくる](https://katachi.shiokonbu.com/tool/spec-builder/)
+- [見積の目安をその場で計算](https://katachi.shiokonbu.com/tool/estimate/)
+- [見積の比較表をつくる](https://katachi.shiokonbu.com/tool/quote-compare/)
+- [公開の依頼掲示板](https://katachi.shiokonbu.com/requests/)
 - [利用規約](https://katachi.shiokonbu.com/terms/)
 - [プライバシーポリシー・運営者情報](https://katachi.shiokonbu.com/privacy/)
 
