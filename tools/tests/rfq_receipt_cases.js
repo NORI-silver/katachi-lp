@@ -23,7 +23,7 @@ try{
   await p.waitForSelector('#mCq [data-cqu],#gRfq',{state:'attached'});
   for(let i=0;i<5&&await p.locator('#mCq [data-cqu]').count();i++){await p.locator('#mCq [data-cqu]').click();await p.waitForTimeout(250)}
   await p.waitForSelector('#gRfq');
-  assert.match(await p.locator('#gRfq').innerText(),/送信内容を確認する/);
+  assert.match(await p.locator('#gRfq').innerText(),/送信内容を確認する|まとめて依頼を確認/);
   await p.click('#gRfq');await p.waitForSelector('.qsum');
   assert.equal(await p.locator('#ov h2').first().innerText(),'送信内容の確認');
   assert.match(await p.locator('#rfTo').innerText(),/送り先/);

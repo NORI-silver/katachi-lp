@@ -1506,3 +1506,18 @@ T.update({
     "プレビュー：送信されていません": ("Preview: not sent", "预览：未发送"),
     "これは画面の見本です。依頼は送信されていません。": ("This is a preview. No request was sent.", "这是界面预览，尚未发送委托。"),
 })
+T.update({
+    "ほかのメーカーも選ぶ": ("Select more manufacturers", "选择其他制造商"),
+    "ほかの相談先も選ぶ": ("Select more design companies", "选择其他设计企业"),
+    "会社は複数選べます。同じ依頼をまとめて出して、返事を比べられます。": ("Select more than one company to submit the same request and compare their replies.", "可选择多家企业，一次提交相同的委托并比较回复。"),
+    "選んだ会社に同じ内容で見積を依頼できます。": ("Request a quote on the same terms from each selected company.", "可向选中的每家企业提交相同的询价。"),
+    "✓ 選択中。下のボタンから送信内容を確認できます。": ("✓ Selected. Use the button below to review the request.", "✓ 已选中，可点击下方按钮查看发送内容。"),
+    "一度に選べるのは8社までです。": ("Select up to 8 companies per request.", "每次最多可选择 8 家企业。"),
+    "社を選択中": (" selected", " 家已选中"),
+    "まとめて依頼を確認": ("Review requests", "确认批量委托"),
+    "依頼先を確認してください": ("Check the recipients", "请确认收件方"),
+    "と同じ名前の会社が複数あるため、その会社は送信先にできません。別の候補を選ぶか、会社選びを担当者に任せてください。": ("More than one company uses this name, so we cannot send to it. Select another company or ask KATACHI to choose.", "有多家企业使用相同名称，无法向这家企业发送。请选择其他企业，或由 KATACHI 选择。"),
+    "同意前は送らない": ("Not included without consent", "未经同意不发送"),
+    "海外の会社への送付に同意するか、国内の会社を選び直してください": ("Consent to sending to overseas companies or choose a domestic company", "请同意向海外企业发送，或重新选择国内企业"),
+    "社分の依頼をKATACHIが受け付けました。確認メールをご確認ください。": (" recipients included in your request. Please check your confirmation email.", " 家企业已包含在 KATACHI 收到的委托中，请查看确认邮件。"),
+})
