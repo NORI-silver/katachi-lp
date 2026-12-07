@@ -1296,6 +1296,11 @@ body::before{background:#fff}
 .qkatt .mfi{margin-top:4px}
 .qkatt .mfi input,.qkatt .mfi select{min-width:0}
 .qnote p{margin:0}
+.multi-intro{font-size:14px;line-height:1.55;margin:0 0 12px;color:var(--fg2)}
+#rfTo h4{display:block}
+#rfTo .rf-excluded{opacity:.76}
+#rfTo .rf-no{font-size:12px;color:var(--mute);display:block;margin-top:4px}
+#rfTo .list li{min-width:0;overflow-wrap:anywhere}
 .pend{display:inline-block;font-size:var(--t-xs);border-radius:4px;padding:2px 7px}
 .qto #rfTo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s4);align-items:center;border:0;padding:0;background:none}
 .qto #rfTo>:not(h4):not(.qreco){grid-column:1/-1}
@@ -3449,13 +3454,20 @@ const CAPN={};const fillCAPN=()=>{if(GDB&&GDB.names)GDB.caps.forEach((c,i)=>CAPN
 /* 企業DBにない、手で集めた会社（完成品メーカー・設計の相談先）も見積の送り先にできるように */
 function extraRow(n){for(const k of [...(typeof MAKERS!=='undefined'?MAKERS:[]),...(typeof DESIGNERS!=='undefined'?DESIGNERS:[])])for(const r of (k.rows||[]))if(r[0]===n)return r;return null}
 function gRfq(){
+  // Until the delivery system has site IDs, a display name shared by distinct
+  // records must not resolve to the first row by accident.
+  const names=[...new Set(S.gsel)];
+  const duplicate=names.find(n=>new Set((GDB?.c||[]).filter(r=>r[0]===n).map(r=>[r[1],r[2],r[3],r[4]].join('|'))).size>1);
+  if(duplicate){
+    sheet(`${head('Request for quote','依頼先を確認してください')}<p class="muted"><b translate="no">${esc(duplicate)}</b> <span>と同じ名前の会社が複数あるため、その会社は送信先にできません。別の候補を選ぶか、会社選びを担当者に任せてください。</span></p><button type="button" class="btn" data-x>会社の選択に戻る</button>`);return
+  }
   // 選択式でも、文章で書いたときと同じ見積依頼書（RFQ）にまとめる
   for(const n of S.gsel){if(D.companies[n])continue;const r=GDB.c.find(x=>x[0]===n)||extraRow(n);if(!r)continue;
     D.companies[n]={name:n,country:r[1],pref:r[2],city:r[3],web:r[4],summary:r[11],level:r[10],src:r[12],checked:r[13],terms:{},caps:[],solved:[],certs:[]}}
   const GS=S.src==='guided';const sum=GS?gSum():S.idea;
   D.scen.guided={idea:sum,summary:sum,per_requirement:[],teams:[],open_questions:[]};
   S.scen='guided';S.matched=GS?'guided':'text';S.idea=sum;S.assign={};
-  rfq(S.gsel.slice());
+  rfq(names);
   const set=(id,v)=>{const el=$('#'+id);if(el&&v)el.value=v};
   if(S.planPick&&!GS)set('f-plan',{one:'一社にまとめたい',combo:'工程ごとに組み合わせたい',both:'両方の見積で比べたい'}[S.planPick]);
   if(S.gf&&S.gf.to)set('f-to',S.gf.to);
@@ -3703,9 +3715,24 @@ function coCard(r,chipCodes){const[n,ct,pref,city,web,caps,proto,nodraw,ml,mat,l
     ${sum?`<p class="gsumtxt" translate="no">${esc(sum)}</p>`:''}
     <div class="glinks">${profA(r)}${web?`<a href="${esc(web)}" target="_blank" rel="noopener">公式サイト</a>`:''}${src&&src!==web?`<a href="${esc(src)}" target="_blank" rel="noopener">出典</a>`:''}${gmapA(r,'list')}</div></div></li>`}
 function bindPicks(rerender){
-  $$('[data-pick]').forEach(b=>b.onchange=()=>{const n=b.dataset.pick;S.autoPick=false;if(S.planPick){S.planPick='';$$('[data-plan-pick]').forEach(x=>{x.setAttribute('aria-pressed','false');x.classList.remove('pri')});$$('.pcard.on').forEach(x=>x.classList.remove('on'))}if(b.checked){if(S.gsel.length>=8){b.checked=false;return}S.gsel.push(n);S.gstep[n]=b.closest('[data-step]')?.dataset.step||S.gstep[n]}else S.gsel=S.gsel.filter(x=>x!==n);
-    b.closest('.gco').classList.toggle('on',b.checked);track('select_company',{source:S.src,selected:S.gsel.length});pickDock()})}
-function pickDock(){$('#dock').innerHTML=`<div class="dock gut"><div class="wrap"><div class="gdl"><b>${S.gsel.length?`${S.src==='text'&&S.dsOn&&(S.dsTo||'ds')==='ds'&&location.hash==='#co'?'設計の相談先 · ':S.planPick?PLAN_L[S.planPick]+' · ':''}${S.gsel.length}社 · 選択中`:'会社選びは担当者に任せる'}</b><small translate="${S.gsel.length?'no':'yes'}">${S.gsel.length?S.gsel.map(esc).join('、'):'候補から合いそうな会社を選んで打診します'}</small></div><span class="sp"></span><button class="btn pri" id="gRfq">${S.src==='text'&&location.hash==='#co'?'送信内容を確認する':'見積を依頼する'}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`;$('#gRfq').onclick=gRfq}
+  $$('input[data-pick]').forEach(b=>b.onchange=()=>toggleRfqChoice(b,b.dataset.pick,b.closest('[data-step]')?.dataset.step,'list'))
+}
+const RFQ_MAX=8;
+function rfqPickButtons(){return [...$$('input[data-pick],input[data-onepick],input[data-mk],input[data-dsn]')]}
+function rfqPickName(b){return b.dataset.pick||b.dataset.onepick||b.dataset.mk||b.dataset.dsn}
+function toggleRfqChoice(b,n,role,source){
+  if(source==='one'&&S.comboAS&&S.planPick==='combo'){S.gsel=S.gsel.filter(x=>/設計/.test(S.gstep[x]||''))}
+  if(b.checked&&!S.gsel.includes(n)&&S.gsel.length>=RFQ_MAX){b.checked=false;const msg=$('#multiPickHint');if(msg)msg.textContent=tx('一度に選べるのは8社までです。');return}
+  S.autoPick=false;S.planPick='';
+  if(b.checked){if(!S.gsel.includes(n))S.gsel.push(n);S.gstep[n]=role||S.gstep[n]||''}
+  else{S.gsel=S.gsel.filter(x=>x!==n);delete S.gstep[n]}
+  rfqPickButtons().forEach(q=>{q.checked=S.gsel.includes(rfqPickName(q));q.closest('.opt,.gco')?.classList.toggle('on',q.checked)});
+  $$('[data-plan-pick]').forEach(x=>{x.setAttribute('aria-pressed','false');x.classList.remove('pri')});
+  $$('.pcard.on').forEach(x=>x.classList.remove('on'));
+  track('select_company',{source:S.src,selected:S.gsel.length});pickDock();saveFlow();
+}
+function pickDock(){const n=S.gsel.length,sel=n>0;
+  $('#dock').innerHTML=`<div class="dock gut"><div class="wrap"><div class="gdl" aria-live="polite"><b>${sel?`<span translate="no">${fmt(n)}</span><span>社を選択中</span>`:'会社選びは担当者に任せる'}</b><small id="multiPickHint" translate="${sel?'no':'yes'}">${sel?S.gsel.map(esc).join('、'):'候補から合いそうな会社を選んで打診します'}</small></div><span class="sp"></span><button class="btn pri" id="gRfq">${n>1?'まとめて依頼を確認':S.src==='text'&&location.hash==='#co'?'送信内容を確認する':'見積を依頼する'}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`;$('#gRfq').onclick=gRfq}
 /* ---------- 料金・品質・納期で比べる（見積の前の目安） ----------
    点数や星は出さない。掲載情報・国の公開データ（gBizINFO）・所在地から分かる事実だけを、出典つきで並べる。
    材料は data/companies.json の列14（tools/company_signals.py）。根拠がない軸は「見積で確認」。並べ替えの点数は画面に出さない。 */
@@ -3936,7 +3963,7 @@ async function renderMatch(){
     /* 設計が要る内容は、送り先を「設計の相談先／作る工場／両方」から選ぶ（Nori 2026-11-15「選択できる方がいいね」）。最初は設計の相談先 */
     S.recSel=[...S.gsel];/* 精度テスト（match_eval）は、工場の★も含めた候補を採点する */
     const dsTo=DS?(S.dsTo||'ds'):'';
-    if(DS&&S.autoPick!==false){const isD=n=>S.gstep[n]==='設計（図面・3Dデータ）';if(dsTo==='ds'){const d=S.gsel.find(n=>/設計/.test(S.gstep[n]||''));if(d)S.gsel=[d]}else if(dsTo==='mk')S.gsel=S.gsel.filter(n=>!isD(n))}
+    if(DS&&S.autoPick!==false){const isD=n=>S.gstep[n]==='設計（図面・3Dデータ）';if(dsTo==='ds'){const d=S.gsel.find(n=>/設計/.test(S.gstep[n]||''));S.gsel=d?[d]:[]}else if(dsTo==='mk')S.gsel=S.gsel.filter(n=>!isD(n))}
     const toBar=DS?`<div class="dsto" role="group" aria-label="送り先">${[['ds','設計を相談'],['mk','工場に見積'],['both','両方']].map(([k,t])=>`<button type="button" data-dsto="${k}" aria-pressed="${dsTo===k}">${t}</button>`).join('')}</div>`:'';
     const imgL=A.concept?`<p class="toimg"><button type="button" class="glink" data-toimg>製品イメージ案（3D・寸法図）を見る・直す</button><small>任意</small></p>`:'';
     /* 画面2：左に会社の候補、右（スマホでは上）に「あなたの依頼」と「整理した条件」（2026-11-15 ChatGPTのデザイン案） */
@@ -3944,7 +3971,7 @@ async function renderMatch(){
     const side=`<aside class="coside">${head3}${S.files.length?`<div class="files rqf">${''}</div>`:''}${A.codes.length&&A.concept?condBox(A,DS):''}</aside>`;
     body=`${stepBar(2)}${blocked?notices+blockedNext(A):''}
     ${A.codes.length?`<div class="cohd"${cqW?' hidden':''}><h2 class="${cqW?'cohd2':'stepnow'}">${DS?{ds:'設計を相談する会社',mk:'見積を頼む工場',both:'設計と製作を頼む会社'}[dsTo]:MKv?'見積を頼むメーカー':'見積を頼む工場'}</h2><p class="cosub">${DS?'図面がない依頼なので、まず設計を頼める会社をおすすめしています。作る工場にも送れます。':'書いた内容に合う会社を、確かめられた情報の多い順に選んであります。'}</p></div><div class="colay${cqW?' cqon':''}"><div class="comain">${cqW}<div class="cqhold"${cqW?' hidden':''}>${S.dsFirst&&!DS?(MKv?'<p class="dsnone"><b>この品は、専門のメーカーが設計から作ります</b><span>図面だけを先に頼む必要はありません。下のメーカーに、そのまま相談してください。</span></p>':'<p class="dsnone"><b>この品は、作る会社が配合・処方から考えます</b><span>図面だけを先に頼む必要はありません。下のおすすめの会社に、そのまま相談してください。</span></p>'):''}
-      ${toBar}${DS?(dsTo==='mk'?recH:dsTo==='both'?dsH+recH:dsH):recH}
+      ${toBar}<p class="multi-intro">会社は複数選べます。同じ依頼をまとめて出して、返事を比べられます。</p>${DS?(dsTo==='mk'?recH:dsTo==='both'?dsH+recH:dsH):recH}
       ${qBar()}${imgL}<p class="coback"><button type="button" class="glink" data-stepgo="1">← 入力内容に戻る</button></p></div></div>${side}</div>`
     :blocked?side:`${side}<div class="empty" style="margin-top:16px"><b>文章から工程を読み取れませんでした</b>このまま見積を依頼すれば、担当者が内容を読んで工程と会社を探します。型が決まっているもの（部品・ノベルティ・袋物など）なら「選んで探す」が早いです。<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="mGuided">選んで探す</button></div></div>${(()=>{const ts=textSearch(S.idea);return ts.length?`<section class="mstep" data-step="文章に近い会社"><div class="mhead"><span class="mono mno">?</span><h2>文章の言葉が会社の説明に出てくる会社</h2><span class="muted">${fmt(ts.length)}社</span></div><p class="muted" style="margin:0 0 12px;font-size:13px">工程は読み取れませんでしたが、書いた言葉が社名や説明に含まれる会社です。参考にしてください。</p><ol class="glist">${ts.slice(0,10).map(r=>coCard(r,[])).join('')}</ol></section>`:''})()}`}`;
   }
@@ -3955,13 +3982,11 @@ async function renderMatch(){
   if(st===3){$$('[data-q3]').forEach(b=>b.onclick=()=>{S.qty=b.dataset.q3;S.qn=0;track('select_quantity',{quantity:S.qty,place:'companies'});S.gmore={};renderMatch()});
     const qn=$('#qN');if(qn)qn.onchange=()=>{const n=Math.max(0,Math.round(+qn.value||0));S.qn=n;if(n)S.qty=n<=10?'proto':n<=500?'small':'mass';track('select_quantity',{quantity:S.qty,place:'companies',typed:!!n});S.gmore={};renderMatch()};
     $$('[data-qf]').forEach(b=>b.onclick=()=>{S.gf.proto=!S.gf.proto;track('filter_company',{filter:'proto',source:'text'});S.gmore={};renderMatch()});
-    $$('[data-onepick]').forEach(b=>b.onchange=()=>{S.onePick={k:ideaBase(),n:b.dataset.onepick};S.autoPick=true;S.planPick='';track('swap_company',{source:'one'});
-      const y=b.closest('.opt').getBoundingClientRect().top;renderMatch().then(()=>{const d=$('.onel .opt');if(d)window.scrollBy(0,d.getBoundingClientRect().top-y)})});
+    $$('[data-onepick]').forEach(b=>b.onchange=()=>toggleRfqChoice(b,b.dataset.onepick,'まとめて依頼','one'));
     $$('[data-swap]').forEach(b=>b.onchange=()=>{const c=b.dataset.swap;S.stepPick=S.stepPick||{k:'',m:{}};S.stepPick.m[c]=b.dataset.swapn;if(!(S.comboAS&&S.planPick==='combo'&&S.autoPick===false))S.autoPick=true;S.folds['pc_'+c]=false;track('swap_company',{source:'compare'});
       const y=b.closest('.stp').getBoundingClientRect().top;renderMatch().then(()=>{const d=$(`.stp[data-pc="${CSS.escape(c)}"]`);if(d)window.scrollBy(0,d.getBoundingClientRect().top-y)})});
     $$('.pcmp').forEach(d=>d.ontoggle=()=>{S.folds['pc_'+d.dataset.pc]=d.open;if(d.open)track('fold_open',{fold:'compare'})});
-    $$('[data-mk]').forEach(b=>b.onchange=()=>{S.mkPick={k:ideaBase(),n:b.dataset.mk};S.autoPick=true;S.folds.pc_mk=false;track('swap_company',{source:'maker'});
-      const y=b.closest('.stp').getBoundingClientRect().top;renderMatch().then(()=>{const d=$('.mkr .stp');if(d)window.scrollBy(0,d.getBoundingClientRect().top-y)})});
+    $$('[data-mk]').forEach(b=>b.onchange=()=>toggleRfqChoice(b,b.dataset.mk,'完成品（設計から完成まで）','maker'));
     $$('[data-mkoff]').forEach(b=>b.onclick=()=>{S.mkView=ideaBase();S.autoPick=true;track('choose_plan',{plan:'combo_from_maker'});renderMatch().then(()=>{const d=$('#mPlans');d&&d.scrollIntoView({block:'start'});window.scrollBy(0,-80)})});
     $$('[data-mkon]').forEach(b=>b.onclick=()=>{S.mkView='';S.autoPick=true;track('choose_plan',{plan:'maker'});renderMatch().then(()=>{const d=$('#mPlans');d&&d.scrollIntoView({block:'start'});window.scrollBy(0,-80)})});
     $$('details.alts').forEach(d=>d.ontoggle=()=>{S.folds['pc_'+d.dataset.pc]=d.open;if(d.open)track('fold_open',{fold:'compare'})});
@@ -3970,8 +3995,8 @@ async function renderMatch(){
     $$('[data-toimg]').forEach(b=>b.onclick=()=>{track('open_image',{});location.hash='match'});
     /* 設計の相談先：種類を変える・会社を変える。探す場所のリンクは押したことだけ記録する（中身は送らない） */
     const dsKeep=sel=>{const el=$(sel);const y=el?el.getBoundingClientRect().top:0;renderMatch().then(()=>{const d=$(sel);if(d)window.scrollBy(0,d.getBoundingClientRect().top-y)})};
-    $$('[data-dst]').forEach(b=>b.onclick=()=>{const k=b.dataset.dst;S.dsPick={k:ideaBase(),t:k,n:''};S.autoPick=true;S.folds.pc_ds=false;track('design_type',{type:k,rec:b.textContent.includes('★')});dsKeep('#mDesign')});
-    $$('[data-dsn]').forEach(b=>b.onchange=()=>{const cur=$('[data-dst][aria-pressed=true]');S.dsPick={k:ideaBase(),t:cur?cur.dataset.dst:'',n:b.dataset.dsn};S.autoPick=true;S.folds.pc_ds=false;track('swap_company',{source:'design'});dsKeep('#mDesign')});
+    $$('[data-dst]').forEach(b=>b.onclick=()=>{const k=b.dataset.dst;S.dsPick={k:ideaBase(),t:k,n:''};S.folds.pc_ds=false;track('design_type',{type:k,rec:b.textContent.includes('★')});dsKeep('#mDesign')});
+    $$('[data-dsn]').forEach(b=>b.onchange=()=>toggleRfqChoice(b,b.dataset.dsn,'設計（図面・3Dデータ）','design'));
     $$('[data-dslink]').forEach(a=>a.onclick=()=>{const cur=$('[data-dst][aria-pressed=true]');track('design_link',{type:cur?cur.dataset.dst:''})});
     $$('[data-dsweb]').forEach(a=>a.onclick=e=>{e.stopPropagation();track('design_site',{})});
     $$('[data-recself]').forEach(b=>b.onclick=()=>{S.autoPick=false;S.gsel=[];S.gstep={};S.planPick='';track('choose_plan',{plan:'staff'});renderMatch()});
@@ -4114,7 +4139,7 @@ function makersFor(A){const t=denyStrip(S.idea)+' '+(S.files||[]).map(f=>f.name)
   return null}
 function makerBox(MK){const key=ideaBase();const def=MK.rows[0];const r=(S.mkPick&&S.mkPick.k===key&&MK.rows.find(x=>x[0]===S.mkPick.n))||def;S.whoN=1;
   if(S.autoPick!==false){S.gsel=[r[0]];S.gstep={[r[0]]:'完成品（設計から完成まで）'};S.planPick='maker'}
-  const opt=x=>{const on=x[0]===r[0],rec=x[0]===def[0];return `<label class="opt ${on?'on':''}"><input type="radio" name="mk" data-mk="${esc(x[0])}" ${on?'checked':''}>
+  const opt=x=>{const on=S.gsel.includes(x[0]),rec=x[0]===def[0];return `<label class="opt ${on?'on':''}"><input type="checkbox" data-mk="${esc(x[0])}" ${on?'checked':''}>
     <span class="ob"><span class="on1">${on?'<i class="cdot"></i>':''}<b translate="no">${esc(x[0])}</b>${rec?'<span class="rk">★ おすすめ</span>':''}</span>
     <small class="ry">${esc(x[11]||'')}</small><span class="om">${esc(x[1]==='JP'?((x[2]||'国内')+(x[3]?' '+x[3]:'')):(CTRY[x[1]]||x[1]))} · <span>${MKLV[x[10]]||'要確認'}</span>${(l=>l?` · <span>最小ロット</span> <span${l.raw?' translate="no"':''}>${esc(l.v)}</span>`:'')(FCF.lot[1](x))}${x[6]?' · <span>試作に対応</span>':''}</span>${fcMini(x,(S.anal||{}).codes)}${on?gmapA(x,'maker'):''}</span></label>`};
   const alt=MK.rows.filter(x=>x[0]!==r[0]);
@@ -4122,9 +4147,9 @@ function makerBox(MK){const key=ideaBase();const def=MK.rows[0];const r=(S.mkPic
     <p class="why"><span>${esc(MK.name)}</span><span>は、</span><span>${esc(MK.why)}</span>${(x=>x&&['fill','proto'].includes(x.id)?`<span>${RL_WHY[x.id]}</span>`:'')(S.lastRL)}</p>
     <p class="rwin"><span class="rwl">窓口</span><b translate="no">${esc(r[0])}</b><span>（設計から完成まで受け持ちます。部品や一部の加工は、この会社が外から手配することがあります）</span></p>
     <ol class="stps"><li class="stp" style="--c:${COCOL[0]}"><div class="sth"><b>設計から完成まで、1社で</b>${alt.length?`<small><span>候補</span> <span>${fmt(MK.rows.length)}社</span></small>`:''}</div>${opt(r)}
-    ${alt.length?`<details class="alts" data-pc="mk" ${S.folds.pc_mk?'open':''}><summary><span>ほかのメーカーから選ぶ</span> <span>${fmt(alt.length)}社</span></summary><div class="altl">${alt.map(opt).join('')}</div></details>`:''}</li></ol>
+    ${alt.length?`<details class="alts" data-pc="mk" ${S.folds.pc_mk?'open':''}><summary><span>ほかのメーカーも選ぶ</span> <span>${fmt(alt.length)}社</span></summary><div class="altl">${alt.map(opt).join('')}</div></details>`:''}</li></ol>
     <p class="whon" style="margin-top:8px">${esc(MK.note)}</p>
-    <div class="qrow"><span class="rsel">✓ 選択中。下の「見積を依頼する」で送れます</span></div>
+    <div class="qrow"><span class="rsel">選んだ会社に同じ内容で見積を依頼できます。</span></div>
     <div class="qrow"><button type="button" class="glink" data-mkoff>部品から作る案（工程ごとに会社を組み合わせる）を見る</button><button type="button" class="glink" data-recself>会社選びを担当者に任せる</button></div></section>`}
 /* 「完成させるには誰と誰に頼むか」と、パーツ（工程）ごとの比較（Nori 2026-11-13「全部完成させるのに誰と誰にたのまないといけないかをわかるように。各パーツごとに比較する会社もまとめて」）。
    工程ごとに、おすすめの会社1社＋比べる候補2社。「この会社にする」で工程ごとに入れ替えられる（S.stepPick） */
@@ -4180,7 +4205,7 @@ function whoBox(AS,qmax){const by=new Map();for(const a of AS){if(!a.r)continue;
 function oneOpt(r,on,rec,codes,qmax,name){const lot=FCF.lot[1](r);
   const why=['すべての工程を1社で受けられる',...recWhy(r,qmax,0).filter(t=>t!=='候補の中で、確かめられた情報がいちばん多い')].slice(0,3);
   const lvt=r[10]==='pub'?'公式サイト等で確認':r[10]==='gov'?'国の登録情報のみ':'要確認';
-  return `<label class="opt one ${on?'on':''}" style="--c:${COCOL[0]}"><input type="radio" name="${name}" data-onepick="${esc(r[0])}" ${on?'checked':''}>
+  return `<label class="opt one ${on?'on':''}" style="--c:${COCOL[0]}"><input type="checkbox" name="${name}" data-onepick="${esc(r[0])}" ${on?'checked':''}>
     <span class="ob"><span class="on1">${on?'<i class="cdot"></i>':''}<b translate="no">${esc(r[0])}</b>${rec?'<span class="rk">★ おすすめ</span>':''}</span>
     <small class="ry"><span>理由：</span>${why.map(t=>`<span>${t}</span>`).join('・')}</small>
     <span class="om"><span>${esc(r[1]==='JP'?[r[2],r[3]].filter(Boolean).join(' ')||'国内':(CTRY[r[1]]||r[1]))}</span> · <span>${lvt}</span>${lot?` · <span>最小ロット</span> <span${lot.raw?' translate="no"':''}>${esc(lot.v)}</span>`:''}${r[6]?' · <span>試作に対応</span>':''}${r[7]?' · <span>図面なしで相談</span>':''}</span>
@@ -4194,13 +4219,12 @@ function oneBox(R3,secs,qmax){const P=R3.P,codes=secs.map(s=>s.c),top=P.top,rec=
   if(comboOn){S.gsel=[];S.gstep={};for(const a of AS){if(!a.r)continue;const n=a.r[0];if(S.gsel.includes(n)){S.gstep[n]+='・'+a.name;continue}if(S.gsel.length>=8)continue;S.gsel.push(n);S.gstep[n]=a.name}}
   else if(S.autoPick!==false){S.gsel=[top[0]];S.gstep={[top[0]]:'まとめて依頼'};S.planPick='one'}
   S.whoN=comboOn?S.gsel.length:1;
-  const onSel=!comboOn&&S.gsel.length===1&&S.gsel[0]===top[0];
   const list=[top,...P.ones.filter(r=>r[0]!==top[0])];
   return `<section class="rec" id="mPlans"><span class="rtag">★ おすすめ</span><h3>${R3.title}</h3><p class="why">${R3.why}</p>
     <p class="rwin"><span class="rwl">窓口</span><b translate="no">${esc(top[0])}</b><span>（この会社が完成まで受け持ちます。部品や一部の加工は、この会社が外から手配することがあります）</span></p>${rlAsk(R3.RL)}
     <div class="sth onehd"><b>1社で全部を請け負える会社</b><small><span>${fmt(list.length)}社</span></small></div>
-    <div class="onel">${list.map(r=>oneOpt(r,!comboOn&&r[0]===top[0],r[0]===rec[0],codes,qmax,'onepick')).join('')}</div>
-    <div class="qrow">${onSel?'<span class="rsel">✓ 選択中。下の「見積を依頼する」で送れます</span>':'<button type="button" class="btn sm pri" data-plan-pick="rec">一社案に戻す</button>'}</div>
+    <div class="onel">${list.map(r=>oneOpt(r,!comboOn&&S.gsel.includes(r[0]),r[0]===rec[0],codes,qmax,'onepick')).join('')}</div>
+    <div class="qrow">${!comboOn?'<span class="rsel">選んだ会社に同じ内容で見積を依頼できます。</span>':'<button type="button" class="btn sm pri" data-plan-pick="rec">一社案に戻す</button>'}</div>
     <details class="opt2" data-fold="combo2" ${S.folds.combo2||comboOn?'open':''}><summary><b>セカンドオプション：パーツ（工程）ごとに別の会社に頼む</b><small>工程ごとに得意な会社を選ぶ案です。会社間の受け渡しと日程の調整が増えます。</small></summary>
       ${who}
       <div class="qrow">${comboOn?'<span class="rsel">✓ この組み合わせを選択中</span>':'<button type="button" class="btn sm" data-plan-pick="combo">この組み合わせで見積を頼む</button>'}</div></details>
@@ -4216,7 +4240,7 @@ function recBox(R3,secs,qmax){S.whoN=0;S.comboAS=null;if(!R3||!R3.rows.length)re
   return `<section class="rec" id="mPlans"><span class="rtag">★ おすすめ</span><h3>${R3.title}</h3><p class="why">${R3.why}</p>${win}${rlAsk(R3.RL)}
     ${AS?whoBox(AS,qmax)+(R3.rows.length>8?`<p class="whon" style="margin-top:8px"><span>見積の依頼は、上から8社に送ります。残りの</span><span translate="no"> ${R3.rows.length-8} </span><span>社の工程は、担当者が手配します。</span></p>`:''):(()=>{const li=x=>`<li><span class="rs">${esc(x.step)}</span><b translate="no">${esc(x.r[0])}</b>${tBadges(x.r,qmax)}${gmapA(x.r,'recommend')}</li>`;const N=4;
       return `<ul class="rcos">${R3.rows.slice(0,N).map(li).join('')}</ul>${R3.rows.length>N?`<details class="rmore"><summary>ほかの工程の会社も見る</summary><ul class="rcos">${R3.rows.slice(N).map(li).join('')}</ul></details>`:''}`})()}
-    <div class="qrow">${picked?'<span class="rsel">✓ 選択中。下の「見積を依頼する」で送れます</span>':'<button type="button" class="btn sm pri" data-plan-pick="rec">おすすめに戻す</button>'}</div>
+    <div class="qrow">${picked?'<span class="rsel">✓ 選択中。下のボタンから送信内容を確認できます。</span>':'<button type="button" class="btn sm pri" data-plan-pick="rec">おすすめに戻す</button>'}</div>
     <div class="qrow"><button type="button" class="glink" data-recself>自分で選ばず、会社選びを担当者に任せる</button></div></section>`}
 /* ---------- 設計の相談先（tools/designers.py）----------
    Nori 2026-11-14「設計を相談先もkatachiに入れましょう。ユーザの内容によってどこに相談したらいいかをレコメンドするようにして」。
@@ -4295,7 +4319,7 @@ function dsBox(DS){const key=ideaBase();const sel=S.dsPick&&S.dsPick.k===key?S.d
   const r=T.list.length?((sel&&sel.n&&T.list.find(x=>x[0]===sel.n))||T.list[0]):null;
   /* 見積の送り先：設計を頼む会社を先頭に足す（ココナラ・公的窓口などの「探す場所」は送り先にしない） */
   if(r&&S.autoPick!==false){S.gsel=[r[0],...S.gsel.filter(n=>n!==r[0])].slice(0,8);S.gstep[r[0]]=S.gstep[r[0]]&&S.gstep[r[0]]!=='設計（図面・3Dデータ）'?'設計（図面・3Dデータ）・'+S.gstep[r[0]]:'設計（図面・3Dデータ）'}
-  const opt=x=>{const on=r&&x[0]===r[0],rc=x[0]===T.list[0][0];return `<label class="opt ${on?'on':''}"><input type="radio" name="dsn" data-dsn="${esc(x[0])}" ${on?'checked':''}>
+  const opt=x=>{const on=S.gsel.includes(x[0])&&/設計/.test(S.gstep[x[0]]||''),rc=x[0]===T.list[0][0];return `<label class="opt ${on?'on':''}"><input type="checkbox" data-dsn="${esc(x[0])}" ${on?'checked':''}>
     <span class="ob"><span class="on1">${on?'<i class="cdot"></i>':''}<b translate="no">${esc(x[0])}</b>${rc?'<span class="rk">★ おすすめ</span>':''}</span>
     ${scBar(dsScope(x,T))}<small class="ry">${esc(x[11]||'')}</small><span class="om">${esc(x[2]?(x[2]+(x[3]?' '+x[3]:'')):'国内')} · <span>${x[10]==='unk'&&!(x[14]||{}).ds?MKLV.unk:DS_LV[x[10]]||'要確認'}</span>${x[4]?` · <a href="${esc(x[4])}" target="_blank" rel="noopener" data-dsweb>公式サイト ↗</a>`:''}</span></span></label>`};
   const alt=r?T.list.filter(x=>x[0]!==r[0]):[];
@@ -4304,7 +4328,7 @@ function dsBox(DS){const key=ideaBase();const sel=S.dsPick&&S.dsPick.k===key?S.d
     <p class="why"><span>${esc(T===rec?DS.why:T.good)}</span></p>
     <div class="dst" role="group" aria-label="相談先の種類">${DS.T.map(x=>`<button type="button" data-dst="${x.k}" aria-pressed="${x.k===T.k}"><span>${x.k===rec.k?'<span>★</span> ':''}<span>${esc(x.short)}</span></span><small class="dsr">${(DS_SC[x.scope]||DS_SC.design)[0]}</small></button>`).join('')}</div>
     <p class="dsg1"><b>${esc(T.name)}</b>${r?'':scBar(T.scope)}<small><span>設計で受け取るもの：</span><span>${esc(T.gets)}</span></small></p>
-    ${r?`<div class="dsco">${opt(r)}${alt.length?`<details class="alts" data-pc="ds" ${S.folds.pc_ds?'open':''}><summary><span>ほかの候補から選ぶ</span> <span>${fmt(alt.length)}社</span></summary><div class="altl">${alt.map(opt).join('')}</div></details>`:''}</div>`:''}
+    ${r?`<div class="dsco">${opt(r)}${alt.length?`<details class="alts" data-pc="ds" ${S.folds.pc_ds?'open':''}><summary><span>ほかの相談先も選ぶ</span> <span>${fmt(alt.length)}社</span></summary><div class="altl">${alt.map(opt).join('')}</div></details>`:''}</div>`:''}
     ${links?`<ul class="dsl">${links}</ul>`:''}
     ${DS.f.inst&&T.k!=='inst'&&DS.T.some(x=>x.k==='inst')?'<p class="whon" style="margin:0"><span>設置・取り付けの工事が要る物は、2番目の「工事もする会社」から工事も受ける会社を選べます。</span></p>':''}
     <p class="whon" style="margin:0">${r?'<span>選んだ会社には、見積の依頼で設計もあわせて頼みます。</span>':'<span>ここで作った図面・3Dデータは、見積の依頼にそのまま付けられます。</span>'}<span>${T.k==='fab'?'この工場にそのまま作ってもらうこともできます。':T.k==='inst'?'この会社にそのまま作って取り付けてもらうこともできます。':'図面ができたら、下の会社が作ります。'}</span></p></section>
@@ -4892,6 +4916,7 @@ function drawGo(name){const fn=S.files.map(f=>f.name).join('、');
   D.scen.guided={idea:S.idea,summary:S.idea,per_requirement:[],teams:[],open_questions:[]};S.scen='guided';S.matched='text';S.assign={};
   track('draw_start',{files:S.files.length,named:name?1:0});rfq([])}
 function rfq(names){
+  names=[...new Set(names)];
   track('open_inquiry',{type:'rfq',companies:names.length,overseas:names.filter(n=>abroad(D.companies[n])).length});
   const r=R();const qty=(S.scen==='guided'&&S.src==='guided'&&S.g.qty?S.g.qty:(S.src!=='guided'&&S.qn>0?S.qn+'個':{proto:'試作 1〜10個',small:'小ロット 〜500個',mass:'量産 500個〜'}[S.qty]))||'';
   const G=S.scen==='guided';
@@ -4905,7 +4930,7 @@ function rfq(names){
       <label class="chk"><input type="checkbox" id="f-agree"><span>${TERMS_URL?`<a href="${TERMS_URL}" target="_blank" rel="noopener">利用規約</a>と<a href="${PRIVACY_URL}" target="_blank" rel="noopener">プライバシーポリシー</a>`:'利用規約とプライバシーポリシー'}に同意します<span class="req">必須</span></span></label>
       ${names.some(n=>abroad(D.companies[n]))?`<label class="chk"><input type="checkbox" id="f-abroad-ok"><span>海外の会社（${[...new Set(names.filter(n=>abroad(D.companies[n])).map(n=>CTRY[D.companies[n].country]||D.companies[n].country))].join('、')}）に依頼内容を渡すことに同意します<small>国外の会社に渡すときは、担当者が送る前にもう一度確認します。同意しない場合は、海外の会社には送りません。</small></span></label>`:''}
       <div class="ferr" id="rfErr" role="alert"></div>
-      <div class="blk" id="rfTo"><h4>送り先 · ${names.length}社</h4>${names.length?'':'<p class="muted" style="margin:0;font-size:13px">会社は選ばれていません。担当者が候補から合いそうな会社を選んで打診します。</p>'}<ul class="list">${names.map(n=>`<li data-co="${esc(n)}"><span style="display:flex;gap:10px;align-items:center">${avatar(n)}<span style="flex:1;min-width:0"><b style="font-weight:600">${esc(n)}</b><span class="s" style="display:block">${esc(roles(n))}</span></span><span class="chip">${esc(dlvLang(D.companies[n]))}</span></span></li>`).join('')}</ul></div>
+      <div class="blk" id="rfTo"><h4><span>送り先</span> · <span id="rfToCount" translate="no">${names.length}</span><span>社</span></h4>${names.length?'':'<p class="muted" style="margin:0;font-size:13px">会社は選ばれていません。担当者が候補から合いそうな会社を選んで打診します。</p>'}<ul class="list">${names.map(n=>`<li data-co="${esc(n)}"><span style="display:flex;gap:10px;align-items:center">${avatar(n)}<span style="flex:1;min-width:0"><b style="font-weight:600">${esc(n)}</b><span class="s" style="display:block">${esc(roles(n))}</span></span><span class="chip">${esc(dlvLang(D.companies[n]))}</span></span></li>`).join('')}</ul></div>
       <div class="blk" id="rfLang"><h4>届ける言語</h4><p class="muted" style="margin:0;font-size:13px">海外の会社には、依頼書を相手の言語に翻訳して届けます。返事はあなたの言語に翻訳して表示します。</p>
         ${window.claude?'<div><button type="button" class="btn sm" id="trPrev">翻訳を見る</button></div>':''}<div id="trOut" style="display:grid;gap:8px"></div></div>
       <div id="mlBox"></div>
@@ -4913,7 +4938,10 @@ function rfq(names){
       <button class="btn pri" type="submit" style="height:48px">${QK?(design?'この内容で相談を送る':'この内容で送る'):'この内容で依頼する'}</button>
     </form>`);
   renderMedia();fsFormFill();{const F=fsNow(),ok=v=>v&&v.v&&CORE_OKL.includes(v.lv);if(F){if(ok(F.V.size)&&!$('#f-size').value)$('#f-size').value=F.V.size.v;if(ok(F.V.due)&&!$('#f-due').value)$('#f-due').value=F.V.due.v;if(ok(F.V.mat)&&$('#f-matl')&&!$('#f-matl').value)$('#f-matl').value=F.V.mat.v;const df=fsAns().dueflex,dv=df&&df.v?[].concat(df.v)[0]:(ok(F.V.dueflex)?F.V.dueflex.v:'');if(dv&&$('#f-fix')&&FLEX.includes(dv))$('#f-fix').value=dv}}renderReady();$('#f-fix')&&$('#f-fix').addEventListener('change',e=>{const fa=fsAns();if(e.target.value)fa.dueflex={v:[e.target.value]};else delete fa.dueflex;fsSave()});$('#rf').addEventListener('input',renderReady);$('#rf').addEventListener('change',e=>{const el=e.target.closest('[id^="fs-"]');if(el){fsFormSave(el);track('rfq_fs_answer',{item:el.id.slice(3)})}});
-  mineRfFill();rfqWizard();mailOffer(names,()=>rfqVals(r,qty));
+  mineRfFill();rfqWizard();
+  const consent=$('#f-abroad-ok'),syncTo=()=>{const allowed=!!consent?.checked,shown=names.filter(n=>allowed||!abroad(D.companies[n]));$('#rfToCount').textContent=shown.length;$$('#rfTo li[data-co]').forEach(li=>{const skip=!shown.includes(li.dataset.co);li.classList.toggle('rf-excluded',skip);let mark=li.querySelector('.rf-no');if(skip&&!mark){mark=document.createElement('span');mark.className='rf-no';mark.textContent='同意前は送らない';li.appendChild(mark)}else if(!skip&&mark)mark.remove()})};
+  if(consent){$('#rfTo').appendChild(consent.closest('label'));consent.addEventListener('change',syncTo);syncTo()}
+  mailOffer(names,()=>rfqVals(r,qty));
   $('#trPrev')&&($('#trPrev').onclick=async()=>{track('translate_preview',{});
     const langs=[...new Set(names.map(n=>dlvLang(D.companies[n])))];const out=$('#trOut');
     const want=langs.filter(l=>l!==({ja:'日本語',en:'英語',zh:'中国語'})[window.KATACHI_LANG()]);
@@ -4931,6 +4959,7 @@ function rfq(names){
     const K=rfqCoreKeys(),cok=rfqCoreOk();const miss=QK?[['f-mail','メールアドレス']].filter(([id])=>{const el=$('#'+id),bad=!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(el.value.trim());el.classList.toggle('bad',bad);return bad}):[['f-sum','製品の概要'],['f-qty','段階と数量'],...(K.mat?[['fs-'+K.mat.k,'材料',cok.mat]]:[]),['f-size','大きさ・形',cok.size],...(K.fin?[['fs-'+K.fin.k,'仕上げ',cok.fin]]:[]),['f-due','希望の時期'],['f-fix','時期の幅'],['f-mail','メールアドレス']].filter(([id,,ok])=>{const el=$('#'+id);if(!el)return false;const bad=!ok&&(el.classList.contains('cks')?!el.querySelector('input:checked'):!el.value.trim()||(id==='f-mail'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(el.value.trim())));el.classList.toggle('bad',bad);return bad});
     if(QK&&!$('#f-sum').value.trim())miss.unshift(['f-sum','依頼内容']);
     if(QK&&!$('#rf').dataset.who){miss.unshift(['f-who','法人か個人か']);$('#qkWho')&&$('#qkWho').classList.add('bad')}
+    if(names.length&&names.every(n=>abroad(D.companies[n]))&&!$('#f-abroad-ok')?.checked)miss.push(['f-abroad-ok','海外の会社への送付に同意するか、国内の会社を選び直してください']);
     if(!$('#f-agree').checked)miss.push(['f-agree','利用規約とプライバシーポリシーへの同意']);
     if(miss.length){miss.forEach(([id])=>{const d=$('#'+id).closest('details');if(d)d.open=true});$('#rfErr').innerHTML='<span>入力してください</span>: '+miss.map(m=>'<span>'+m[1]+'</span>').join(', ');(miss[0][0]==='f-who'&&QK?$('#qkWho button'):$('#'+miss[0][0]))?.focus();track('form_error',{reason:'rfq_required',fields:miss.length});return}
     const all=RFQ(r,qty).flatMap(g=>g[1]).filter(f=>f[3]!=='req');
@@ -4947,19 +4976,20 @@ function rfq(names){
       $('#rfErr').textContent=receipt.retry?'受け付けられませんでした。入力は残っています。時間をおいてもう一度お試しください。':'受付を確認できませんでした。二重送信を防ぐため、まず確認メールが届いていないかご確認ください。';
       $('#rfErr').scrollIntoView({block:'center'});track('form_error',{reason:receipt.retry?'send_failed':'receipt_unconfirmed'});return
     }
-    if(ok)mineSent(team.filter(t=>abroadOk||!abroad(D.companies[t.company])).map(t=>({n:t.company,role:t.step})),rfqVals(r,qty));
+    const submitted=team.filter(t=>abroadOk||!abroad(D.companies[t.company]));
+    if(ok)mineSent(submitted.map(t=>({n:t.company,role:t.step})),rfqVals(r,qty));
     track('generate_lead',{type:'rfq',sent:ok,requester:$('#f-who').selectedIndex?'individual':'company',companies:names.length,quantity:S.qty,files:S.files.length,material:$('#f-mat').selectedIndex,optional_filled:rfqVals(r,qty).length,optional_total:all.length,nda:$('#f-nda').selectedIndex,overseas_ok:$('#f-abr').selectedIndex===0});
     const ml=mailPick(abroadOk)||[];if(ok&&ml.length)track('mail_request',{companies:ml.length,of:names.length});
     const upr=ok&&upKey?await uploadWithUI(upKey,ups,{confirmed:true}).catch(()=>({okN:0,bad:ups.list.map(f=>f.name)})):null;
-    showRfqReceipt(receipt,design,ok?upNote(upr,ups):'');
+    showRfqReceipt(receipt,design,ok?upNote(upr,ups):'',new Set(submitted.map(t=>t.company)).size);
   };
 }
-function showRfqReceipt(receipt,design,attachmentNote){
+function showRfqReceipt(receipt,design,attachmentNote,companies=0){
   const sh=$('#ov .sheet');if(!sh)return;
   const id=receipt.id, title=id?(design?'ご相談ありがとうございます':'ご依頼ありがとうございます'):'プレビュー：送信されていません';
   delete sh.dataset.sending;sh.dataset.receipt='1';sh.classList.remove('qkon','wzon');sh.classList.add('qdone');sh.setAttribute('aria-labelledby','rfqReceiptTitle');
   sh.innerHTML=`<section class="qreceipt">${id?'<span class="qcheck" aria-hidden="true">✓</span>':''}<h2 tabindex="-1" id="rfqReceiptTitle">${title}</h2>
-    ${id?`<p>依頼を受け付けました。確認メールをご確認ください。</p><p><b>受付番号</b> <span class="mono" translate="no">${esc(id)}</span></p><p class="muted">会社からの返事はメールでお知らせします。まだ発注は確定していません。</p>`:'<p>これは画面の見本です。依頼は送信されていません。</p>'}
+    ${id?`<p>${companies>1?`<span translate="no">${fmt(companies)}</span><span>社分の依頼をKATACHIが受け付けました。確認メールをご確認ください。</span>`:'依頼を受け付けました。確認メールをご確認ください。'}</p><p><b>受付番号</b> <span class="mono" translate="no">${esc(id)}</span></p><p class="muted">会社からの返事はメールでお知らせします。まだ発注は確定していません。</p>`:'<p>これは画面の見本です。依頼は送信されていません。</p>'}
     ${attachmentNote}<button type="button" class="btn" id="rfqReceiptHome">トップへ戻る</button></section>`;
   sh.scrollTop=0;$('#rfqReceiptTitle').focus({preventScroll:true});
   $('#rfqReceiptHome').onclick=()=>{closeSheet(true);location.hash='home';window.scrollTo(0,0)};
