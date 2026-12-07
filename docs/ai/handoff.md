@@ -2,6 +2,7 @@
 
 どのAI（Claude・ChatGPT・Codex・Gemini・Muse）も、作業の終わりにいちばん上へ1行足します。新しいものが上。
 形：`日付 / AI / やったこと / PR / 残り・次の人へ`
+- 2026-12-07 / ChatGPT（形） / 確認の最初に依頼先と内容、添付と任意欄は折りたたみ。受付番号が返った時だけ完了画面を表示 / chatgpt/rfq-review-receipt-20261207 / Apps Script・会社選定・配信ルールは変更なし。実依頼を使わず確認。
 - 2026-12-05 / ChatGPT（道） / GSC 11/4〜12/1の検索実績から既存OEMガイド5本を改修。4品目に見積記入例と地域別工場一覧へのリンク、食品OEMの総合記事に品目別の入口を追加。URL・会社データ・受付は変更なし / chatgpt/oem-search-intent-20261205 / 公開後14日以降に対象URLの表示・クリックと見積導線を確認
 
 - 2026-12-04 / Claude（道） / SEO第4弾：新記事16本（tools/guides_b4_*.py、5担当で並行執筆→出典・表現を点検）、過去記事52本に企業DBの会社数の章（tools/db_section.py） / claude/seo-batch4 / 12/14 に Search Console で表示・順位を確認

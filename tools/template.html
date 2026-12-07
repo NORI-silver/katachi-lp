@@ -1280,6 +1280,22 @@ body::before{background:#fff}
 .qdl .w{grid-column:1/-1}
 .qdl dt{font-size:var(--t-xs);color:var(--mute);margin-bottom:4px}
 .qdl dd{margin:0;font-size:14px}
+.qrequest{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:14px}
+.qcompact>summary{cursor:pointer;width:fit-content;font-size:14px;font-weight:600}
+.qcompact[open]>summary{margin-bottom:var(--s4)}
+.sheet.qkon .eyebrow,.sheet.qdone .eyebrow{display:none}
+.sheet.qdone{left:0;width:100%!important;max-width:none;background:var(--page);padding:var(--s6) max(var(--s4),calc((100% - 650px)/2));animation:none}
+.qreceipt{display:grid;gap:var(--s4);margin-top:clamp(24px,8vh,80px);padding:var(--s8);border:1px solid var(--line);background:#fff;border-radius:var(--r-lg);overflow-wrap:anywhere}
+.qreceipt h2,.qreceipt p{margin:0}.qrequest[hidden],.qeditbox[hidden]{display:none}
+.qreceipt h2{line-height:1.35;font-size:clamp(23px,5vw,30px)}
+.qreceipt .qcheck{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#e5f5ec;color:#145637;font-size:24px}
+.qreceipt .btn{margin-top:var(--s3);width:100%}
+.qfiles{font-size:14px}
+.qfiles-wrap{display:grid;gap:var(--s4)}
+.qfiles-count{font-weight:600;margin:0}
+.qkatt .mfi{margin-top:4px}
+.qkatt .mfi input,.qkatt .mfi select{min-width:0}
+.qnote p{margin:0}
 .pend{display:inline-block;font-size:var(--t-xs);border-radius:4px;padding:2px 7px}
 .qto #rfTo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s4);align-items:center;border:0;padding:0;background:none}
 .qto #rfTo>:not(h4):not(.qreco){grid-column:1/-1}
@@ -1958,9 +1974,9 @@ async function sendFiles(key,list,prog){let sent=0;const tot=list.reduce((a,x)=>
     if(ok)okN++;else{bad.push(x.name);sent+=0}}
   return {okN,bad}}
 // 送信中の画面。送り終わるまで閉じないようにお願いする
-async function uploadWithUI(key,ups){
+async function uploadWithUI(key,ups,{confirmed=false}={}){
   const sh=$('#ov .sheet');const draw=(i,n,s,t)=>{if(!sh)return;sh.innerHTML=`${head('Uploading','ファイルを送っています')}
-    <p class="muted" style="margin:0;font-size:14px">依頼の内容は届きました。続けて写真・動画などのファイルを送っています。終わるまで、この画面を閉じずにお待ちください。</p>
+    <p class="muted" style="margin:0;font-size:14px">${confirmed?'依頼は受け付けられました。':'依頼内容の送信後、'}続けて添付ファイルを送っています。終わるまで、この画面を閉じずにお待ちください。</p>
     <div class="upbar"><i style="width:${t?Math.round(s/t*100):0}%"></i></div><p class="mono muted" style="margin:0;font-size:12.5px">${Math.min(i+1,n)} / ${n} · ${mb(s)} / ${mb(t)}</p>`;
     $$('#ov [data-x]').forEach(b=>b.style.display='none')};
   draw(0,ups.list.length,0,ups.bytes);
@@ -2965,11 +2981,12 @@ function renderMedia(){const el=$('#mediaBox');if(!el)return;const rfqMode=!!$('
   $('#mUrlGo').onclick=goUrl;$('#mUrl').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();goUrl()}};
   $('#mIn').onchange=e=>{[...e.target.files].forEach(addFile);e.target.value='';renderMedia()};
   $$('[data-mx]').forEach(b=>b.onclick=()=>{S.files.splice(+b.dataset.mx,1);renderFiles();renderMedia()});
-  $('#f-draft')&&($('#f-draft').onchange=e=>{S.attachDraft=e.target.checked;track('attach_draft',{on:e.target.checked?1:0})});
+  $('#f-draft')&&($('#f-draft').onchange=e=>{S.attachDraft=e.target.checked;qFilesPaint(document);track('attach_draft',{on:e.target.checked?1:0})});
   $$('[data-mr]').forEach(s=>s.onchange=()=>{S.files[+s.dataset.mr].role=s.value});
   $$('[data-md]').forEach(s=>s.oninput=()=>{S.files[+s.dataset.md].dim=s.value.trim();renderReady()});
   $$('[data-mm]').forEach(s=>s.oninput=()=>{S.files[+s.dataset.mm].memo=s.value.trim()});
-  wireAiHelp(el);renderReady()}
+  wireAiHelp(el);renderReady();qFilesPaint(document)}
+function qFilesPaint(root){const c=root.querySelector('#qfilesCount');if(!c)return;c.innerHTML=S.files.length?`<span>添付</span> <span translate="no">${S.files.length}</span>`:'添付なし';const d=root.querySelector('#qfilesDraft');d.hidden=!root.querySelector('#f-draft')?.checked;}
 
 
 /* hero field: a product (point cloud) connected to factories around it */
@@ -3196,7 +3213,7 @@ async function renderPick(){
     ${!all.length?`<div class="empty"><b>条件に合う会社が見つかりませんでした</b>地域・「試作に対応」・料金や品質の絞り込みを外すか、このまま依頼してください。担当者が探してお声がけします。</div>`:''}
     <p class="muted" style="font-size:12.5px;margin-top:24px">一覧は公開情報から集めたものです。「要確認」の会社は、見積の依頼で対応できるかを確かめます。順番は、選んだ加工への対応・確認の度合い・数量への合い方で決めています。</p>
   </div></section>`;
-  const dock=()=>{$('#dock').innerHTML=`<div class="dock gut"><div class="wrap"><div class="gdl"><b>${S.gsel.length?`${S.gsel.length}社 · 選択中`:'会社選びは担当者に任せる'}</b><small translate="${S.gsel.length?'no':'yes'}">${S.gsel.length?S.gsel.map(esc).join('、'):'候補から合いそうな会社を選んで打診します'}</small></div><span class="sp"></span><button class="btn pri" id="gRfq">${S.src==='text'&&location.hash==='#co'&&S.dsOn&&(S.dsTo||'ds')==='ds'&&S.gsel.length?'相談を送る':'見積を依頼する'}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`;$('#gRfq').onclick=gRfq};dock();
+  const dock=()=>{$('#dock').innerHTML=`<div class="dock gut"><div class="wrap"><div class="gdl"><b>${S.gsel.length?`${S.gsel.length}社 · 選択中`:'会社選びは担当者に任せる'}</b><small translate="${S.gsel.length?'no':'yes'}">${S.gsel.length?S.gsel.map(esc).join('、'):'候補から合いそうな会社を選んで打診します'}</small></div><span class="sp"></span><button class="btn pri" id="gRfq">${S.src==='text'&&location.hash==='#co'?'送信内容を確認する':'見積を依頼する'}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`;$('#gRfq').onclick=gRfq};dock();
   $('#gEdit').onclick=()=>{S.mode='guided';S.g.step=1;location.hash=''};
   $('#gArea').value=S.gf.area;$('#gArea').onchange=e=>{S.gf.area=e.target.value;S.gshow=20;track('filter_company',{filter:'area',source:'guided'});renderPick()};
   $('#gProto').onchange=e=>{S.gf.proto=e.target.checked;S.gshow=20;track('filter_company',{filter:'proto',source:'guided'});renderPick()};
@@ -3688,7 +3705,7 @@ function coCard(r,chipCodes){const[n,ct,pref,city,web,caps,proto,nodraw,ml,mat,l
 function bindPicks(rerender){
   $$('[data-pick]').forEach(b=>b.onchange=()=>{const n=b.dataset.pick;S.autoPick=false;if(S.planPick){S.planPick='';$$('[data-plan-pick]').forEach(x=>{x.setAttribute('aria-pressed','false');x.classList.remove('pri')});$$('.pcard.on').forEach(x=>x.classList.remove('on'))}if(b.checked){if(S.gsel.length>=8){b.checked=false;return}S.gsel.push(n);S.gstep[n]=b.closest('[data-step]')?.dataset.step||S.gstep[n]}else S.gsel=S.gsel.filter(x=>x!==n);
     b.closest('.gco').classList.toggle('on',b.checked);track('select_company',{source:S.src,selected:S.gsel.length});pickDock()})}
-function pickDock(){$('#dock').innerHTML=`<div class="dock gut"><div class="wrap"><div class="gdl"><b>${S.gsel.length?`${S.src==='text'&&S.dsOn&&(S.dsTo||'ds')==='ds'&&location.hash==='#co'?'設計の相談先 · ':S.planPick?PLAN_L[S.planPick]+' · ':''}${S.gsel.length}社 · 選択中`:'会社選びは担当者に任せる'}</b><small translate="${S.gsel.length?'no':'yes'}">${S.gsel.length?S.gsel.map(esc).join('、'):'候補から合いそうな会社を選んで打診します'}</small></div><span class="sp"></span><button class="btn pri" id="gRfq">${S.src==='text'&&location.hash==='#co'&&S.dsOn&&(S.dsTo||'ds')==='ds'&&S.gsel.length?'相談を送る':'見積を依頼する'}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`;$('#gRfq').onclick=gRfq}
+function pickDock(){$('#dock').innerHTML=`<div class="dock gut"><div class="wrap"><div class="gdl"><b>${S.gsel.length?`${S.src==='text'&&S.dsOn&&(S.dsTo||'ds')==='ds'&&location.hash==='#co'?'設計の相談先 · ':S.planPick?PLAN_L[S.planPick]+' · ':''}${S.gsel.length}社 · 選択中`:'会社選びは担当者に任せる'}</b><small translate="${S.gsel.length?'no':'yes'}">${S.gsel.length?S.gsel.map(esc).join('、'):'候補から合いそうな会社を選んで打診します'}</small></div><span class="sp"></span><button class="btn pri" id="gRfq">${S.src==='text'&&location.hash==='#co'?'送信内容を確認する':'見積を依頼する'}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`;$('#gRfq').onclick=gRfq}
 /* ---------- 料金・品質・納期で比べる（見積の前の目安） ----------
    点数や星は出さない。掲載情報・国の公開データ（gBizINFO）・所在地から分かる事実だけを、出典つきで並べる。
    材料は data/companies.json の列14（tools/company_signals.py）。根拠がない軸は「見積で確認」。並べ替えの点数は画面に出さない。 */
@@ -4670,7 +4687,7 @@ function sheet(html,wide,after){
   $('#ov').innerHTML=`<div class="scrim" data-x></div><aside class="sheet" role="dialog" aria-modal="true" style="${wide?'width:min(900px,100%)':''}">${html.startsWith('<div class="sh"')?html:`<div class="sh"><span></span><button class="x" data-x aria-label="閉じる">×</button></div>`+html}</aside>`;
   $$('#ov [data-x]').forEach(b=>b.onclick=closeSheet);bindStepBar($('#ov'));addEventListener('keydown',escK);after&&after();$('#ov .x')?.focus();
 }
-function closeSheet(){$('#ov').innerHTML='';removeEventListener('keydown',escK)}
+function closeSheet(force=false){if($('#ov .sheet[data-sending]')||(force!==true&&$('#ov .sheet[data-receipt]')))return;$('#ov').innerHTML='';removeEventListener('keydown',escK)}
 const escK=e=>{if(e.key==='Escape')closeSheet()};
 const head=(eb,t)=>`<div class="sh"><div><div class="eyebrow">${eb}</div><h2 style="margin-top:6px">${t}</h2></div><button class="x" data-x aria-label="閉じる">×</button></div>`;
 
@@ -4781,6 +4798,18 @@ function logInput(o){try{const body=Object.assign({type:'idea',lang:window.KATAC
   const k=JSON.stringify(body);if(LOGGED.has(k))return;LOGGED.add(k);sendForm(body)}catch(e){}}
 async function sendForm(payload){lastSent=false;if(!FORM_URL||/claude(usercontent)?\.(ai|com)$/.test(location.hostname))return false;
   try{await fetch(FORM_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});lastSent=true;return true}catch(e){return false}}
+// 見積依頼は受付応答の番号を確認する。opaque な応答や欠落は成功扱いせず、二重受付を避ける。
+async function sendRfq(payload){
+  if(!FORM_URL||/claude(usercontent)?\.(ai|com)$/.test(location.hostname))return {preview:true};
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),25000);
+  try{
+    const res=await fetch(FORM_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),signal:ac.signal});
+    if(!res.ok)return {};
+    const j=await res.json();
+    if(j&&j.ok===true&&/^K\d{6}-[A-Z0-9]{4}$/.test(j.id||''))return {id:j.id};
+    return {retry:!!(j&&j.ok===false&&['busy','email','type'].includes(j.error))};
+  }catch(e){return {}}finally{clearTimeout(tm)}
+}
 function allVals(r,qty){return RFQ(r,qty).flatMap(g=>g[1]).filter(f=>f[2]!=='note'&&f[2]!=='hint').map(f=>{const el=$('#'+f[0]);if(!el)return null;
   const v=f[2]==='cks'?[...el.querySelectorAll('input:checked')].map(i=>i.value).join('、'):el.value.trim();return {id:f[0],label:f[1],value:v}}).filter(x=>x&&x.value)}
 function rfqVals(r,qty){return RFQ(r,qty).flatMap(g=>g[1]).filter(f=>!PRIV.includes(f[0])).map(f=>{const el=$('#'+f[0]);if(!el)return null;
@@ -4796,8 +4825,13 @@ const wzEmail=v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(v||'').trim());
 function rfqQuick(f){f.dataset.wz=1;const sh=f.closest('.sheet');sh&&sh.classList.add('qkon');
   const wrap=id=>{const el=f.querySelector('#'+id);if(!el)return null;let w=el;while(w.parentElement&&!w.parentElement.classList.contains('in'))w=w.parentElement;return w.parentElement?w:(el.closest('label')||el)};
   /* 画面3は1枚のページ：相談する内容 → 送り先 → あなたの連絡先 → 相手に届くもの（2026-11-15 ChatGPTのデザイン案） */
-  const sum=document.createElement('section');sum.className='qpn qsum';{let F=null;try{F=fsNow()}catch(e){}const rows=F?condRows(F,S.dsOn&&(S.dsTo||'ds')!=='mk'):[];const t=String(ideaBase()||'').trim();
-    sum.innerHTML=`<div class="qph"><h3>相談する内容</h3><button type="button" class="glink" data-qedit>内容を直す</button></div><dl class="qdl"><div class="w"><dt>あなたの依頼</dt><dd translate="no">${esc(t.length>140?t.slice(0,140)+'…':t)}</dd></div>${rows.map(r=>`<div><dt>${esc(r.t)}</dt><dd>${r.val?`<span${r.tr?' translate="no"':''}>${esc(r.val.length>60?r.val.slice(0,60)+'…':r.val)}</span>`:`<span class="pend">${r.unk?'相談したい':'未定・相談したい'}</span>`}</dd></div>`).join('')}</dl>`}
+  const sum=document.createElement('section');sum.className='qpn qsum';
+  const t=f.querySelector('#f-sum');
+  sum.innerHTML=`<div class="qph"><h3>依頼内容</h3><button type="button" class="glink" data-qedit aria-controls="f-sum" aria-expanded="false">内容を直す</button></div><p class="qrequest" translate="no"></p><div class="qeditbox" hidden></div>`;
+  const qp=sum.querySelector('.qrequest'),qe=sum.querySelector('.qeditbox'),qb=sum.querySelector('[data-qedit]');
+  const tw=wrap('f-sum');if(tw){qe.appendChild(tw);tw.querySelector('.req')?.remove()}
+  const paint=()=>{qp.textContent=t?.value||''};paint();requestAnimationFrame(paint);t?.addEventListener('input',paint);
+  qb.onclick=()=>{const open=qe.hidden;qe.hidden=!open;qp.hidden=open;qb.setAttribute('aria-expanded',String(open));qb.textContent=open?'入力を閉じる':'内容を直す';if(open)t?.focus()};
   const toP=document.createElement('section');toP.className='qpn qto';
   const to=f.querySelector('#rfTo');if(to){toP.appendChild(to);const h=to.querySelector('h4');h&&h.insertAdjacentHTML('afterend','<button type="button" class="glink qreco" data-qback>会社を選び直す</button>')}
   const top=document.createElement('section');top.className='qk qpn';top.innerHTML='<div class="qph"><h3>あなたの連絡先</h3></div>';
@@ -4805,20 +4839,21 @@ function rfqQuick(f){f.dataset.wz=1;const sh=f.closest('.sheet');sh&&sh.classLis
     [...who.options].filter(o=>o.value).forEach(o=>{const b=document.createElement('button');b.type='button';b.className='qkopt';b.textContent=o.value;b.setAttribute('aria-pressed','false');b.onclick=()=>{who.value=o.value;who.dispatchEvent(new Event('change',{bubbles:true}));f.dataset.who=1;wb.classList.remove('bad');pv.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};pv.appendChild(b)});top.appendChild(wb)}
   const ml=wrap('f-mail');ml&&top.appendChild(ml);
   const mb=f.querySelector('#mlBox');mb&&top.appendChild(mb);
-  /* 相手に届くもの：書いた内容・KATACHIが整理した仕様書・あなたの写真やファイル（写真はここで足せる） */
-  const att=document.createElement('div');att.className='wzatt qkatt';att.innerHTML=`<h4>相手に届くもの</h4><ul class="wzatl"><li>あなたが書いた内容</li><li>仕様書（KATACHIが整理したたたき台）</li>${S.files.length?`<li><span>あなたのファイル</span><span translate="no">（${S.files.length}）</span></li>`:''}</ul>`;
-  const md=f.querySelector('#mediaBox');if(md){const g=md.closest('details.grp');att.appendChild(md);if(g&&!g.querySelector('.in > *'))g.remove()}
+  const att=document.createElement('section');att.className='qpn qkatt qfiles-wrap';
+  att.innerHTML='<div class="qph"><h3>添付資料</h3></div><p class="qfiles-count" id="qfilesCount"></p><p class="muted" id="qfilesDraft" hidden style="font-size:13px;margin:0">KATACHIが作った参考図・仕様書を添付</p><details class="qcompact"><summary>添付を確認・変更する</summary></details>';
+  const md=f.querySelector('#mediaBox');if(md){const g=md.closest('details.grp');att.querySelector('details').appendChild(md);if(g&&!g.querySelector('.in > *'))g.remove()}
+  qFilesPaint(att);
   const opt=document.createElement('details');opt.className='grp wzopt-more';opt.innerHTML='<summary><span>もっと詳しく伝える</span><small>任意・開かなくても送れます</small></summary><div class="in"></div>';
   [...f.querySelectorAll(':scope > details.grp')].forEach(d=>{if(!d.querySelector('.in > *')){d.remove();return}d.open=false;const sm=d.querySelector('summary small');if(sm)sm.textContent='任意';opt.querySelector('.in').appendChild(d)});
   const lg=f.querySelector('#rfLang');lg&&opt.querySelector('.in').appendChild(lg);
   opt.querySelectorAll('.req').forEach(x=>{x.className='opt-t';x.textContent='任意'});
   att.classList.add('qpn');opt.classList.add('qpn');
-  f.prepend(sum,toP,top,att,opt);
+  f.prepend(toP,sum,att,top);
   /* 送る前の注意は同意の上に。下に「会社の選択に戻る」 */
-  const st=f.querySelector('#rfStaff'),ag=f.querySelector('#f-agree');if(st&&ag){st.classList.add('qnote');ag.closest('label').before(st)}
+  const st=f.querySelector('#rfStaff'),ag=f.querySelector('#f-agree');if(st&&ag){st.classList.add('qnote');toP.appendChild(st)}
   const sb=f.querySelector('button[type=submit]');if(sb){const ft=document.createElement('div');ft.className='qfoot';sb.before(ft);ft.append(Object.assign(document.createElement('button'),{type:'button',className:'glink qbk',textContent:'← 会社の選択に戻る'}),sb);ft.querySelector('.qbk').dataset.qback=1}
   f.querySelectorAll('[data-qback]').forEach(b=>b.onclick=()=>{closeSheet();track('step_back',{to:2})});
-  f.querySelectorAll('[data-qedit]').forEach(b=>b.onclick=()=>{closeSheet();track('step_back',{to:2,edit:1});const c=$('#mCond')||$('.rq');c&&c.scrollIntoView({block:'start'})})}
+  f.appendChild(opt);}
 function rfqWizard(){const f=$('#rf');if(!f||f.dataset.wz)return;if(S.src==='text')return rfqQuick(f);f.dataset.wz=1;if(S.src==='draw'){/* 図面がある人には、大きさ・素材・仕上げは聞かない（図面のとおり） */const z=f.querySelector('#f-size');if(z&&!z.value.trim())z.value='図面・データのとおり';const ml=f.querySelector('#f-matl');if(ml&&!ml.value.trim())ml.value='図面・データのとおり';const K0=rfqCoreKeys();for(const it of [K0.mat,K0.fin]){const c=it&&f.querySelector('#fs-'+it.k);if(c&&!c.querySelector('input:checked')){const o=[...c.querySelectorAll('input')].find(x=>x.value===FSPEC.omakase);if(o){o.checked=true;o.dispatchEvent(new Event('change',{bubbles:true}))}}}}const sh=f.closest('.sheet');sh&&sh.classList.add('wzon');
   const K=rfqCoreKeys();
   const steps=[['f-sum'],['f-qty'],...(K.mat?[['fs-'+K.mat.k,'mat']]:[]),['f-size','f-size'],...(K.fin?[['fs-'+K.fin.k,'fin']]:[]),['f-due'],['f-fix'],['f-who'],['f-mail']].filter(([id])=>f.querySelector('#'+id)).map(([id,ck])=>{const el=f.querySelector('#'+id);let w=el;while(w.parentElement&&!w.parentElement.classList.contains('in'))w=w.parentElement;if(!w.parentElement)w=el.closest('label')||el;return {id,ck,el,w}});
@@ -4861,8 +4896,8 @@ function rfq(names){
   const r=R();const qty=(S.scen==='guided'&&S.src==='guided'&&S.g.qty?S.g.qty:(S.src!=='guided'&&S.qn>0?S.qn+'個':{proto:'試作 1〜10個',small:'小ロット 〜500個',mass:'量産 500個〜'}[S.qty]))||'';
   const G=S.scen==='guided';
   const roles=n=>G?(S.src==='guided'?(S.g.proc&&S.g.proc!==OMAKASE?S.g.proc:gCat()?.t||''):(S.gstep[n]==='まとめて依頼'?'まとめて（'+(S.anal?.codes||[]).map(c=>CAPN[c]||c).join('、')+'）':(S.gstep[n]||''))):Object.entries(S.assign).filter(([,v])=>v===n).map(([k])=>r.per_requirement.find(p=>p.requirement.id===k)?.requirement.purpose).filter(Boolean).join('、');
-  const QK=S.src==='text';
-  sheet(`${head('Request for quote',QK?'内容を確認して送る':'見積を依頼する')}${QK?stepBar(3)+'<p class="muted qklead" style="margin:0;font-size:13.5px">連絡先を入れて送るだけです。ほかの点は、相手の会社や担当者から確かめます。</p>':''}
+  const QK=S.src==='text',design=QK&&S.dsOn&&(S.dsTo||'ds')==='ds';
+  sheet(`${head('Request for quote',QK?'送信内容の確認':'見積を依頼する')}${QK?stepBar(3)+'<p class="muted qklead" style="margin:0">依頼先と内容を確認し、返信先のメールアドレスを入力してください。</p>':''}
     <p class="muted rflead" style="margin:0;font-size:13px">必須は、工場が見積を出すのに要る点と連絡先だけです。材料・仕上げは「おまかせ」でも大丈夫です（工場が提案します）。ほかは空けておけば「相談したい」として届きます。</p>
     <p class="muted rflead" style="margin:0;font-size:13px">製品の概要と「AIが補う」の欄は、入力した内容からAIが下書きしています。直してから送れます。</p>
     <form class="form" id="rf" novalidate>
@@ -4874,8 +4909,8 @@ function rfq(names){
       <div class="blk" id="rfLang"><h4>届ける言語</h4><p class="muted" style="margin:0;font-size:13px">海外の会社には、依頼書を相手の言語に翻訳して届けます。返事はあなたの言語に翻訳して表示します。</p>
         ${window.claude?'<div><button type="button" class="btn sm" id="trPrev">翻訳を見る</button></div>':''}<div id="trOut" style="display:grid;gap:8px"></div></div>
       <div id="mlBox"></div>
-      <div class="empty" id="rfStaff"><b>送る前に、KATACHIの担当者が内容を確認します</b>伝わりにくい点や技術的に無理のある点がないかを人が見てから届けます。まだKATACHIに参加していない会社には、担当者から個別に打診します。</div>
-      <button class="btn pri" type="submit" style="height:48px">${QK?'この内容で送る':'この内容で依頼する'}</button>
+      <div class="empty" id="rfStaff"><p>KATACHIが依頼を受け付け、内容を確認してから会社に打診します。</p></div>
+      <button class="btn pri" type="submit" style="height:48px">${QK?(design?'この内容で相談を送る':'この内容で送る'):'この内容で依頼する'}</button>
     </form>`);
   renderMedia();fsFormFill();{const F=fsNow(),ok=v=>v&&v.v&&CORE_OKL.includes(v.lv);if(F){if(ok(F.V.size)&&!$('#f-size').value)$('#f-size').value=F.V.size.v;if(ok(F.V.due)&&!$('#f-due').value)$('#f-due').value=F.V.due.v;if(ok(F.V.mat)&&$('#f-matl')&&!$('#f-matl').value)$('#f-matl').value=F.V.mat.v;const df=fsAns().dueflex,dv=df&&df.v?[].concat(df.v)[0]:(ok(F.V.dueflex)?F.V.dueflex.v:'');if(dv&&$('#f-fix')&&FLEX.includes(dv))$('#f-fix').value=dv}}renderReady();$('#f-fix')&&$('#f-fix').addEventListener('change',e=>{const fa=fsAns();if(e.target.value)fa.dueflex={v:[e.target.value]};else delete fa.dueflex;fsSave()});$('#rf').addEventListener('input',renderReady);$('#rf').addEventListener('change',e=>{const el=e.target.closest('[id^="fs-"]');if(el){fsFormSave(el);track('rfq_fs_answer',{item:el.id.slice(3)})}});
   mineRfFill();rfqWizard();mailOffer(names,()=>rfqVals(r,qty));
@@ -4894,22 +4929,41 @@ function rfq(names){
   });
   $('#rf').onsubmit=async e=>{e.preventDefault();
     const K=rfqCoreKeys(),cok=rfqCoreOk();const miss=QK?[['f-mail','メールアドレス']].filter(([id])=>{const el=$('#'+id),bad=!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(el.value.trim());el.classList.toggle('bad',bad);return bad}):[['f-sum','製品の概要'],['f-qty','段階と数量'],...(K.mat?[['fs-'+K.mat.k,'材料',cok.mat]]:[]),['f-size','大きさ・形',cok.size],...(K.fin?[['fs-'+K.fin.k,'仕上げ',cok.fin]]:[]),['f-due','希望の時期'],['f-fix','時期の幅'],['f-mail','メールアドレス']].filter(([id,,ok])=>{const el=$('#'+id);if(!el)return false;const bad=!ok&&(el.classList.contains('cks')?!el.querySelector('input:checked'):!el.value.trim()||(id==='f-mail'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(el.value.trim())));el.classList.toggle('bad',bad);return bad});
+    if(QK&&!$('#f-sum').value.trim())miss.unshift(['f-sum','依頼内容']);
     if(QK&&!$('#rf').dataset.who){miss.unshift(['f-who','法人か個人か']);$('#qkWho')&&$('#qkWho').classList.add('bad')}
     if(!$('#f-agree').checked)miss.push(['f-agree','利用規約とプライバシーポリシーへの同意']);
-    if(miss.length){miss.forEach(([id])=>{const d=$('#'+id).closest('details');if(d)d.open=true});$('#rfErr').innerHTML='<span>入力してください</span>: '+miss.map(m=>'<span>'+m[1]+'</span>').join(', ');$('#'+miss[0][0]).focus();track('form_error',{reason:'rfq_required',fields:miss.length});return}
+    if(miss.length){miss.forEach(([id])=>{const d=$('#'+id).closest('details');if(d)d.open=true});$('#rfErr').innerHTML='<span>入力してください</span>: '+miss.map(m=>'<span>'+m[1]+'</span>').join(', ');(miss[0][0]==='f-who'&&QK?$('#qkWho button'):$('#'+miss[0][0]))?.focus();track('form_error',{reason:'rfq_required',fields:miss.length});return}
     const all=RFQ(r,qty).flatMap(g=>g[1]).filter(f=>f[3]!=='req');
     const fm=$('#rf');if(fm.dataset.busy)return;fm.dataset.busy=1;/* 二重送信を防ぐ */
-    const btn=e.submitter||$('#rf button[type=submit]');btn.disabled=true;const btnL=btn.innerHTML;btn.textContent='送信しています…';btn.setAttribute('aria-busy','true');
+    const btn=e.submitter||$('#rf button[type=submit]');btn.disabled=true;const btnL=btn.innerHTML;btn.textContent='送信しています…';btn.setAttribute('aria-busy','true');$('#ov .sheet').dataset.sending=1;
     const abroadOk=!!$('#f-abroad-ok')?.checked;
     const team=G?names.map(n=>({step:roles(n),company:n,country:D.companies[n]?.country||'JP'})):Object.entries(S.assign).map(([rid,n])=>({step:R().per_requirement.find(p=>p.requirement.id===rid)?.requirement.purpose||rid,company:n,country:D.companies[n]?.country||'JP'}));
-    const ups=await upListD(),upKey=ups.list.length?rkey():'';
-    const ok=await sendForm({type:'rfq',upload:upKey?{key:upKey,count:ups.list.length,bytes:ups.bytes}:undefined,lang:window.KATACHI_LANG?window.KATACHI_LANG():'ja',idea:S.idea||r.idea,matched:S.matched||'',scenario:S.scen,plan:R().teams[S.plan]?.profile||'',steps:G&&S.src==='text'?(S.anal?.codes||[]).map(c=>CAPN[c]||c):undefined,guided:G&&S.src==='guided'?{category:gCat()?.t,process:S.g.proc,material:S.g.mat,quantity:S.g.qty,drawing:S.g.draw,due:S.g.due,region:S.g.reg,caps:gCodes()}:undefined,fields:allVals(r,qty).concat(mediaVals()),team:team.filter(t=>abroadOk||!abroad(D.companies[t.company])),abroad_ok:abroadOk,files:S.files.map(f=>f.name),slot:slotOf(),mail:mailPick(abroadOk),page:location.href.split('#')[0]});
-    btn.disabled=false;btn.innerHTML=btnL;btn.removeAttribute('aria-busy');delete fm.dataset.busy;
-    if(!ok&&FORM_URL&&!/claude(usercontent)?\.(ai|com)$/.test(location.hostname)){$('#rfErr').textContent='送れませんでした。通信の状態を確かめて、もう一度「この内容で送る」を押してください。入力した内容は残っています。';$('#rfErr').scrollIntoView({block:'center'});track('form_error',{reason:'send_failed'});return}
-    if(ok)mineSent(names.map(n=>({n,role:roles(n)})),rfqVals(r,qty));
+    const ups=await upListD().catch(()=>upList()),upKey=ups.list.length?rkey():'';
+    const receipt=await sendRfq({type:'rfq',upload:upKey?{key:upKey,count:ups.list.length,bytes:ups.bytes}:undefined,lang:window.KATACHI_LANG?window.KATACHI_LANG():'ja',idea:QK?$('#f-sum').value.trim():S.idea||r.idea,matched:S.matched||'',scenario:S.scen,plan:R().teams[S.plan]?.profile||'',steps:G&&S.src==='text'?(S.anal?.codes||[]).map(c=>CAPN[c]||c):undefined,guided:G&&S.src==='guided'?{category:gCat()?.t,process:S.g.proc,material:S.g.mat,quantity:S.g.qty,drawing:S.g.draw,due:S.g.due,region:S.g.reg,caps:gCodes()}:undefined,fields:allVals(r,qty).concat(mediaVals()),team:team.filter(t=>abroadOk||!abroad(D.companies[t.company])),abroad_ok:abroadOk,files:S.files.map(f=>f.name),slot:slotOf(),mail:mailPick(abroadOk),page:location.href.split('#')[0]});
+    const sh=$('#ov .sheet'),ok=!!receipt.id;
+    if(!ok&&!receipt.preview){
+      delete sh.dataset.sending;
+      btn.disabled=!receipt.retry;btn.innerHTML=btnL;btn.removeAttribute('aria-busy');if(receipt.retry)delete fm.dataset.busy;
+      $('#rfErr').textContent=receipt.retry?'受け付けられませんでした。入力は残っています。時間をおいてもう一度お試しください。':'受付を確認できませんでした。二重送信を防ぐため、まず確認メールが届いていないかご確認ください。';
+      $('#rfErr').scrollIntoView({block:'center'});track('form_error',{reason:receipt.retry?'send_failed':'receipt_unconfirmed'});return
+    }
+    if(ok)mineSent(team.filter(t=>abroadOk||!abroad(D.companies[t.company])).map(t=>({n:t.company,role:t.step})),rfqVals(r,qty));
     track('generate_lead',{type:'rfq',sent:ok,requester:$('#f-who').selectedIndex?'individual':'company',companies:names.length,quantity:S.qty,files:S.files.length,material:$('#f-mat').selectedIndex,optional_filled:rfqVals(r,qty).length,optional_total:all.length,nda:$('#f-nda').selectedIndex,overseas_ok:$('#f-abr').selectedIndex===0});
     const ml=mailPick(abroadOk)||[];if(ok&&ml.length)track('mail_request',{companies:ml.length,of:names.length});
-    const upr=ok&&upKey?await uploadWithUI(upKey,ups):null;done('見積の依頼を受け付けました',`<ol class="tl">${ml.length?`<li class="now"><span><b>今日</b> ${ml.length}社に KATACHI からメールで届く</span></li>${names.length>ml.length?`<li><span><b>1〜3日</b> ほかの${names.length-ml.length}社へは担当者が打診</span></li>`:''}`:`<li class="now"><span><b>今日</b> 担当者が内容を確認</span></li><li><span><b>1〜3日</b> ${names.length}社へ打診</span></li>`}<li><span><b>1〜2週間</b> 見積が届き、表に金額と納期が並ぶ</span></li><li><span><b>あなたが決める</b> 発注先を選んで試作へ</span></li></ol>${lastSent?upNote(upr,ups):''}`)};
+    const upr=ok&&upKey?await uploadWithUI(upKey,ups,{confirmed:true}).catch(()=>({okN:0,bad:ups.list.map(f=>f.name)})):null;
+    showRfqReceipt(receipt,design,ok?upNote(upr,ups):'');
+  };
+}
+function showRfqReceipt(receipt,design,attachmentNote){
+  const sh=$('#ov .sheet');if(!sh)return;
+  const id=receipt.id, title=id?(design?'ご相談ありがとうございます':'ご依頼ありがとうございます'):'プレビュー：送信されていません';
+  delete sh.dataset.sending;sh.dataset.receipt='1';sh.classList.remove('qkon','wzon');sh.classList.add('qdone');sh.setAttribute('aria-labelledby','rfqReceiptTitle');
+  sh.innerHTML=`<section class="qreceipt">${id?'<span class="qcheck" aria-hidden="true">✓</span>':''}<h2 tabindex="-1" id="rfqReceiptTitle">${title}</h2>
+    ${id?`<p>依頼を受け付けました。確認メールをご確認ください。</p><p><b>受付番号</b> <span class="mono" translate="no">${esc(id)}</span></p><p class="muted">会社からの返事はメールでお知らせします。まだ発注は確定していません。</p>`:'<p>これは画面の見本です。依頼は送信されていません。</p>'}
+    ${attachmentNote}<button type="button" class="btn" id="rfqReceiptHome">トップへ戻る</button></section>`;
+  sh.scrollTop=0;$('#rfqReceiptTitle').focus({preventScroll:true});
+  $('#rfqReceiptHome').onclick=()=>{closeSheet(true);location.hash='home';window.scrollTo(0,0)};
+
 }
 const TOPICS=['試作品の結果を見て直したい','材料や加工方法を決めたい','コストを下げたい','量産に向けて設計を見直したい','法規制・認証が必要か知りたい'];
 const EXPERTS=[['回路・電子設計','基板、電源、無線、部品選び'],['機構・筐体設計','形、強度、防水、装着のしかた'],['材料・加工方法','樹脂・金属・布の選び方、コストの下げ方'],['法規制・認証','技適、PSE、医療機器に当たるか']];
@@ -4957,13 +5011,13 @@ let ML=null;
 async function mailOffer(names,vals){ML=null;const box=$('#mlBox');if(!box||!FORM_URL)return;
   const dom=names.filter(n=>!abroad(D.companies[n]));if(!dom.length)return;
   let j=null;try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);const r=await fetch(FORM_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'mailable',names:dom.slice(0,40)}),signal:ac.signal});clearTimeout(tm);j=await r.json()}catch(e){}
-  if(!j||!j.ok||!j.on||!(j.names||[]).length||!$('#mlBox'))return;
+  if(!j||!j.ok||!j.on||!(j.names||[]).length||$('#mlBox')!==box||$('#rf')?.dataset.busy)return;
   ML=j.names.slice(0,j.max||10);track('mail_offer',{companies:ML.length,of:names.length});
   ML.forEach(n=>{const li=$(`#rf li[data-co="${CSS.escape(n)}"] .chip`);li&&li.insertAdjacentHTML('beforebegin','<span class="chip hi">メールで届く</span>')});
   box.innerHTML=`<div class="blk"><h4>メールですぐ届ける · ${ML.length}社</h4>
     <label class="chk"><input type="checkbox" id="f-mailsend" checked><span>公開メールがわかる会社には、KATACHIからすぐメールで届ける<small>${ML.map(esc).join('、')}</small><small>KATACHIの見積窓口から、依頼の要点だけを送ります。お名前・メール・電話は送りません。会社が「受ける」を選んだときだけ、その会社にお伝えします。</small></span></label>
     <details id="mlPrev"><summary>会社に届くメールを見る</summary><div class="trbox" style="white-space:pre-wrap;font-size:12.5px" translate="no"></div></details></div>`;
-  const staff=$('#rfStaff');const upd=()=>{if(staff)staff.innerHTML=$('#f-mailsend').checked?'<b>メールのわかる会社には、送るとすぐKATACHIから届きます</b>ほかの会社には、KATACHIの担当者が内容を確かめてから打診します。会社の返事はKATACHIからメールでお知らせします。':'<b>送る前に、KATACHIの担当者が内容を確認します</b>伝わりにくい点や技術的に無理のある点がないかを人が見てから届けます。まだKATACHIに参加していない会社には、担当者から個別に打診します。'};
+  const staff=$('#rfStaff');const upd=()=>{if(staff)staff.innerHTML=$('#f-mailsend').checked?'<b>メールのわかる会社には、送るとすぐKATACHIから届きます</b>ほかの会社には、KATACHIの担当者が内容を確かめてから打診します。会社の返事はKATACHIからメールでお知らせします。':'<p>KATACHIが依頼を受け付け、内容を確認してから会社に打診します。</p>'};
   upd();$('#f-mailsend').addEventListener('change',e=>{upd();track('mail_toggle',{on:e.target.checked?1:0})});
   $('#mlPrev').addEventListener('toggle',e=>{if(!e.target.open)return;track('mail_preview',{});
     e.target.querySelector('.trbox').textContent=mailPreview(ML[0],vals())})}
