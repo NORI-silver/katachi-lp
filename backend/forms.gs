@@ -91,7 +91,10 @@ function doPost(e) {
       try { ms = mailPrepare_(id, p, email); if (ms && ms.key) ms.res = mailDeliver_(ms.key); } catch (err) { console.error(err); }
     }
     var mr = ms && ms.res && ms.res.ok ? ms.res : null;
-    notifyAdmin_(id, row, sh, mr ? 'KATACHIからメールで送った会社: ' + (mr.sent.join('、') || 'なし') + (mr.skipped.length ? '／送れなかった会社（手で打診）: ' + mr.skipped.join('、') : '') : '');
+    var note = mr ? 'KATACHIからメールで送った会社: ' + (mr.sent.join('、') || 'なし') + (mr.skipped.length ? '／送れなかった会社（手で打診）: ' + mr.skipped.join('、') : '') : '';
+    // 送り先が選ばれていない・自動で送れなかった依頼は、運営者が送り先を決めて届ける（Nori 2026-12-14「依頼が止まらないように」）
+    if (p.type === 'rfq' && !(mr && mr.sent.length)) note = (note ? note + '\n■ ' : '') + (team ? 'この依頼はまだ工場に届いていません（' + (mailOn_() ? 'メールで送れる会社がない' : 'MAIL_SENDER_ADDR が空でメールは止まっている') + '）' : '送り先が選ばれていません') + '。送り先を決めて deliverTo(\'' + id + '\', [\'会社名\']) を実行してください。';
+    notifyAdmin_(id, row, sh, note);
     replyUser_(id, email, p, f, mr && mr.sent.length ? {names: mr.sent} : null);
     out = {ok: true, id: id};
   } catch (err) {
@@ -1608,6 +1611,89 @@ function mailDeliver_(k) {
     } catch (err) { console.error(err); }
     return {ok: true, id: id, sent: done.concat(sent), skipped: skipped};
   } finally { lock.releaseLock(); }
+}
+
+// ---------- 送り先を運営者が決めて届ける・止まっている依頼を知らせる（Nori 2026-12-14「依頼が止まらないように」） ----------
+// 2026-12 に届いた依頼が、送り先が選ばれていない・自動で送れない（MAIL_SENDER_ADDR が空）ために、だれにも届かず止まっていた。
+// 1. deliverTo('受付番号', ['会社名', …]) をエディタで実行すると、メールで送れる会社には KATACHI の見積窓口から送り（mailDeliver_ と同じ本文）、
+//    送れない会社は打診リンクを作って返す（フォームなどで人が送る）。受付の「送り先」「状態」を書き、依頼者にも届け先を知らせる。
+// 2. setupRemind() を1回実行すると、remindPending が毎朝9時に動き、まだどの会社にも届いていない依頼を運営者にメールで知らせる。
+function deliverTo(id, names) {
+  id = String(id || '').trim();
+  names = [].concat(names || []).map(function (n) { return String(n).trim(); }).filter(String).slice(0, MAIL_CFG.PER_REQUEST);
+  if (!names.length) throw new Error('会社名を1つ以上入れてください');
+  var sh = sheet_(), n = sh.getLastRow() - 1, row = 0, rec = null;
+  if (n > 0) sh.getRange(2, 1, n, HEAD.length).getValues().forEach(function (r, i) { if (String(r[0]) === id) { row = i + 2; rec = r; } });
+  if (!row) throw new Error('受付番号が見つかりません: ' + id);
+  var map = mailMap_(), byMail = names.filter(function (x) { return mailUsable_(map[x]); }), res = {sent: [], skipped: []};
+  if (byMail.length) {
+    if (!mailOn_()) throw new Error('MAIL_SENDER_ADDR が空か MAIL_SEND=off のため、メールでは送れません');
+    var key = offerKey_(), now = new Date(), st = sendTab_();
+    st.getRange(st.getLastRow() + 1, 1, byMail.length, SEND_HEAD.length).setValues(byMail.map(function (x) { return [id, x, map[x].email, '送信待ち', key, now, '', '', '運営者が選んだ送り先'].map(safe_); }));
+    res = mailDeliver_(key);
+    if (!res.ok) throw new Error('送れませんでした: ' + res.error);
+  }
+  var hand = names.filter(function (x) { return (res.sent || []).indexOf(x) < 0; });
+  var links = hand.map(function (x) { return {company: x, link: offerEnsure_(id, x, '')}; });
+  var colTo = HEAD.indexOf('送り先（工程: 会社）') + 1, colSt = HEAD.indexOf('状態') + 1;
+  var old = String(rec[colTo - 1] || '');
+  var add = names.filter(function (x) { return old.indexOf(x) < 0; }).map(function (x) { return '運営者が選定: ' + x; });
+  if (add.length) sh.getRange(row, colTo).setValue(safe_((old ? old + '\n' : '') + add.join('\n')));
+  sh.getRange(row, colSt).setValue((res.sent || []).length ? 'メールで送信済み' + (hand.length ? '・一部は手で打診' : '') : '手で打診中');
+  try { tellRequester_(id, String(rec[4] || ''), String(rec[3] || 'ja'), res.sent || [], hand); } catch (err) { console.error(err); }
+  var out = {id: id, sent: res.sent || [], hand: links};
+  Logger.log(JSON.stringify(out));
+  return out;
+}
+
+// 依頼者に、どこに届けたかを知らせる（差出人は工場とのやり取りと同じ見積窓口）
+var TELL_TEXT = {
+  ja: {s: '【KATACHI】見積の依頼を工場にお届けしました（{id}）', h: 'KATACHI をご利用いただきありがとうございます。受付番号 {id} の見積の依頼を、次の会社にお届けしました。',
+    m: 'KATACHI からメールで送った会社', f: '担当者がお問い合わせ窓口から打診する会社',
+    t: 'お名前・メールアドレス・電話番号はまだ伝えていません。会社が「受ける」を選んだときだけその会社に伝え、このアドレスにもお知らせします。\n返事や質問が届いたら、このアドレスにご連絡します。ふつう1〜2週間ほどかかります。\nまだ発注は決まっていません。見積をご覧になってから依頼するかどうかをお決めください。追加の資料や変更は、このメールへの返信でどうぞ。'},
+  en: {s: '[KATACHI] Your quote request has been sent to factories ({id})', h: 'Thank you for using KATACHI. We sent your quote request {id} to the following companies.',
+    m: 'Emailed by KATACHI', f: 'Our staff will contact via their inquiry form',
+    t: 'Your name, email and phone number have not been shared. Only when a company chooses to accept do we share them with that company, and we will let you know.\nWe will email you when replies arrive, usually within 1–2 weeks. Nothing has been ordered yet. To add files or changes, just reply to this email.'},
+  zh: {s: '[KATACHI] 已将您的报价委托发送给工厂（{id}）', h: '感谢您使用 KATACHI。受理编号 {id} 的报价委托已发送给以下公司。',
+    m: 'KATACHI 已通过邮件发送', f: '工作人员将通过咨询表单联系',
+    t: '您的姓名、邮箱和电话尚未告知。只有当公司选择「接单」时才会告知该公司，并通知您。\n收到回复后会通过此邮箱联系您，通常需要1〜2周。目前尚未下单。如需补充资料或修改，请直接回复本邮件。'}
+};
+function tellRequester_(id, email, lang, sent, hand) {
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return;
+  var L = TELL_TEXT[lang] || TELL_TEXT.ja, r = function (t) { return t.replace(/\{id\}/g, id); };
+  var body = [r(L.h), ''].concat(sent.length ? ['■ ' + L.m].concat(sent.map(function (x) { return '・' + x; })).concat(['']) : [])
+    .concat(hand.length ? ['■ ' + L.f].concat(hand.map(function (x) { return '・' + x; })).concat(['']) : [])
+    .concat([L.t, '', 'KATACHI（' + MAIL_FROM_NAME + '）', CONFIG.SITE_URL]).join('\n');
+  factorySend_(email, r(L.s), body);
+}
+
+function setupRemind() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'remindPending') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('remindPending').timeBased().everyDays(1).atHour(9).create();
+  return remindPending();
+}
+
+// まだどの会社にも届いていない依頼（受付から12時間以上、状態が「未対応」で、メール送信・打診の記録がない）を運営者に知らせる
+function remindPending() {
+  var sh = sheet_(), n = sh.getLastRow() - 1;
+  if (n < 1) return 0;
+  var me = String(Session.getEffectiveUser().getEmail() || '').toLowerCase(), touched = {};
+  var ids = function (tab) { var t = SpreadsheetApp.openById(prop_('SHEET_ID')).getSheetByName(tab); if (t && t.getLastRow() > 1) t.getRange(2, 1, t.getLastRow() - 1, 1).getValues().forEach(function (r) { touched[String(r[0])] = 1; }); };
+  ids('メール送信'); ids('工場への打診');
+  var colSt = HEAD.indexOf('状態'), now = Date.now();
+  var list = sh.getRange(2, 1, n, HEAD.length).getValues().filter(function (r) {
+    var t = r[1] instanceof Date ? r[1].getTime() : now;
+    return r[0] && String(r[colSt]) === '未対応' && !touched[String(r[0])] && now - t > 12 * 36e5 && String(r[4]).toLowerCase() !== me;
+  });
+  if (!list.length) return 0;
+  var lines = list.map(function (r) {
+    return '・' + r[0] + '（' + Utilities.formatDate(r[1], 'Asia/Tokyo', 'MM/dd HH:mm') + '、' + clip_(String(r[9] || r[8]).split('\n')[0], 40) + '）\n  送り先: ' + (String(r[12] || '').replace(/\n/g, '、') || '選ばれていません');
+  });
+  MailApp.sendEmail({to: CONFIG.ADMIN_EMAIL || Session.getEffectiveUser().getEmail(), subject: '[KATACHI] まだ工場に届いていない依頼が ' + list.length + ' 件あります',
+    body: '次の依頼は、まだどの会社にも送っていません（受付から12時間以上）。\n\n' + lines.join('\n') +
+      '\n\n送り先を決めたら、Apps Script のエディタで deliverTo(\'受付番号\', [\'会社名\', …]) を実行すると、メールで送れる会社には KATACHI から送り、依頼者にも知らせます。' +
+      (mailOn_() ? '' : '\n※ いまは MAIL_SENDER_ADDR（送信者の住所）が空のため、工場へのメールは送れません。') + '\n\n一覧: ' + sh.getParent().getUrl()});
+  return list.length;
 }
 
 // 打診の行の「履歴」に書き足す

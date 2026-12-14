@@ -3584,6 +3584,12 @@ function analyzeText(text){text=specCore(text);
   if(hit.includes('manufacturing.injection_molding')&&/(^|[^\d０-９])[1-3１-３一二三]\s*(台|個|点|基|セット|式)(?![\d０-９])|1台だけ|ワンオフ|一点もの|1個だけ/.test(t)
     &&keep.filter(h=>h[2]==='manufacturing.injection_molding').every(h=>/^(樹脂|プラスチック|キャップ|カバー|フタ|ケース)$/.test(h[3]))
     &&hit.some(c=>c!=='manufacturing.injection_molding'&&/^(manufacturing\.(sheet_metal|cnc|textile|welding)|crafts\.)/.test(c)))hit=hit.filter(c=>c!=='manufacturing.injection_molding');
+  /* 衣類・布の物（シャツ・バッグ…）では、付属の言葉（ボタン・ファスナー）で読めた射出成形と、「量産」だけで読めた組立・検査(EMS)は使わない。
+     付属は縫製の工場が手配し、量産は縫製の工場がする（2026-12-14 実際の依頼：オーバーシャツでEMS・金型の会社が★に出た） */
+  if(hit.some(c=>/^(apparel\.(garment_oem|knit|leather)|manufacturing\.textile)$/.test(c))){
+    const only=(c,re)=>hit.includes(c)&&keep.filter(h=>h[2]===c).every(h=>re.test(h[3]));
+    if(only('manufacturing.injection_molding',/^(ボタン|ファスナー|ジッパー|ホック|スナップ|バックル|コキ|カン|パーツ|部品)$/))hit=hit.filter(c=>c!=='manufacturing.injection_molding');
+    if(!hw&&only('manufacturing.assembly',/^(量産|大量生産|組立|組み立て|検品|検査|梱包)$/))hit=hit.filter(c=>c!=='manufacturing.assembly')}
   /* 見出しが4つ以上ある長い仕様文・設計書では、題名の品（スロープ・棚・ベッド…）の形から作る工程を必ず入れ、
      本文の部品の言葉（脚の先のキャップ、滑り止めのマット、カバー）だけで読めた別の工程は使わない（Nori 2026-11-16 設計書） */
   if((t.match(/【[^】]{1,30}】/g)||[]).length>=4){const ttl=t.split('\n').find(l=>l.trim())||'';const sh=CGEN.shapes.find(x=>x.caps&&x.caps.length&&rx(x.kw,ttl));
