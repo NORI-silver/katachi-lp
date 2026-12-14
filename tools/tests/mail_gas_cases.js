@@ -80,7 +80,10 @@ const sent=[];ctx.MailApp={getRemainingDailyQuota:()=>90,sendEmail:o=>sent.push(
 const av=ctx.mailable_({names:['株式会社テスト縫製','B工業','D社']});
 ok('mailable: 送れる会社の名前だけ（アドレスは返さない）',av.on&&JSON.stringify(av.names)==='["株式会社テスト縫製"]'&&!JSON.stringify(av).includes('@'),av);
 delete props.MAIL_SENDER_ADDR;
-ok('送信者の住所（MAIL_SENDER_ADDR）が無いあいだはメールで送らない',ctx.mailable_({names:['株式会社テスト縫製']}).on===false&&ctx.mailPrepare_('K9',{mail:['株式会社テスト縫製'],team:[{company:'株式会社テスト縫製'}]},'z@x.jp')===null);
+ok('送信者の住所（MAIL_SENDER_ADDR）が無くても送る（Nori 2026-12-14「住所なしでメールを送る」）、本文に「住所:」の行は出さない',ctx.mailable_({names:['株式会社テスト縫製']}).on===true&&!/住所:/.test(ctx.factoryMail_('K1','株式会社テスト縫製','https://x/reply/?k=a','https://x/stop','').body));
+props.MAIL_SEND='off';
+ok('MAIL_SEND=off のあいだはメールで送らない',ctx.mailable_({names:['株式会社テスト縫製']}).on===false&&ctx.mailPrepare_('K9',{mail:['株式会社テスト縫製'],team:[{company:'株式会社テスト縫製'}]},'z@x.jp')===null);
+delete props.MAIL_SEND;
 props.MAIL_SENDER_ADDR='東京都テスト区1-1';
 const prep=ctx.mailPrepare_('K1',{mail:['株式会社テスト縫製','B工業','C製作所'],team:[{company:'株式会社テスト縫製',country:'JP'},{company:'B工業',country:'JP'}]},'a@example.com');
 ok('準備: 依頼の送り先に入っていて送れる会社だけ（C製作所は送り先でない、B工業はお断り）。依頼者の名前・住所は要らない',JSON.stringify(prep.names)==='["株式会社テスト縫製"]'&&tabs['メール送信'].rows.length===2&&tabs['メール送信'].rows[1][3]==='送信待ち',prep);
@@ -152,7 +155,7 @@ ok('送る前に止めた会社には送らない',r3.ok&&!r3.sent.length&&r3.sk
   ctx.SpreadsheetApp={openById:()=>({getSheetByName:n=>n==='工場への打診'?tab([['K4']]):null})};
   ctx.MailApp={sendEmail:o=>sent.push(o)};ctx.Utilities={formatDate:()=>'12/04 10:00'};
   const n=ctx.remindPending();
-  ok('止まっている依頼: 12時間以上・未対応・打診なし・運営者のテストを除く',n===1&&/K1/.test(sent[0].body)&&!/K2|K3|K4|K5/.test(sent[0].body)&&/選ばれていません/.test(sent[0].body)&&/MAIL_SENDER_ADDR/.test(sent[0].body),sent[0]);
+  ok('止まっている依頼: 12時間以上・未対応・打診なし・運営者のテストを除く',n===1&&/K1/.test(sent[0].body)&&!/K2|K3|K4|K5/.test(sent[0].body)&&/選ばれていません/.test(sent[0].body),sent[0]);
   const got=[];ctx.factorySend_=(to,s,b)=>got.push({to,s,b});
   ctx.tellRequester_('K1','a@x.jp','ja',['株式会社ウエスト'],['有限会社J PLUS']);
   ok('依頼者への知らせ: 送った会社と手で打診する会社、連絡先はまだ伝えていない',got[0].to==='a@x.jp'&&/K1/.test(got[0].s)&&/株式会社ウエスト/.test(got[0].b)&&/有限会社J PLUS/.test(got[0].b)&&/まだ伝えていません/.test(got[0].b),got[0]);

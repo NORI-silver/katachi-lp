@@ -93,7 +93,7 @@ function doPost(e) {
     var mr = ms && ms.res && ms.res.ok ? ms.res : null;
     var note = mr ? 'KATACHIからメールで送った会社: ' + (mr.sent.join('、') || 'なし') + (mr.skipped.length ? '／送れなかった会社（手で打診）: ' + mr.skipped.join('、') : '') : '';
     // 送り先が選ばれていない・自動で送れなかった依頼は、運営者が送り先を決めて届ける（Nori 2026-12-14「依頼が止まらないように」）
-    if (p.type === 'rfq' && !(mr && mr.sent.length)) note = (note ? note + '\n■ ' : '') + (team ? 'この依頼はまだ工場に届いていません（' + (mailOn_() ? 'メールで送れる会社がない' : 'MAIL_SENDER_ADDR が空でメールは止まっている') + '）' : '送り先が選ばれていません') + '。送り先を決めて deliverTo(\'' + id + '\', [\'会社名\']) を実行してください。';
+    if (p.type === 'rfq' && !(mr && mr.sent.length)) note = (note ? note + '\n■ ' : '') + (team ? 'この依頼はまだ工場に届いていません（' + (mailOn_() ? 'メールで送れる会社がない' : 'MAIL_SEND=off でメールは止まっている') + '）' : '送り先が選ばれていません') + '。送り先を決めて deliverTo(\'' + id + '\', [\'会社名\']) を実行してください。';
     notifyAdmin_(id, row, sh, note);
     replyUser_(id, email, p, f, mr && mr.sent.length ? {names: mr.sent} : null);
     out = {ok: true, id: id};
@@ -1184,7 +1184,7 @@ function offerShare_(f, ans) {
     '■ 依頼者', 'お名前・会社名: ' + (who.name || '（記入なし）'), who.kind ? '区分: ' + who.kind : '', 'メール: ' + who.email, who.tel ? '電話: ' + who.tel : '',
     '', '■ 依頼の要点', OFFER_URL + k,
     files ? '\n写真・図面などの添付は、KATACHI から追ってお送りします。' : '', '',
-    '――――――――――', '送信者: KATACHI（' + MAIL_FROM_NAME + '）', '住所: ' + senderAddr_(), '運営者の情報: ' + CONFIG.SITE_URL + 'privacy/#operator', 'お問い合わせ: このメールにご返信ください'
+    '――――――――――', '送信者: KATACHI（' + MAIL_FROM_NAME + '）', (senderAddr_() ? '住所: ' + senderAddr_() : ''), '運営者の情報: ' + CONFIG.SITE_URL + 'privacy/#operator', 'お問い合わせ: このメールにご返信ください'
   ].filter(function (x, i, a) { return x !== '' || a[i - 1] !== ''; }).join('\n');
   var sentCo = false;
   if (to && who.email) { try { factorySend_(to, '【KATACHI】ご依頼者の連絡先（受付番号 ' + id + '）', body); sentCo = true; } catch (err) { console.error(err); } }
@@ -1218,7 +1218,7 @@ function offerShare_(f, ans) {
 //    工場が打診ページで「受ける」を選んだときだけ、その工場に依頼者のお名前・メール・電話を送り、依頼者にも知らせる（offerShare_。Nori 2026-12-01「事業者が受ける場合のみ個人情報を共有する」）。
 //    送った記録は「メール送信」タブと「工場への打診」タブに入り、運営者に控えが届く。工場が配信停止を押すと、その会社には以後送らない。
 // 4. 特定電子メール法の表示：送信者は KATACHI。名前と住所（スクリプトのプロパティ MAIL_SENDER_ADDR。リポジトリには書かない）・配信停止のリンクを末尾に載せる。
-//    MAIL_SENDER_ADDR が空のあいだはメールで送らない（サイトにも「メールで届く」を出さない）。
+//    住所は MAIL_SENDER_ADDR が入っていれば載せる。空でも送る（Nori 2026-12-14「住所なしでメールを送る」。それまでは空だと全部止まり、依頼が工場に届かなかった）。
 //    止めたいときは MAIL_SEND を off にする。Gmail の1日の送信数（無料のアカウントは100通）を超えないよう、残りが少ないときは送らない。
 var MAIL_HEAD = ['会社名', '都道府県', '公式サイト', 'メール', '見つけたページ', '状態', '確認日', 'メモ',
   'フォーム', 'フォームのページ', 'フォームの項目', '外部フォーム', '連絡手段', 'カテゴリ'];
@@ -1476,7 +1476,8 @@ function contactTally() {
 }
 
 // 送信者の表示（特定電子メール法）が入っていて、止めていないときだけ送る
-function mailOn_() { return prop_('MAIL_SEND') !== 'off' && !!senderAddr_(); }
+// 2026-12-14 Nori「住所なしでメールを送る」：住所（MAIL_SENDER_ADDR）が空でも送る。入っていれば末尾に載せる
+function mailOn_() { return prop_('MAIL_SEND') !== 'off'; }
 // 特定電子メール法の送信者の住所（KATACHI の運営者）。スクリプトのプロパティ MAIL_SENDER_ADDR
 function senderAddr_() { return String(prop_('MAIL_SENDER_ADDR') || '').trim(); }
 // 会社名 → {row, email, state, page}
@@ -1541,7 +1542,7 @@ function factoryMail_(id, company, link, stop, page) {
     '――――――――――',
     'このメールは、貴社のウェブサイトに掲載されているメールアドレス宛てに、KATACHI の利用者からの見積のご相談をお送りしています。' + (page ? '\n（掲載ページ: ' + page + '）' : ''),
     '今後 KATACHI からの依頼のメールが不要な場合は、こちらからお知らせください。以後はお送りしません。', stop, '',
-    '送信者: KATACHI（' + MAIL_FROM_NAME + '）', '住所: ' + senderAddr_(), '運営者の情報: ' + CONFIG.SITE_URL + 'privacy/#operator', 'お問い合わせ: このメールにご返信ください'].join('\n');
+    '送信者: KATACHI（' + MAIL_FROM_NAME + '）', (senderAddr_() ? '住所: ' + senderAddr_() : ''), '運営者の情報: ' + CONFIG.SITE_URL + 'privacy/#operator', 'お問い合わせ: このメールにご返信ください'].join('\n');
   return {subject: '【KATACHI】見積のご相談' + (sum ? '：' + sum : '') + '（受付番号 ' + id + '）', body: body};
 }
 
@@ -1627,7 +1628,7 @@ function deliverTo(id, names) {
   if (!row) throw new Error('受付番号が見つかりません: ' + id);
   var map = mailMap_(), byMail = names.filter(function (x) { return mailUsable_(map[x]); }), res = {sent: [], skipped: []};
   if (byMail.length) {
-    if (!mailOn_()) throw new Error('MAIL_SENDER_ADDR が空か MAIL_SEND=off のため、メールでは送れません');
+    if (!mailOn_()) throw new Error('MAIL_SEND=off のため、メールでは送れません');
     var key = offerKey_(), now = new Date(), st = sendTab_();
     st.getRange(st.getLastRow() + 1, 1, byMail.length, SEND_HEAD.length).setValues(byMail.map(function (x) { return [id, x, map[x].email, '送信待ち', key, now, '', '', '運営者が選んだ送り先'].map(safe_); }));
     res = mailDeliver_(key);
@@ -1692,7 +1693,7 @@ function remindPending() {
   MailApp.sendEmail({to: CONFIG.ADMIN_EMAIL || Session.getEffectiveUser().getEmail(), subject: '[KATACHI] まだ工場に届いていない依頼が ' + list.length + ' 件あります',
     body: '次の依頼は、まだどの会社にも送っていません（受付から12時間以上）。\n\n' + lines.join('\n') +
       '\n\n送り先を決めたら、Apps Script のエディタで deliverTo(\'受付番号\', [\'会社名\', …]) を実行すると、メールで送れる会社には KATACHI から送り、依頼者にも知らせます。' +
-      (mailOn_() ? '' : '\n※ いまは MAIL_SENDER_ADDR（送信者の住所）が空のため、工場へのメールは送れません。') + '\n\n一覧: ' + sh.getParent().getUrl()});
+      (mailOn_() ? '' : '\n※ いまは MAIL_SEND=off のため、工場へのメールは送れません。') + '\n\n一覧: ' + sh.getParent().getUrl()});
   return list.length;
 }
 
