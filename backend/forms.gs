@@ -1513,10 +1513,10 @@ function mailPrepare_(id, p, email) {
 }
 
 // 工場に届くメール（日本の会社だけに送るので日本語）
-function factoryMail_(id, company, link, stop, page) {
+function factoryMail_(id, company, link, stop, page, note) {
   var q = offerSummary_(id), L = [];
   var add = function (k, v, n) { v = String(v || '').trim(); if (v) L.push(k + ': ' + clip_(v, n || 300)); };
-  add('製品の概要', q.summary, 600); add('段階と数量', q.qty); add('希望の時期', q.due);
+  add('製品の概要', q.summary, 2000);  // 依頼者が書いた質問・条件を切らない（2026-12-14、12項目の質問が600字で切れていた） add('段階と数量', q.qty); add('希望の時期', q.due);
   if (q.steps && q.steps.length) add('工程', q.steps.join('、'));
   add('材料', q.mat); if (q.flex) add('時期の幅', q.flex); if (q.from || q.to) add('受け取れる期間', (q.from || '') + ' 〜 ' + (q.to || ''));
   // 「おまかせ」「わからない」の項目は、要点から外して「ご提案ください」にまとめる
@@ -1529,6 +1529,8 @@ function factoryMail_(id, company, link, stop, page) {
   });
   if (q.files) L.push('添付: 写真・図面などがあります（受けていただける場合にお送りします）');
   if (open.length) L.push('', '■ 決まっていない点（ご提案ください）', open.join('、'));
+  // 運営者の補足（deliverTo の第3引数。依頼者の文ではなく KATACHI が読み取ったことだと分かるように書く）
+  if (note) L.push('', '■ KATACHI からの補足', clip_(note, 600));
   var sum = clip_(String(q.summary || '').split('\n')[0], 30);
   var body = [company + ' ご担当者さま', '',
     'はじめてご連絡いたします。ものづくりの依頼先を探せるサイト「KATACHI」（' + CONFIG.SITE_URL + '）です。',
@@ -1596,7 +1598,8 @@ function mailDeliver_(k) {
       else if (!limit_('mc' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, name)).slice(0, 12), MAIL_CFG.PER_COMPANY_DAY)) why = '送れない：この会社に今日は送った';
       if (why) { sh.getRange(x.i, 4).setValue(why); skipped.push(name); return; }
       var link = offerEnsure_(id, name, ''), kk = link.split('k=')[1];
-      var mail = factoryMail_(id, name, link, CONFIG.SITE_URL + 'reply/?k=' + kk + '&stop=1', m.page);
+      var memo = String(x.r[8] || ''), note = memo.indexOf('補足: ') === 0 ? memo.slice(4) : '';
+      var mail = factoryMail_(id, name, link, CONFIG.SITE_URL + 'reply/?k=' + kk + '&stop=1', m.page, note);
       try {
         factorySend_(m.email, mail.subject, mail.body);
         sh.getRange(x.i, 4, 1, 5).setValues([['送信済み', k, x.r[5], now, link]]);
@@ -1616,10 +1619,10 @@ function mailDeliver_(k) {
 
 // ---------- 送り先を運営者が決めて届ける・止まっている依頼を知らせる（Nori 2026-12-14「依頼が止まらないように」） ----------
 // 2026-12 に届いた依頼が、送り先が選ばれていない・自動で送れない（MAIL_SENDER_ADDR が空）ために、だれにも届かず止まっていた。
-// 1. deliverTo('受付番号', ['会社名', …]) をエディタで実行すると、メールで送れる会社には KATACHI の見積窓口から送り（mailDeliver_ と同じ本文）、
+// 1. deliverTo('受付番号', ['会社名', …], '補足（任意）') をエディタで実行すると、メールで送れる会社には KATACHI の見積窓口から送り（mailDeliver_ と同じ本文）、
 //    送れない会社は打診リンクを作って返す（フォームなどで人が送る）。受付の「送り先」「状態」を書き、依頼者にも届け先を知らせる。
 // 2. setupRemind() を1回実行すると、remindPending が毎朝9時に動き、まだどの会社にも届いていない依頼を運営者にメールで知らせる。
-function deliverTo(id, names) {
+function deliverTo(id, names, note) {
   id = String(id || '').trim();
   names = [].concat(names || []).map(function (n) { return String(n).trim(); }).filter(String).slice(0, MAIL_CFG.PER_REQUEST);
   if (!names.length) throw new Error('会社名を1つ以上入れてください');
@@ -1630,7 +1633,7 @@ function deliverTo(id, names) {
   if (byMail.length) {
     if (!mailOn_()) throw new Error('MAIL_SEND=off のため、メールでは送れません');
     var key = offerKey_(), now = new Date(), st = sendTab_();
-    st.getRange(st.getLastRow() + 1, 1, byMail.length, SEND_HEAD.length).setValues(byMail.map(function (x) { return [id, x, map[x].email, '送信待ち', key, now, '', '', '運営者が選んだ送り先'].map(safe_); }));
+    st.getRange(st.getLastRow() + 1, 1, byMail.length, SEND_HEAD.length).setValues(byMail.map(function (x) { return [id, x, map[x].email, '送信待ち', key, now, '', '', note ? '補足: ' + String(note).slice(0, 600) : '運営者が選んだ送り先'].map(safe_); }));
     res = mailDeliver_(key);
     if (!res.ok) throw new Error('送れませんでした: ' + res.error);
   }

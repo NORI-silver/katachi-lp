@@ -160,4 +160,7 @@ ok('送る前に止めた会社には送らない',r3.ok&&!r3.sent.length&&r3.sk
   ctx.tellRequester_('K1','a@x.jp','ja',['株式会社ウエスト'],['有限会社J PLUS']);
   ok('依頼者への知らせ: 送った会社と手で打診する会社、連絡先はまだ伝えていない',got[0].to==='a@x.jp'&&/K1/.test(got[0].s)&&/株式会社ウエスト/.test(got[0].b)&&/有限会社J PLUS/.test(got[0].b)&&/まだ伝えていません/.test(got[0].b),got[0]);
 }
+{ ctx.offerSummary_=()=>({summary:'部品を2個',qty:'2個',due:'',items:[]});const f=ctx.factoryMail_('K1','A社','https://x/reply/?k=a','https://x/stop','','画像は3Dプリント用モデルのページの画面です。');
+  ok('運営者の補足は「KATACHI からの補足」として載る',/■ KATACHI からの補足\n画像は3Dプリント用モデル/.test(f.body),f.body.slice(-600));
+  ok('補足が無ければ見出しも出さない',!/KATACHI からの補足/.test(ctx.factoryMail_('K1','A社','https://x/reply/?k=a','https://x/stop','').body)); }
 console.log(ng?ng+' NG':'all OK');process.exit(ng?1:0);
