@@ -143,4 +143,18 @@ ok('送る前に止めた会社には送らない',r3.ok&&!r3.sent.length&&r3.sk
   ok('まとめ: 連絡手段ごとの件数（まだ見ていない行は数えない）',get('読んだ会社')===5&&get('両方')===1&&get('メールのみ')===1&&get('フォームのみ')===2&&get('読めない')===1&&/フォームのみ: 2社/.test(sum),out.rows);
   ok('まとめ: 項目の割合は項目を読めたフォームで割る（外部は別に数える）',get('項目を読めたフォーム')===2&&get('外部サービスのフォーム（項目は読めない）')===1&&get('お名前')===100&&get('数量・ロット')===50,out.rows);
 }
+
+// ---- 止まっている依頼を知らせる・依頼者への届け先の知らせ（2026-12-14） ----
+{ const day=864e5,now=Date.now(),row=(id,h,st,mail,to)=>{const r=new Array(ctx.HEAD.length).fill('');r[0]=id;r[1]=new (vm.runInContext('Date',ctx))(now-h*36e5);r[4]=mail;r[9]='シャツを100枚\n詳しく';r[12]=to||'';r[16]=st;return r};
+  const rows=[row('K1',24,'未対応','a@x.jp'),row('K2',2,'未対応','b@x.jp'),row('K3',24,'未対応','owner@x.jp'),row('K4',24,'未対応','c@x.jp','射出成形: 光沢'),row('K5',24,'対応中','d@x.jp')];
+  const sent=[];const tab=v=>({getLastRow:()=>v.length+1,getRange:()=>({getValues:()=>v}),getParent:()=>({getUrl:()=>'U'})});
+  ctx.sheet_=()=>tab(rows);ctx.prop_=()=>'';ctx.Session={getEffectiveUser:()=>({getEmail:()=>'owner@x.jp'})};
+  ctx.SpreadsheetApp={openById:()=>({getSheetByName:n=>n==='工場への打診'?tab([['K4']]):null})};
+  ctx.MailApp={sendEmail:o=>sent.push(o)};ctx.Utilities={formatDate:()=>'12/04 10:00'};
+  const n=ctx.remindPending();
+  ok('止まっている依頼: 12時間以上・未対応・打診なし・運営者のテストを除く',n===1&&/K1/.test(sent[0].body)&&!/K2|K3|K4|K5/.test(sent[0].body)&&/選ばれていません/.test(sent[0].body)&&/MAIL_SENDER_ADDR/.test(sent[0].body),sent[0]);
+  const got=[];ctx.factorySend_=(to,s,b)=>got.push({to,s,b});
+  ctx.tellRequester_('K1','a@x.jp','ja',['株式会社ウエスト'],['有限会社J PLUS']);
+  ok('依頼者への知らせ: 送った会社と手で打診する会社、連絡先はまだ伝えていない',got[0].to==='a@x.jp'&&/K1/.test(got[0].s)&&/株式会社ウエスト/.test(got[0].b)&&/有限会社J PLUS/.test(got[0].b)&&/まだ伝えていません/.test(got[0].b),got[0]);
+}
 console.log(ng?ng+' NG':'all OK');process.exit(ng?1:0);
