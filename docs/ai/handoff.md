@@ -1,6 +1,7 @@
 # AIどうしの引き継ぎメモ
 
 どのAI（Claude・ChatGPT・Codex・Gemini・Muse）も、作業の終わりにいちばん上へ1行足します。新しいものが上。
+- 2026-12-15 / Claude / SEO第7弾：表示が多くクリックの少ない17記事の title・description を検索語に合わせて直す（tools/meta_boost.py）、3記事に検索語の章、新記事7本（tools/guides_b7_*.py） / このPR / 2026-12-29ごろSearch Consoleでクリック率を確かめる
 - 2026-12-14 / Claude / 工場へのメールを送信者の住所（MAIL_SENDER_ADDR）なしでも送る（Nori 12-14 の判断）。住所が入っていれば末尾に載せる / このPR / 受付の貼り直しと新しいバージョンのデプロイ
 - 2026-12-14 / Claude / 届いた依頼3件が工場に届かず止まっていた（送り先未選択・MAIL_SENDER_ADDR 未設定）。受付に deliverTo（運営者が送り先を決めて送る・依頼者に知らせる）と remindPending（毎朝9時、止まっている依頼を運営者に知らせる、setupRemind）を追加。衣類の依頼で「ボタン」「量産」から金型・EMSの会社が★に出る読み違いを修正 / このPR / 受付の貼り直しと setupRemind の実行、MAIL_SENDER_ADDR（Nori さんの判断）
 形：`日付 / AI / やったこと / PR / 残り・次の人へ`

@@ -582,3 +582,7 @@ _dbs = _ilu.module_from_spec(_dspec); _dspec.loader.exec_module(_dbs); _dbs.appl
 # 検索実績のある品目から、比較に使える見積の記入例と工場一覧への導線を追加する。
 from oem_quote_intent import apply as _quote_intent
 _quote_intent(ARTICLES)
+
+# 表示があるのにクリックの少ない記事の title・description と、検索語に答える章（tools/meta_boost.py、Nori 2026-12-15「タイトル説明文の強化」）
+_mspec = _ilu.spec_from_file_location("meta_boost", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "meta_boost.py"))
+_mb = _ilu.module_from_spec(_mspec); _mspec.loader.exec_module(_mb); _mb.apply(ARTICLES)

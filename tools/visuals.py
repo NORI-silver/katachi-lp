@@ -42,6 +42,8 @@ CAT = {
 }
 # 記事ごとの分野と主役の絵（無ければ分野の先頭の絵）
 RULES = [
+    (r'^zakka-oem', 'goods', 'box'), (r'^stationery-oem', 'goods', 'badge'), (r'^sunglasses-oem', 'goods', 'badge'),
+    (r'^furniture-oem', 'goods', 'box'), (r'^drink-oem', 'food', 'bottle'), (r'^nail-oem', 'cosmetics', 'bottle'), (r'^maker-seller-label', 'business', 'doc'),
     (r'protein|aojiru', 'supplement', 'jar'), (r'^tea-oem', 'food', 'pouch'), (r'tshirt|hoodie|knit-oem', 'apparel', 'shirt'),
     (r'accessory-oem', 'goods', 'badge'), (r'leather-goods', 'goods', 'bag'), (r'^cap-oem', 'apparel', 'cloth'), (r'plush', 'goods', 'box'),
     (r'vacuum-casting', 'parts', 'case'), (r'laser-cutting', 'parts', 'sheet'), (r'ceramics', 'goods', 'mug'),
