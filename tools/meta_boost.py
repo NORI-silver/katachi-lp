@@ -130,6 +130,40 @@ MORE = [
         faq=("個人で商品開発をするといくらかかりますか？",
              "品目と作り方で大きく変わり、最初に1回かかる試作・型・デザインと、作るたびにかかる最小ロット×単価に分かれます。既存の型や処方を使い、1品・1色にしぼると最初のお金を小さくできます。"))),
 ]
+# 第8弾（Nori 2026-12-16「SEOつよくして」）：Search Console（10/15〜12/13）で順位が低い語に答える章
+UPDATED8 = "2026-12-16"
+MORE8 = [
+    # お菓子 oem 小ロット 22回（53位）・お菓子 oem 5回（51位）
+    ("sweets-oem-small-lot", dict(
+        after="お菓子のOEMに要る許可：菓子製造業",
+        sec=("お菓子を小ロットで頼める先：4つの選び方",
+             "<p>お菓子の小ロットは「どこに頼むか」で始めやすさが大きく変わります。数と、自分で決めたい中身の多さで選びます。</p>"
+             '<div class="tbl"><table><tr><th>頼む先</th><th>向いているとき</th><th>気をつけること</th></tr>'
+             "<tr><td>工場の既製品に自分のラベル（ODM）</td><td>早く・少なく始めたい。味は工場の定番から選ぶ</td><td>同じ中身を他社も売っていることがある。独占で使えるかを聞く</td></tr>"
+             "<tr><td>お菓子のOEM工場に自分のレシピで頼む</td><td>味にこだわりがあり、ある程度の数を売る</td><td>工場の機械に合わせて配合を直す試作が要る。最小ロットは工場の仕込み量で決まる</td></tr>"
+             "<tr><td>地元の菓子店・パン屋に製造を頼む</td><td>少ない数・手作りの見た目・地域の名物</td><td>菓子製造業の許可がある店か確かめる。表示の作成や日持ちの検査は自分で手配することが多い</td></tr>"
+             "<tr><td>自治体の商品化支援・OEMマッチング</td><td>地元の材料を使いたい・相談相手がほしい</td><td>自治体が運営するOEMの紹介サイトの例がある（宮城県など）。対象は県内の事業者のことが多い</td></tr></table></div>"
+             "<ul><li><strong>最初に伝えること</strong>：種類（焼き菓子・チョコ・生菓子）、1回の数、常温か冷蔵か、個包装か、売る場所。</li>"
+             "<li><strong>聞くこと</strong>：最小ロットが「1回の仕込み」なのか「1種類の数」なのか、味を変えたときに別のロットになるか。</li></ul>"
+             '<p>' + L("bread-oem", "パンのOEM") + 'や' + L("ice-cream-oem", "アイスのOEM") + 'も同じ考え方で選べます。</p>'),
+        faq=("お菓子のOEMを小ロットで頼むならどこがいいですか？",
+             "早く少なく始めるなら工場の既製品に自分のラベルを付ける形、味にこだわるならOEM工場、手作りの少ない数なら許可のある地元の菓子店が向きます。最小ロットが仕込み1回の数か、1種類の数かを確かめます。"))),
+    # 3dプリント 受託 シリコン 費用 4回（39位）・3dプリント 受託 量産 コスト
+    ("3d-print-cost", dict(
+        after="3Dプリントの費用を下げるコツ",
+        sec=("数が増えたら：シリコン型（真空注型）・簡易型との費用の比べ方",
+             "<p>3Dプリントは1個ごとに同じ費用がかかるので、数が増えても1個の値段はあまり下がりません。数十個を超えるなら、3Dプリントの原型からシリコン型を作る真空注型と比べます。</p>"
+             '<div class="tbl"><table><tr><th>作り方</th><th>最初にかかる費用</th><th>1個の費用</th><th>向いている数</th></tr>'
+             "<tr><td>3Dプリント</td><td>ほぼない（データだけ）</td><td>大きさ・素材で決まり、数で下がりにくい</td><td>1個〜少し</td></tr>"
+             "<tr><td>真空注型（シリコン型）</td><td>原型とシリコン型</td><td>樹脂を流すだけなので3Dプリントより下がることが多い</td><td>数個〜数十個</td></tr>"
+             "<tr><td>簡易型・樹脂型の射出成形</td><td>簡易な金型</td><td>さらに下がる</td><td>数百個〜</td></tr></table></div>"
+             "<ul><li><strong>見積の取り方</strong>：同じ形で「3Dプリントで◯個」「注型で◯個」の両方を聞くと、どの数で入れ替わるかが分かる。</li>"
+             "<li><strong>型の持ち主と寿命</strong>：シリコン型は1つの型で取れる数に限りがある。何個まで取れるか、型は誰の物かを聞く。</li></ul>"
+             '<p>作り方の詳しい流れは' + L("vacuum-casting", "真空注型の記事") + '、量産への切り替えは' + L("prototype-to-production", "試作から量産まで") + 'へ。</p>'),
+        faq=("3Dプリントで数を作ると高くなりますか？",
+             "3Dプリントは1個ごとに同じ費用がかかるので、数が増えても1個の値段は下がりにくい作り方です。数個〜数十個なら、シリコン型の真空注型と両方の見積を取って比べます。"))),
+]
+
 
 # 新しい記事（tools/guides_b7_*.py）へ、近い記事から内部リンク
 LINKS = (("goods-small-lot", "zakka-oem"), ("store-original-goods", "zakka-oem"), ("ceramics-oem", "zakka-oem"),
@@ -139,7 +173,14 @@ LINKS = (("goods-small-lot", "zakka-oem"), ("store-original-goods", "zakka-oem")
          ("tea-oem", "drink-oem"), ("coffee-oem", "drink-oem"), ("food-oem-small-lot", "drink-oem"),
          ("cosmetics-oem-small-lot", "nail-oem"), ("salon-original-cosmetics", "nail-oem"),
          ("cosmetics-oem-license", "maker-seller-label"), ("food-oem-license", "maker-seller-label"),
-         ("oem-contract", "maker-seller-label"), ("individual-product-making", "maker-seller-label"))
+         ("oem-contract", "maker-seller-label"), ("individual-product-making", "maker-seller-label"),
+         # 第8弾の新しい記事（tools/guides_b8_*.py）
+         ("oem-minimum-lot", "lot-production"), ("small-lot-oem", "lot-production"),
+         ("individual-product-making", "idea-to-product"), ("own-product-development", "idea-to-product"),
+         ("sweets-oem-small-lot", "ice-cream-oem"), ("frozen-food-oem", "ice-cream-oem"),
+         ("sweets-oem-small-lot", "bread-oem"), ("restaurant-product-oem", "ramen-oem"), ("retort-curry-oem", "ramen-oem"),
+         ("find-manufacturer", "china-oem-factory"), ("sample-approval-inspection", "china-oem-factory"),
+         ("pet-goods-oem", "dog-clothes-oem"), ("apparel-oem-small-lot", "underwear-oem"), ("swimwear-oem-small-lot", "underwear-oem"))
 
 
 def apply(articles):
@@ -147,13 +188,13 @@ def apply(articles):
     for slug, (t, d) in META.items():
         by[slug]["title"] = t
         by[slug]["desc"] = d
-    for slug, x in MORE:
+    for slug, x in MORE + MORE8:
         a = by[slug]
         secs = a["sections"]
         i = next((n for n, s in enumerate(secs) if s[0].startswith(x["after"])), len(secs) - 1)
         secs.insert(i + 1, x["sec"])
         a["faq"] = list(a.get("faq", [])) + [x["faq"]]
-        a["updated"] = UPDATED
+        a["updated"] = UPDATED8 if (slug, x) in MORE8 else UPDATED
     for slug, new in LINKS:
         if slug in by and new in by:
             rel = list(by[slug].get("related", []))
