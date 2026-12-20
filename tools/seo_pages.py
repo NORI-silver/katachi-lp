@@ -23,7 +23,7 @@ ORG = {"@type": "Organization", "@id": SITE + "/#org", "name": "KATACHI", "url":
 CSS = """<style>.crumb{font-size:12.5px;color:var(--mute);margin:0}.crumb a{color:var(--mute)}.upd{font-size:12.5px;color:var(--mute);margin:4px 0 18px}
 .points{background:#f3f6fd;border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:18px 0}.points b{display:block;margin-bottom:4px}
 .points ul{margin:0}h3{font-size:16px;margin:22px 0 4px}.cta{margin:36px 0 10px;padding:20px;border:1px solid var(--ice);border-radius:12px}
-.cta.s{margin:18px 0;padding:14px 16px}.cta.s p{margin:2px 0 4px;font-size:14px;color:var(--mute)}.cta a.btn{display:inline-block;margin-top:8px;background:var(--ice);color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600}
+.cta.m{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:26px 0;padding:12px 16px}.cta.m span{font-size:14px;font-weight:600}.cta.m a.btn{margin-top:0}.cta.bar{display:none}@media (max-width:760px){.cta.bar:not([hidden]){display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;border-radius:0;border:0;border-top:1px solid var(--line)!important;background:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom));align-items:center;gap:10px;box-shadow:0 -4px 16px rgba(16,28,58,.08)}.cta.bar span{font-size:12px;color:var(--mute);flex:1;min-width:0}.cta.bar a.btn{margin:0;padding:10px 14px;font-size:14px;white-space:nowrap}body{padding-bottom:72px}}.cta.s{margin:18px 0;padding:14px 16px}.cta.s p{margin:2px 0 4px;font-size:14px;color:var(--mute)}.cta a.btn{display:inline-block;margin-top:8px;background:var(--ice);color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600}
 .tbl{overflow-x:auto;margin:12px 0}.tbl table{border-collapse:collapse;min-width:100%;font-size:14px;line-height:1.6}.tbl th,.tbl td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}.tbl th{background:#f3f6fd;white-space:nowrap}.src{font-size:13px;color:var(--mute)}.src li{color:var(--mute)}
 .list a{font-weight:600}.list p{margin:2px 0 18px;color:var(--mute)}</style>"""
 CTA = """<div class="cta"><b>作りたいものを押して選ぶだけで、頼める会社の候補が出ます</b>
@@ -61,6 +61,34 @@ def cta(slug, top=False):
     return CTA.replace('href="/">作りたいものから会社をさがす', f'href="{href}">{lab}')
 
 
+def cta_mid(slug):
+    """記事の途中（本文のまん中の見出しの前）に置く1行の入口"""
+    k = pick_cat(slug)
+    href = f'/?cat={k}' if k else '/'
+    lab = f'{PICK_NAME[k]}の会社をさがす' if k else '作りたいものから会社をさがす'
+    return f'<div class="cta m" data-place="mid"><span>読みながら、頼める会社も見てみる（無料・図面なし）</span><a class="btn" href="{href}">{lab}</a></div>'
+
+
+def cta_bar(slug):
+    """スマホで記事を読み進めたときだけ下に出る入口（2026-12-20：記事を読んだ人の約1割しかトップへ進んでいなかった）。
+    要点の下の入口が画面から消えてから出て、最後の入口が見えたら消える"""
+    k = pick_cat(slug)
+    href = f'/?cat={k}' if k else '/'
+    lab = f'{PICK_NAME[k]}の会社をさがす' if k else '作りたいものから会社をさがす'
+    return (f'<div class="cta bar" data-place="bar" hidden><span>無料・図面なし・会員登録なし</span><a class="btn" href="{href}">{lab}</a></div>'
+            "<script>(function(){var b=document.querySelector('.cta.bar'),t=document.querySelector('.cta.s'),e=document.querySelector('.cta:not(.s):not(.m):not(.bar)');"
+            "if(!b||!t)return;var q=0,f=function(){q=0;var h=innerHeight,past=t.getBoundingClientRect().bottom<0,end=e&&e.getBoundingClientRect().top<h;b.hidden=!(past&&!end)};"
+            "addEventListener('scroll',function(){if(!q){q=1;requestAnimationFrame(f)}},{passive:true});addEventListener('resize',f);f()})()</script>")
+
+
+def with_mid(slug, secs_list):
+    """本文の見出しが4つ以上あるとき、まん中の見出しの前に途中の入口を入れる"""
+    if len(secs_list) < 4:
+        return "".join(secs_list)
+    i = len(secs_list) // 2
+    return "".join(secs_list[:i]) + cta_mid(slug) + "".join(secs_list[i:])
+
+
 def ld(obj):
     return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False) + "</script>"
 
@@ -68,7 +96,7 @@ def ld(obj):
 def article(a):
     url = f"{SITE}/guide/{a['slug']}/"
     pts = "".join(f"<li>{p}</li>" for p in a["points"])
-    secs = "".join(f"<h2>{h}</h2>{b.strip()}" for h, b in a["sections"])
+    secs = with_mid(a["slug"], [f"<h2>{h}</h2>{b.strip()}" for h, b in a["sections"]])
     faq = ""
     if a.get("faq"):
         faq = "<h2>よくある質問</h2><dl>" + "".join(f"<dt>{q}</dt><dd>{ans}</dd>" for q, ans in a["faq"]) + "</dl>"
@@ -86,7 +114,7 @@ def article(a):
     cat, fig = V.topic(a["slug"])
     body = (f'<p class="crumb"><a href="/">KATACHI</a> › <a href="/guide/">ガイド</a></p><h1>{a["h1"]}</h1>'
             f'<p class="upd">更新日：{a["updated"].replace("-", "/")}</p>{V.hero(cat, fig, a["main"])}<div class="lead">{a["lead"]}</div>'
-            + V.points("この記事の要点", a["points"]) + cta(a["slug"], True) + V.restructure(f'{secs}{faq}{cta(a["slug"])}{src}{rel}') + factory_rel(a["slug"]) + pillar_index(a["slug"]))
+            + V.points("この記事の要点", a["points"]) + cta(a["slug"], True) + V.restructure(f'{secs}{faq}{cta(a["slug"])}{src}{rel}') + factory_rel(a["slug"]) + pillar_index(a["slug"]) + cta_bar(a["slug"]))
     graph = [ORG,
              {"@type": "Article", "headline": a["h1"], "description": a["desc"], "dateModified": a["updated"],
               "datePublished": a.get("published", a["updated"]), "inLanguage": "ja", "mainEntityOfPage": url,

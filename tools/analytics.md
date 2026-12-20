@@ -18,7 +18,7 @@
 | funnel_form | ④ 送る画面を開いた | 見積依頼・相談の画面（open_inquiry） |
 | funnel_sent | ⑤ 送った | 見積依頼・相談の送信が受付に届いた（generate_lead の sent が true） |
 
-記事などのページ（`tools/site_common.py`）からは `site_cta`（page_type：guide/idea/factory/other、place：top/end/header/footer/crumb/text、cat：set/none）。ガイドから `?cat=<種類>` で来ると、選択式で種類を選んだ状態から始まり `cat_from_page`（category）が出る。記事の種類の対応は `tools/seo_pages.py` の `PICK_CAT`。
+記事などのページ（`tools/site_common.py`）からは `site_cta`（page_type：guide/idea/factory/other、place：top（要点の下）/mid（本文の途中）/bar（スマホで読み進めると下に出るボタン）/end/header/footer/crumb/text、cat：set/none）。ガイドから `?cat=<種類>` で来ると、選択式で種類を選んだ状態から始まり `cat_from_page`（category）が出る。記事の種類の対応は `tools/seo_pages.py` の `PICK_CAT`。
 
 ## イベント一覧（ペットサイトと同じ snake_case の命名）
 共通パラメータ: `site_lang`（ja/en/zh）、`dataset`（real/demo）

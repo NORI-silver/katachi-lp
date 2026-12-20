@@ -1,6 +1,7 @@
 # AIどうしの引き継ぎメモ
 
 どのAI（Claude・ChatGPT・Codex・Gemini・Muse）も、作業の終わりにいちばん上へ1行足します。新しいものが上。
+- 2026-12-20 / Claude（道・形） / 記事→トップの入口：ガイド記事の本文の途中に入口（見出し4つ以上の記事）、スマホで読み進めると下に固定の「◯◯の会社をさがす」（要点の下の入口が消えてから、最後の入口が見えるまで）。site_cta の place に mid/bar / このPR / 2週間後に site_cta の place 別の数で効いたほうを残す
 - 2026-12-16 / Claude / SEO第8弾：新記事8本（ロット生産とは・アイデアの商品化・アイス・パン・ラーメン・中国のOEM工場・犬服・下着、tools/guides_b8_*.py）、順位の低い語に答える章2本（tools/meta_boost.py MORE8） / このPR / 12/29ごろ第7弾と合わせてSearch Consoleで確認
 - 2026-12-15 / Claude / SEO第7弾：表示が多くクリックの少ない17記事の title・description を検索語に合わせて直す（tools/meta_boost.py）、3記事に検索語の章、新記事7本（tools/guides_b7_*.py） / このPR / 2026-12-29ごろSearch Consoleでクリック率を確かめる
 - 2026-12-14 / Claude / 工場へのメールを送信者の住所（MAIL_SENDER_ADDR）なしでも送る（Nori 12-14 の判断）。住所が入っていれば末尾に載せる / このPR / 受付の貼り直しと新しいバージョンのデプロイ
