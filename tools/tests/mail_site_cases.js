@@ -25,7 +25,7 @@ const [base='http://localhost:8765/',shots]=process.argv.slice(2);
   ok('受付には国内の会社だけ聞く（海外は聞かない）',q&&q.names.length===2&&!q.names.includes(names[2]),q);
   ok('「メールですぐ届ける」とチェック（最初から入）',await p.$eval('#f-mailsend',x=>x.checked).catch(()=>false));
   ok('送り先の会社に「メールで届く」',await p.$$eval('#rf li[data-co] .chip.hi',a=>a.map(x=>x.textContent)).then(a=>a.includes('メールで届く')));
-  ok('配信停止の会社に「KATACHIから届けられない」と、代わりを提案する案内',await p.$$eval('#rf li[data-co] .chip',a=>a.map(x=>x.textContent)).then(a=>a.includes('KATACHIから届けられない'))&&/代わりの会社をご提案します/.test(await p.$eval('#rfTo',x=>x.textContent)));
+  ok('配信停止の会社に「KATACHIから届けられない」と、ほかの会社を選ぶ案内',await p.$$eval('#rf li[data-co] .chip',a=>a.map(x=>x.textContent)).then(a=>a.includes('KATACHIから届けられない'))&&/ほかの会社を選んでください/.test(await p.$eval('#rfTo',x=>x.textContent)));
   ok('担当者の箱の文言が変わる（送るとすぐ届く）',/送るとすぐKATACHIから届きます/.test(await p.$eval('#rfStaff',x=>x.textContent)));
   await p.evaluate(()=>{const r=document.querySelector('#wzRest');if(r)r.hidden=false;document.querySelectorAll('#rf details').forEach(d=>d.open=true)});
   // 必須を埋める
