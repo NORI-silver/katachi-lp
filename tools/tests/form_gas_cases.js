@@ -95,4 +95,8 @@ const run=(routes)=>{const log=[];ctx.UrlFetchApp={fetch:(u,o)=>{log.push({u,o})
 { const log=run({'https://a.jp/contact/':()=>res(200,'<form method="post"><p>メール<input name="m"></p><textarea name="b"></textarea></form>')});props.FORM_SEND='dry';
   const r=ctx.formDeliverOne_('K1','A','https://a.jp/contact/','https://k/reply/?k=A','');delete props.FORM_SEND;
   ok('FORM_SEND=dry は送らずに入れる内容を返す',r.st==='dry'&&!log.some(x=>x.o&&x.o.method==='post'),r); }
+{ run({'https://a.jp/contact/':()=>res(200,'<p>お問い合わせは下のフォームから</p><a href="/recruit/">採用</a><a href="form.html">お問い合わせフォームはこちら</a>'),
+    'https://a.jp/contact/form.html':()=>res(200,'<form method="post" action="/thanks"><p>メール<input name="m"></p><textarea name="b"></textarea></form>'),
+    'POST https://a.jp/thanks':()=>res(200,'<p>送信しました。ありがとうございました。</p>')});
+  ok('ページに入力欄が無ければ、同じサイトの「フォーム」へのリンクをたどる',ctx.formDeliverOne_('K1','A','https://a.jp/contact/','https://k/reply/?k=A','').st==='done'); }
 console.log(ng?ng+' NG':'all OK');process.exit(ng?1:0);

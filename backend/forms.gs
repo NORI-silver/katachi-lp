@@ -2221,14 +2221,46 @@ function formMail_(id, company, link, stop, note) {
   return mail;
 }
 
+// フォームのページを開く。そのページに入力欄が無ければ、同じサイトの「フォーム」へのリンク・iframe を2つまでたどる
+function formFind_(jar, page) {
+  var g = formHttp_(jar, page);
+  if (!g.html || g.code >= 400) return {g: g, form: {error: 'フォームのページが開けない（' + g.code + '）'}, pages: [g.html]};
+  var form = formParse_(g.html, g.url), pages = [g.html];
+  if (!form.error || !/見つからない/.test(form.error)) return {g: g, form: form, pages: pages};
+  var host = mailHost_(g.url), cand = [], seen = {}, m;
+  var re = /<(a|iframe)\b([^>]*)>([\s\S]{0,300}?)(?=<\/a>|<\/iframe>|<a\b|$)/gi;
+  var s = String(g.html).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ');
+  while ((m = re.exec(s)) && cand.length < 300) {
+    var href = fAttr_(m[2], m[1].toLowerCase() === 'a' ? 'href' : 'src');
+    if (!href || /^(mailto:|tel:|javascript:|#)/i.test(href) || /\.(pdf|jpe?g|png|gif|zip|docx?|xlsx?)(\?|$)/i.test(href)) continue;
+    var u = fUrl_(href, g.url).replace(/#.*$/, '');
+    if (mailHost_(u) !== host || u === g.url || seen[u]) continue;
+    var key = (fTxt_(m[3]) + ' ' + href).toLowerCase(), sc = m[1].toLowerCase() === 'iframe' ? 5 : 0;
+    if (/見積|estimate|quote/.test(key)) sc += 4;
+    if (/フォーム|form|入力|inquiry|enquiry|contact|お問い?合わ?せ|問合|toiawase|ご相談|依頼/.test(key)) sc += 3;
+    if (/採用|recruit|求人|entry|ir\b|privacy|プライバシー|個人情報|サイトマップ|sitemap/.test(key)) sc = 0;
+    if (sc) { seen[u] = 1; cand.push([u, sc]); }
+  }
+  cand.sort(function (a, b) { return b[1] - a[1]; });
+  for (var i = 0; i < Math.min(2, cand.length); i++) {
+    var g2 = formHttp_(jar, cand[i][0]);
+    if (!g2.html || g2.code >= 400) continue;
+    pages.push(g2.html);
+    var f2 = formParse_(g2.html, g2.url);
+    if (!f2.error) return {g: g2, form: f2, pages: pages};
+  }
+  return {g: g, form: form, pages: pages};
+}
+
 // 1社のフォームに送る。戻り値 {ok, st:'done'|'noway'|'retry'|'dry', why}
 function formDeliverOne_(id, company, page, link, note) {
-  var jar = {}, g;
-  try { g = formHttp_(jar, page); } catch (err) { return {st: 'retry', why: '読めない: ' + String(err).slice(0, 80)}; }
+  var jar = {}, g, fd;
+  try { fd = formFind_(jar, page); } catch (err) { return {st: 'retry', why: '読めない: ' + String(err).slice(0, 80)}; }
+  g = fd.g;
   if (!g.html || g.code >= 400) return {st: g.code >= 500 || !g.code ? 'retry' : 'noway', why: 'フォームのページが開けない（' + g.code + '）'};
-  if (mailRefuses_(g.html)) return {st: 'noway', why: '営業お断りの表示（フォームでも送らない）'};
+  if (fd.pages.some(mailRefuses_)) return {st: 'noway', why: '営業お断りの表示（フォームでも送らない）'};
   if (FORM_CAPTCHA.test(g.html)) return {st: 'noway', why: '画像認証などがあり自動では送れない'};
-  var form = formParse_(g.html, g.url);
+  var form = fd.form;
   if (form.error) return {st: 'noway', why: form.error};
   var kk = String(link).split('k=')[1] || '', mail = formMail_(id, company, link, CONFIG.SITE_URL + 'reply/?k=' + kk + '&stop=1', note);
   var fill = formFill_(form, mail, formSender_());
@@ -2298,19 +2330,19 @@ function formDeliver_(t0, budget) {
 
 // 送らずに、フォームを読めるか・埋められるかだけ試す（エディタで formDryRun(20) を実行。フォームだけの会社から順に）
 function formDryRun(n) {
-  n = Math.min(+n || 20, 40);
+  n = Math.min(+n || 30, 40);
   var sh = mailTab_(), rows = sh.getRange(2, 1, sh.getLastRow() - 1, 13).getValues().filter(function (r) { return r[8] === 'あり' && r[9] && r[12] === 'フォームのみ'; });
   var start = Math.floor(Math.random() * Math.max(1, rows.length - n)), t0 = Date.now(), tally = {}, lines = [];
   rows.slice(start, start + n).forEach(function (r) {
     if (Date.now() - t0 > 300000) return;
     var jar = {}, why = '', st = '';
     try {
-      var g = formHttp_(jar, String(r[9]));
+      var fd = formFind_(jar, String(r[9])), g = fd.g;
       if (!g.html || g.code >= 400) { st = 'noway'; why = '開けない ' + g.code; }
-      else if (mailRefuses_(g.html)) { st = 'noway'; why = '営業お断り'; }
+      else if (fd.pages.some(mailRefuses_)) { st = 'noway'; why = '営業お断り'; }
       else if (FORM_CAPTCHA.test(g.html)) { st = 'noway'; why = '画像認証'; }
       else {
-        var form = formParse_(g.html, g.url);
+        var form = fd.form;
         if (form.error) { st = 'noway'; why = form.error; }
         else {
           var fill = formFill_(form, {subject: '【KATACHI】見積のご相談（受付番号 TEST）', body: 'テスト', short: 'テスト'}, formSender_());
@@ -2318,8 +2350,9 @@ function formDryRun(n) {
         }
       }
     } catch (err) { st = 'retry'; why = String(err).slice(0, 80); }
-    var key = st === 'ok' ? '送れそう' : why.replace(/^必須: .*(電話番号).*$/, '必須: 電話番号').replace(/^必須: .*(住所).*$/, '必須: 住所').replace(/^必須: .*$/, '必須: そのほかの欄').replace(/^開けない.*$/, '開けない');
-    tally[key] = (tally[key] || 0) + 1; lines.push(r[0] + '\t' + st + '\t' + why);
+    why = String(why).replace(/\s+/g, ' ');
+    var key = st === 'ok' ? '送れそう' : /^必須: /.test(why) ? '必須: ' + [/電話番号/.test(why) ? '電話' : '', /住所/.test(why) ? '住所' : '', why.replace(/[^、]*(電話番号|住所)[^、]*/g, '').replace(/^必須: |、/g, '').trim() ? 'ほか' : ''].filter(String).join('・') : why.replace(/^開けない.*$/, '開けない');
+    tally[key] = (tally[key] || 0) + 1; lines.push(r[0] + '\t' + st + '\t' + why + '\t' + r[9]);
   });
   Logger.log(JSON.stringify(tally)); Logger.log(lines.join('\n'));
   return {tally: tally, lines: lines};
