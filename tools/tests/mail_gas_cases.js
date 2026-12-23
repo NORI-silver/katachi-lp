@@ -163,4 +163,20 @@ ok('送る前に止めた会社には送らない',r3.ok&&!r3.sent.length&&r3.sk
 { ctx.offerSummary_=()=>({summary:'部品を2個',qty:'2個',due:'',items:[]});const f=ctx.factoryMail_('K1','A社','https://x/reply/?k=a','https://x/stop','','画像は3Dプリント用モデルのページの画面です。');
   ok('運営者の補足は「KATACHI からの補足」として載る',/■ KATACHI からの補足\n画像は3Dプリント用モデル/.test(f.body),f.body.slice(-600));
   ok('補足が無ければ見出しも出さない',!/KATACHI からの補足/.test(ctx.factoryMail_('K1','A社','https://x/reply/?k=a','https://x/stop','').body)); }
+// ---- 工場からのメールの返信を記録する（2026-12-23） ----
+{ const D=vm.runInContext('Date',ctx);const mk=(rows)=>{const r=rows.slice();return {rows:r,getLastRow:()=>r.length,getRange:(row,col,n,w)=>({getValues:()=>r.slice(row-1,row-1+n).map(x=>x.slice(col-1,col-1+(w||1))),setValue:v=>{r[row-1][col-1]=v},setValues:v=>{v.forEach((x,i)=>{r[row-1+i]=x})}})}};
+  const of=mk([['h'],['K261211-6R5V','有限会社光沢','','','','','','','','','','k1','メールで送信 12-15 08:33（data@kotaku.co.jp）\n'],['K261213-R8W6','有限会社光沢','','','','','','','','','','k2','メールで送信 12-15 08:33（data@kotaku.co.jp）\n'],['K261204-GS5O','ApparelX','','','','','','','','','','k3','メールで送信 12-15 08:33（info@apparelx.jp）\n']]);
+  const rp=mk([['受け取り日時']]);
+  const keepS=ctx.slotTab_,keepO=ctx.offerTab_;ctx.slotTab_=()=>rp;ctx.offerTab_=()=>of;ctx.prop_=k=>k==='MAIL_FROM'?'desk@x.jp':'';
+  ctx.Session={getEffectiveUser:()=>({getEmail:()=>'owner@x.jp'})};ctx.Utilities={formatDate:()=>'12-20 10:00'};
+  const msg=(id,from,to,subj,body)=>({getId:()=>id,getFrom:()=>from,getTo:()=>to,getCc:()=>'',getSubject:()=>subj,getPlainBody:()=>body,getDate:()=>new D(0)});
+  const th=[{getMessages:()=>[msg('m0','KATACHI 見積窓口 <desk@x.jp>','data@kotaku.co.jp','【KATACHI】見積のご相談（受付番号 K261213-R8W6）','送った本文'),
+    msg('m1','光沢 <data@kotaku.co.jp>','KATACHI 見積窓口 <desk@x.jp>','Re: 【KATACHI】見積のご相談（受付番号 K261213-R8W6）','お見積りします。\n> 引用')]},
+    {getMessages:()=>[msg('m2','info@apparelx.jp','desk@x.jp','Re: ご相談','対応可能です'),msg('m3','spam@z.jp','other@x.jp','広告','x')]}];
+  const n=ctx.collectReplies(th);
+  ok('返信の記録: 見積窓口あての工場の返信だけ入る（自分の送信・ほかあては入らない）',n===2&&rp.rows.length===3,rp.rows);
+  ok('返信の記録: 受付番号で打診を当て、引用は切る',rp.rows[1][1]==='K261213-R8W6'&&rp.rows[1][2]==='有限会社光沢'&&rp.rows[1][5]==='お見積りします。'&&/^メールで返信/.test(of.rows[2][12])&&!/^メールで返信/.test(of.rows[1][12]),[rp.rows[1],of.rows[1][12],of.rows[2][12]]);
+  ok('返信の記録: 受付番号が無くても送り先が1件ならその打診',rp.rows[2][1]==='K261204-GS5O'&&rp.rows[2][2]==='ApparelX',rp.rows[2]);
+  ok('返信の記録: 同じメールは2回入れない',ctx.collectReplies(th)===0&&rp.rows.length===3);
+  ctx.slotTab_=keepS;ctx.offerTab_=keepO; }
 console.log(ng?ng+' NG':'all OK');process.exit(ng?1:0);
