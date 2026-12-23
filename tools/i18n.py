@@ -1539,3 +1539,9 @@ T.update({
     "KATACHIから届けられない": ("Cannot be sent by KATACHI", "KATACHI 无法送达"),
     "は、KATACHIからの依頼の受け付けを止めています。ほかの会社を選んでください（このまま送っても、この会社には届きません）。": (" has stopped accepting requests from KATACHI. Please choose other companies (if you send as is, it will not reach this company).", " 已停止接收 KATACHI 的委托。请选择其他公司（直接发送也不会送达该公司）。"),
 })
+
+T['電話番号・住所の記入が必須の問い合わせフォームの会社に送るときだけ、あなたの電話番号・住所をその会社のフォームに記入します。ほかの会社には、会社が受けると決まったときにお伝えします。'] = ("Only when we send to a company whose inquiry form requires a phone number and address do we enter yours in that company's form. Other companies receive them only once they decide to accept.", '仅当发送给咨询表单必须填写电话和地址的公司时，才会在该公司的表单中填写您的电话和地址。其他公司要在决定接单后才会告知。')
+T['電話番号・住所（任意）'] = ('Phone number and address (optional)', '电话和地址（可选）')
+T['には、問い合わせフォームから届けます。フォームで電話番号・住所が必須のときだけ、ここに入れた電話番号・住所をその会社のフォームに記入します（お名前・メールは書きません）。空けておくと、その会社には届けられないことがあります。'] = (" will receive your request through their inquiry form. Only if the form requires a phone number and address do we enter the ones below (not your name or email). If left blank, we may not be able to reach that company.", '将通过咨询表单送达。仅当表单必须填写电话和地址时，才会填写下面的电话和地址（不填写姓名和邮箱）。留空时可能无法送达该公司。')
+T['住所（都道府県から）'] = ('Address (starting with prefecture)', '地址（从都道府县开始）')
+T['例：東京都千代田区千代田1-1'] = ('e.g. 1-1 Chiyoda, Chiyoda-ku, Tokyo', '例：东京都千代田区千代田1-1')

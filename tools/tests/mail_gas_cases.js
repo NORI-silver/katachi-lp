@@ -213,6 +213,17 @@ ok('配信停止の会社は mailable の stop に出る（サイトで「届け
   ok('工場の断りを依頼者に知らせる',sent.slice(n4).some(m=>m.to==='a@example.com'&&/お受けできない/.test(m.body)&&/時期が合わない/.test(m.body)));
 }
 
+// ---- 依頼者の電話番号・住所（フォームで必須の会社に送るときだけ使う。2026-12-23 の版に同意した依頼だけ） ----
+{ ctx.dlvPlan_('K7',[{company:'Z社',country:'JP'}],'z@x.jp',{pii:{v:'2026-12-23',tel:'090-3333-4444',addr:'東京都港区1-1'}});
+  const r7=ctx.dlvRows_(r=>r[0]==='K7')[0].r;
+  ok('送り先の行に依頼者の電話番号・住所を残す（フォームで必須のときだけ使う）',ctx.piiOf_(r7)&&ctx.piiOf_(r7).tel==='090-3333-4444',r7);
+  ctx.dlvPlan_('K7',[{company:'Y社',country:'JP'}],'z@x.jp',{admin:true});
+  ok('運営者が送り先を足しても、同じ依頼の電話番号・住所を引き継ぐ',ctx.piiOf_(ctx.dlvRows_(r=>r[0]==='K7'&&r[1]==='Y社')[0].r).addr==='東京都港区1-1');
+  ctx.dlvPlan_('K8',[{company:'Z社',country:'JP'}],'z@x.jp',{pii:{v:'2026-11-12',tel:'090-3333-4444'}});
+  ok('前の版の規約で送られた依頼には残さない',ctx.piiOf_(ctx.dlvRows_(r=>r[0]==='K8')[0].r)===null);
+  const mm=ctx.mailable_({names:['E製作所','F工業','D社']});
+  ok('mailable: フォームで届ける会社で電話・住所の欄がある会社を pii で返す',Array.isArray(mm.pii)&&mm.terms==='2026-12-23',mm);
+}
 // ---- 同じ依頼の送り直しは二重に受け付けない ----
 { const main2=sheet([ctx.HEAD]);main2.appendRow=r=>main2.rows.push(r);
   const keepS=ctx.sheet_;ctx.sheet_=()=>main2;ctx.ContentService={createTextOutput:t=>({setMimeType:()=>JSON.parse(t)}),MimeType:{JSON:1}};
@@ -247,7 +258,7 @@ ok('配信停止の会社は mailable の stop に出る（サイトで「届け
   ok('止まっている依頼: 12時間以上・未対応・打診なし・運営者のテストを除く',n===1&&/K1/.test(sent[0].body)&&!/K2|K3|K4|K5/.test(sent[0].body)&&/選ばれていません/.test(sent[0].body),sent[0]);
   const got=[];ctx.factorySend_=(to,s,b)=>got.push({to,s,b});
   ctx.tellRequester_('K1','a@x.jp','ja',['株式会社ウエスト'],['有限会社J PLUS']);
-  ok('依頼者への知らせ: 送った会社と手で打診する会社、連絡先はまだ伝えていない',got[0].to==='a@x.jp'&&/K1/.test(got[0].s)&&/株式会社ウエスト/.test(got[0].b)&&/有限会社J PLUS/.test(got[0].b)&&/まだ伝えていません/.test(got[0].b),got[0]);
+  ok('依頼者への知らせ: 送った会社と手で打診する会社、連絡先は受けると決まったときに伝える',got[0].to==='a@x.jp'&&/K1/.test(got[0].s)&&/株式会社ウエスト/.test(got[0].b)&&/有限会社J PLUS/.test(got[0].b)&&/「受ける」を選んだときだけ/.test(got[0].b),got[0]);
 }
 { ctx.offerSummary_=()=>({summary:'部品を2個',qty:'2個',due:'',items:[]});const f=ctx.factoryMail_('K1','A社','https://x/reply/?k=a','https://x/stop','','画像は3Dプリント用モデルのページの画面です。');
   ok('運営者の補足は「KATACHI からの補足」として載る',/■ KATACHI からの補足\n画像は3Dプリント用モデル/.test(f.body),f.body.slice(-600));

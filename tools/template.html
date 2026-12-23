@@ -4954,13 +4954,14 @@ function rfq(names){
     <p class="muted rflead" style="margin:0;font-size:13px">製品の概要と「AIが補う」の欄は、入力した内容からAIが下書きしています。直してから送れます。</p>
     <form class="form" id="rf" novalidate>
       ${RFQ(r,qty).map((g,gi)=>`<details class="grp" ${g[1].some(f=>f[3]==='req'||f[2]==='media')||g[0]==='見積に要ること'?'open':''}><summary><span>${g[0]}</span><small>${g[1].some(f=>f[3]==='req')?'必須あり':g[1].some(f=>f[2]==='media')||g[0]==='見積に要ること'?'見積の精度が上がります':'任意'}</small></summary><div class="in">${g[1].map(fld).join('')}</div></details>`).join('')}
-      <label class="chk"><input type="checkbox" id="f-agree"><span>${TERMS_URL?`<a href="${TERMS_URL}" target="_blank" rel="noopener">利用規約</a>と<a href="${PRIVACY_URL}" target="_blank" rel="noopener">プライバシーポリシー</a>`:'利用規約とプライバシーポリシー'}に同意します<span class="req">必須</span></span></label>
+      <label class="chk"><input type="checkbox" id="f-agree"><span>${TERMS_URL?`<a href="${TERMS_URL}" target="_blank" rel="noopener">利用規約</a>と<a href="${PRIVACY_URL}" target="_blank" rel="noopener">プライバシーポリシー</a>`:'利用規約とプライバシーポリシー'}に同意します<span class="req">必須</span><small>電話番号・住所の記入が必須の問い合わせフォームの会社に送るときだけ、あなたの電話番号・住所をその会社のフォームに記入します。ほかの会社には、会社が受けると決まったときにお伝えします。</small></span></label>
       ${names.some(n=>abroad(D.companies[n]))?`<label class="chk"><input type="checkbox" id="f-abroad-ok"><span>海外の会社（${[...new Set(names.filter(n=>abroad(D.companies[n])).map(n=>CTRY[D.companies[n].country]||D.companies[n].country))].join('、')}）に依頼内容を渡すことに同意します<small>国外の会社に渡すときは、担当者が送る前にもう一度確認します。同意しない場合は、海外の会社には送りません。</small></span></label>`:''}
       <div class="ferr" id="rfErr" role="alert"></div>
       <div class="blk" id="rfTo"><h4><span>送り先</span> · <span id="rfToCount" translate="no">${names.length}</span><span>社</span></h4>${names.length?'':'<p class="muted" style="margin:0;font-size:13px">会社は選ばれていません。担当者が候補から合いそうな会社を選んで打診します。</p>'}<ul class="list">${names.map(n=>`<li data-co="${esc(n)}"><span style="display:flex;gap:10px;align-items:center">${avatar(n)}<span style="flex:1;min-width:0"><b style="font-weight:600">${esc(n)}</b><span class="s" style="display:block">${esc(roles(n))}</span></span><span class="chip">${esc(dlvLang(D.companies[n]))}</span></span></li>`).join('')}</ul></div>
       <div class="blk" id="rfLang"><h4>届ける言語</h4><p class="muted" style="margin:0;font-size:13px">海外の会社には、依頼書を相手の言語に翻訳して届けます。返事はあなたの言語に翻訳して表示します。</p>
         ${window.claude?'<div><button type="button" class="btn sm" id="trPrev">翻訳を見る</button></div>':''}<div id="trOut" style="display:grid;gap:8px"></div></div>
       <div id="mlBox"></div>
+      <div id="piiBox"></div>
       <div class="empty" id="rfStaff"><p>KATACHIが依頼を受け付け、内容を確認してから会社に打診します。</p></div>
       <button class="btn pri" type="submit" style="height:48px">${QK?(design?'この内容で相談を送る':'この内容で送る'):'この内容で依頼する'}</button>
     </form>`);
@@ -4996,7 +4997,7 @@ function rfq(names){
     const abroadOk=!!$('#f-abroad-ok')?.checked;
     const team=G?names.map(n=>({step:roles(n),company:n,country:D.companies[n]?.country||'JP'})):Object.entries(S.assign).map(([rid,n])=>({step:R().per_requirement.find(p=>p.requirement.id===rid)?.requirement.purpose||rid,company:n,country:D.companies[n]?.country||'JP'}));
     const ups=await upListD().catch(()=>upList()),upKey=ups.list.length?rkey():'';
-    const payload={type:'rfq',upload:upKey?{key:upKey,count:ups.list.length,bytes:ups.bytes}:undefined,lang:window.KATACHI_LANG?window.KATACHI_LANG():'ja',idea:QK?$('#f-sum').value.trim():S.idea||r.idea,matched:S.matched||'',scenario:S.scen,plan:R().teams[S.plan]?.profile||'',steps:G&&S.src==='text'?(S.anal?.codes||[]).map(c=>CAPN[c]||c):undefined,guided:G&&S.src==='guided'?{category:gCat()?.t,process:S.g.proc,material:S.g.mat,quantity:S.g.qty,drawing:S.g.draw,due:S.g.due,region:S.g.reg,caps:gCodes()}:undefined,fields:allVals(r,qty).concat(mediaVals()),team:team.filter(t=>abroadOk||!abroad(D.companies[t.company])),abroad_ok:abroadOk,files:S.files.map(f=>f.name),slot:slotOf(),mail:mailPick(abroadOk),mail_off:!!($('#f-mailsend')&&!$('#f-mailsend').checked),rk:RK,page:location.href.split('#')[0]};
+    const payload={type:'rfq',upload:upKey?{key:upKey,count:ups.list.length,bytes:ups.bytes}:undefined,lang:window.KATACHI_LANG?window.KATACHI_LANG():'ja',idea:QK?$('#f-sum').value.trim():S.idea||r.idea,matched:S.matched||'',scenario:S.scen,plan:R().teams[S.plan]?.profile||'',steps:G&&S.src==='text'?(S.anal?.codes||[]).map(c=>CAPN[c]||c):undefined,guided:G&&S.src==='guided'?{category:gCat()?.t,process:S.g.proc,material:S.g.mat,quantity:S.g.qty,drawing:S.g.draw,due:S.g.due,region:S.g.reg,caps:gCodes()}:undefined,fields:allVals(r,qty).concat(mediaVals()),team:team.filter(t=>abroadOk||!abroad(D.companies[t.company])),abroad_ok:abroadOk,files:S.files.map(f=>f.name),slot:slotOf(),mail:mailPick(abroadOk),mail_off:!!($('#f-mailsend')&&!$('#f-mailsend').checked),pii_form:{v:PII_TERMS,tel:(($('#pii-tel')||{}).value||($('#f-tel')||{}).value||'').trim(),addr:(($('#pii-addr')||{}).value||'').trim()},rk:RK,page:location.href.split('#')[0]};
     const receipt=await sendRfq(payload);
     const sh=$('#ov .sheet'),ok=!!receipt.id;
     if(receipt.bad){
@@ -5088,12 +5089,18 @@ function consult(name){
    依頼者のお名前・連絡先は、会社が「受ける」を選んだときだけその会社に伝える（同「事業者が受ける場合のみ個人情報を共有する」）。
    前の形の確認メールのボタン（?send=鍵）は、届いているメールのために残す。 */
 let ML=null;
+const PII_TERMS='2026-12-23';/* 電話番号・住所の扱いを書いた利用規約・プライバシーポリシーの版。受付はこの版に同意した依頼にだけ当てはめる */
 async function mailOffer(names,vals){ML=null;const box=$('#mlBox');if(!box||!FORM_URL)return;
   const dom=names.filter(n=>!abroad(D.companies[n]));if(!dom.length)return;
   let j=null;try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);const r=await fetch(FORM_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'mailable',names:dom.slice(0,40)}),signal:ac.signal});clearTimeout(tm);j=await r.json()}catch(e){}
   if(j&&j.ok&&(j.stop||[]).length&&$('#mlBox')===box){/* KATACHIからの依頼の受け付けを止めた会社（配信停止）：送っても届けられないので、先に知らせる */
     j.stop.forEach(n=>{const li=$(`#rf li[data-co="${CSS.escape(n)}"] .chip`);li&&li.insertAdjacentHTML('beforebegin','<span class="chip">KATACHIから届けられない</span>')});
     const nb=document.createElement('p');nb.className='muted mlstop';nb.style.cssText='margin:0;font-size:13px';nb.innerHTML=`<span translate="no">${j.stop.map(esc).join('、')}</span><span>は、KATACHIからの依頼の受け付けを止めています。ほかの会社を選んでください（このまま送っても、この会社には届きません）。</span>`;$('#rfTo')?.appendChild(nb);track('mail_stop_shown',{companies:j.stop.length})}
+  if(j&&j.ok&&(j.pii||[]).length&&$('#mlBox')===box&&$('#piiBox')){/* 問い合わせフォームで届ける会社：フォームで電話番号・住所が必須のときだけ、依頼者の電話番号・住所を記入する（Nori 2026-12-23）。必要な会社が選ばれているときだけ欄を出す */
+    const tel=$('#f-tel')?.value||'';
+    $('#piiBox').innerHTML=`<div class="blk"><h4>電話番号・住所（任意）</h4><p class="muted" style="margin:0;font-size:13px"><span translate="no">${j.pii.map(esc).join('、')}</span><span>には、問い合わせフォームから届けます。フォームで電話番号・住所が必須のときだけ、ここに入れた電話番号・住所をその会社のフォームに記入します（お名前・メールは書きません）。空けておくと、その会社には届けられないことがあります。</span></p>
+      <div class="form" style="gap:10px"><label for="pii-tel"><span>電話番号</span><input type="tel" id="pii-tel" autocomplete="tel" value="${esc(tel)}"></label><label for="pii-addr"><span>住所（都道府県から）</span><input type="text" id="pii-addr" autocomplete="street-address" placeholder="例：東京都千代田区千代田1-1"></label></div></div>`;
+    track('pii_shown',{companies:j.pii.length})}
   if(!j||!j.ok||!j.on||!(j.names||[]).length||$('#mlBox')!==box||$('#rf')?.dataset.busy)return;
   ML=j.names.slice(0,j.max||10);track('mail_offer',{companies:ML.length,of:names.length});
   ML.forEach(n=>{const li=$(`#rf li[data-co="${CSS.escape(n)}"] .chip`);li&&li.insertAdjacentHTML('beforebegin','<span class="chip hi">メールで届く</span>')});
