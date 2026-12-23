@@ -99,4 +99,22 @@ const run=(routes)=>{const log=[];ctx.UrlFetchApp={fetch:(u,o)=>{log.push({u,o})
     'https://a.jp/contact/form.html':()=>res(200,'<form method="post" action="/thanks"><p>メール<input name="m"></p><textarea name="b"></textarea></form>'),
     'POST https://a.jp/thanks':()=>res(200,'<p>送信しました。ありがとうございました。</p>')});
   ok('ページに入力欄が無ければ、同じサイトの「フォーム」へのリンクをたどる',ctx.formDeliverOne_('K1','A','https://a.jp/contact/','https://k/reply/?k=A','').st==='done'); }
+// ---- 電話番号・住所が必須のフォーム：依頼者が送るときに同意した電話番号・住所を、その欄にだけ記入する（Nori 2026-12-23） ----
+{ const TF='<form method="post" action="/s"><p>お名前*<input name="n" required></p><p>電話番号*<input type="tel" name="tel" required></p><p>FAX<input name="fax"></p><p>ご住所<input name="addr"></p><p>メール*<input type="email" name="m" required></p><p>内容*<textarea name="b" required></textarea></p></form>';
+  const mk=()=>{const log=run({'https://a.jp/contact/':()=>res(200,TF),'POST https://a.jp/s':()=>res(200,'<p>送信が完了しました</p>')});return log};
+  let log=mk();let r=ctx.formDeliverOne_('K1','A','https://a.jp/contact/','https://k/reply/?k=A','',null);
+  ok('依頼者の電話番号が無い（前の版の依頼など）→ 送らない',r.st==='noway'&&/電話番号・住所が必須/.test(r.why)&&!log.some(x=>x.o&&x.o.method==='post'),r);
+  log=mk();r=ctx.formDeliverOne_('K1','A','https://a.jp/contact/','https://k/reply/?k=A','',{v:'2026-12-23',tel:'090-1111-2222',addr:'東京都千代田区1-1'});
+  const pb=decodeURIComponent((log.find(x=>x.o&&x.o.method==='post')||{o:{payload:''}}).o.payload.replace(/\+/g,' '));
+  ok('必須の電話番号の欄にだけ依頼者の電話番号を入れて送る（任意の住所の欄には入れない）',r.st==='done'&&/tel=090-1111-2222/.test(pb)&&/addr=&/.test(pb)&&/n=KATACHI 見積窓口/.test(pb)&&/依頼者の電話番号を記入/.test(r.why),{r,pb:pb.slice(0,200)});
+  ok('本文に「必須のため依頼者の電話番号を記入」と書く',/必須のため、電話番号・住所の欄には依頼者の電話番号を記入/.test(pb));
+  log=run({'https://a.jp/contact/':()=>res(200,'<form method="post" action="/s"><p>電話番号<input type="tel" name="tel"></p><p>メール*<input type="email" name="m" required></p><textarea name="b"></textarea></form>'),'POST https://a.jp/s':()=>res(200,'<p>送信が完了しました</p>')});
+  r=ctx.formDeliverOne_('K1','A','https://a.jp/contact/','https://k/reply/?k=A','',{v:'2026-12-23',tel:'090-1111-2222',addr:''});
+  const pb2=decodeURIComponent(log.find(x=>x.o&&x.o.method==='post').o.payload);
+  ok('電話番号が任意のフォームには、依頼者の電話番号を入れない',r.st==='done'&&!/090/.test(pb2),pb2.slice(0,120));
+  log=run({'https://a.jp/contact/':()=>res(200,'<form method="post" action="/s"><p>住所*<input name="addr" required></p><p>メール*<input type="email" name="m" required></p><textarea name="b"></textarea></form>')});
+  r=ctx.formDeliverOne_('K1','A','https://a.jp/contact/','https://k/reply/?k=A','',{v:'2026-12-23',tel:'090-1111-2222',addr:''});
+  ok('住所が必須で依頼者の住所が無い → 送らない',r.st==='noway'&&/住所が入っていない/.test(r.why),r);
+  ok('同意した規約の版が違う依頼には使わない',ctx.piiPack_({v:'2026-11-01',tel:'090'})===''&&/090/.test(ctx.piiPack_({v:'2026-12-23',tel:'090-1',addr:''}))&&ctx.piiOf_(['','','','','','','','','','',''])===null);
+}
 console.log(ng?ng+' NG':'all OK');process.exit(ng?1:0);

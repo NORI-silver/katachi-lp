@@ -7,7 +7,7 @@ const [base='http://localhost:8765/',shots]=process.argv.slice(2);
   await c.addInitScript(()=>(localStorage.setItem('katachi-lang',JSON.stringify({lang:'ja'})),sessionStorage.setItem('katachi-inp','free')));
   const posts=[];let mailName='',rfqMode='ok',stopName='';
   await c.route(/script\.google\.com/,r=>{let j={};try{j=JSON.parse(r.request().postData()||'{}')}catch(e){}posts.push(j);
-    if(j.type==='mailable')return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,on:true,names:j.names.slice(0,1),stop:stopName?[stopName]:[],max:10})});
+    if(j.type==='mailable')return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,on:true,names:j.names.slice(0,1),stop:stopName?[stopName]:[],pii:['フォーム工業'],terms:'2026-12-23',max:10})});
     if(j.type==='rfq'||j.type==='consult'){
       if(rfqMode==='down')return r.abort();
       return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,id:'K261223-ABCD',dlv:{sent:(j.mail||[]).slice(0,1),pending:['手で届ける工業'],blocked:[]}})})}
@@ -33,6 +33,9 @@ const [base='http://localhost:8765/',shots]=process.argv.slice(2);
     f.querySelectorAll('select').forEach(s=>{if(!s.value&&s.options.length>1)s.selectedIndex=1});
     ['f-sum','f-qty','f-size','f-due'].forEach(id=>{const e=document.getElementById(id);if(e&&!e.value)e.value='テスト 100個'});
     document.getElementById('f-mail').value='a@example.com';document.getElementById('f-name')&&(document.getElementById('f-name').value='山田');document.getElementById('f-agree').checked=true});
+  ok('フォームで電話番号・住所が必須になりうる会社があるときだけ、電話番号・住所の欄（任意）を出す',/フォーム工業/.test(await p.$eval('#piiBox',x=>x.textContent).catch(()=>''))&&!!(await p.$('#pii-tel'))&&!!(await p.$('#pii-addr')));
+  ok('同意のところに、電話番号・住所をフォームで必須の会社に記入すると一文で書く',/電話番号・住所の記入が必須の問い合わせフォームの会社に送るときだけ/.test(await p.$eval('#f-agree',x=>x.closest('label').textContent)));
+  await p.fill('#pii-tel','03-1111-2222');await p.fill('#pii-addr','東京都港区1-1');
   ok('送る人の名前・住所の欄は無い（送信者は KATACHI）',!(await p.$('#f-sname'))&&!(await p.$('#f-saddr')));
   ok('連絡先は「受ける」を選んだ会社にだけ伝えると書く',/「受ける」を選んだときだけ/.test(await p.$eval('#mlBox',x=>x.textContent)));
   await p.evaluate(()=>{const d=document.querySelector('#mlPrev');d.open=true;d.dispatchEvent(new Event('toggle'))});await p.waitForTimeout(200);
@@ -43,6 +46,7 @@ const [base='http://localhost:8765/',shots]=process.argv.slice(2);
   await p.evaluate(()=>document.querySelector('#rf').requestSubmit());await p.waitForTimeout(2500);
   const rq=posts.find(x=>x.type==='rfq');
   ok('依頼に mail（国内の会社名）・受付キー rk が入り、送る人は送らない',rq&&JSON.stringify(rq.mail)===JSON.stringify([q.names[0]])&&!rq.mail_sender&&/^[A-Za-z0-9]{20,}$/.test(rq.rk||'')&&rq.mail_off===false,rq&&{mail:rq.mail,rk:rq.rk,err:await p.$eval('#rfErr',x=>x.textContent).catch(()=>'')});
+  ok('依頼に電話番号・住所と同意した規約の版が入る',rq&&rq.pii_form&&rq.pii_form.v==='2026-12-23'&&rq.pii_form.tel==='03-1111-2222'&&rq.pii_form.addr==='東京都港区1-1',rq&&rq.pii_form);
   const ov=await p.$eval('#ov',x=>x.textContent).catch(()=>'');
   ok('受付の画面: 受付番号・メールで届けた会社・これから届ける会社（まだ届いていない）を分けて出す',/K261223-ABCD/.test(ov)&&/KATACHIからメールで届けた会社/.test(ov)&&ov.includes(q.names[0])&&/KATACHIがこれから届ける会社/.test(ov)&&/まだ届いていません/.test(ov)&&/手で届ける工業/.test(ov),ov.slice(0,400));
   if(shots)await p.screenshot({path:path.join(shots,'mail_receipt.png')});

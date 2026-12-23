@@ -95,7 +95,7 @@ function doPost(e) {
     // メールのわかる会社には KATACHI からすぐ送り、ほかは「連絡先の調べ直し」「担当者がフォーム等で届ける」として「メール送信」タブに残す（dlvPlan_）。
     var dv = null, note = '';
     if (p.type === 'rfq' && (p.team || []).length) {
-      try { dv = dlvPlan_(id, p.team, email, {mailOff: !!p.mail_off}); } catch (err) { console.error(err); note = '■ 届け方の準備でエラー: ' + String(err).slice(0, 200) + '。deliverTo(\'' + id + '\', [\'会社名\']) で届けてください。'; }
+      try { dv = dlvPlan_(id, p.team, email, {mailOff: !!p.mail_off, pii: p.pii_form}); } catch (err) { console.error(err); note = '■ 届け方の準備でエラー: ' + String(err).slice(0, 200) + '。deliverTo(\'' + id + '\', [\'会社名\']) で届けてください。'; }
     }
     if (dv) { note = dlvAdminNote_(id, dv); out.dlv = {sent: dv.sent, pending: dv.pending, blocked: dv.blocked}; if (rk) rkSave_(rk, out); }
     else if (p.type === 'rfq' && !note) note = '送り先が選ばれていません。送り先を決めて deliverTo(\'' + id + '\', [\'会社名\']) を実行してください（依頼者には担当者が選んで届けると伝えています）。';
@@ -154,7 +154,7 @@ var MAIL_TEXT = {
     att_h: '図面・写真・設計データはありますか？', att: 'このメールにそのまま返信して添付してください（合計20MBまで）。手描きのスケッチやスマホの写真でもかまいません。見積の精度が上がります。',
     att_up_h: '送っていただいたファイル', att_up: '{n}件のファイルをお預かりしました。担当者だけが見られる場所に保存し、見積を頼む会社にだけ渡します。あとから足したいファイルは、このメールへの返信で送れます。',
     note: 'まだ発注は決まっていません。見積や返事を見てから、依頼するかどうかをお決めください。工程の整理・会社の検索・見積の依頼は無料です。',
-    send_h: '{n}社に KATACHI からメールで送りました', send_t: '{names} に、依頼の要点を KATACHI の見積窓口からお送りしました。あなたのお名前・メール・電話はまだ伝えていません。会社が「受ける」を選んだときだけ、その会社にお伝えし、このメールアドレスにお知らせします。', send_note: 'ほかの会社には、担当者が内容を確かめてから打診します。',
+    send_h: '{n}社に KATACHI からメールで送りました', send_t: '{names} に、依頼の要点を KATACHI の見積窓口からお送りしました。あなたのお名前・メール・電話はまだ伝えていません。会社が「受ける」を選んだときだけ、その会社にお伝えし、このメールアドレスにお知らせします。', send_note: 'ほかの会社には、このあと KATACHI が問い合わせフォームなどから届けます。届けたらお知らせします。',
     pend_h: '依頼は KATACHI がお預かりしました', pend_t: '{names} には、このあと KATACHI がメールかお問い合わせフォームからお届けします（まだ届いていません）。届けたら、このアドレスにお知らせします。', block_t: '{names} には KATACHI からお届けできません（受け付けを止めている・営業お断りの表示など）。サイトの候補からほかの会社を選んで、もう一度お送りいただけます。',
     btn: 'KATACHI を開く', foot: 'このメールは KATACHI のフォームから送信された方にお送りしています。お心当たりがない場合は、このメールに返信してお知らせください。'
   },
@@ -169,7 +169,7 @@ var MAIL_TEXT = {
     att_h: 'Do you have drawings, photos or design files?', att: 'Just reply to this email with them attached (up to 20 MB in total). Hand sketches and phone photos are fine, and they make quotes more accurate.',
     att_up_h: 'Files you sent', att_up: 'We received {n} file(s). They are stored where only our staff can see them, and are shared only with the companies we ask for quotes. To add more files later, just reply to this email.',
     note: 'Nothing has been ordered yet. You can decide whether to proceed after seeing the quotes. Organizing the process, searching companies and requesting quotes are free.',
-    send_h: 'KATACHI emailed {n} companies', send_t: 'KATACHI sent the key points of your request to {names}. Your name, email and phone number have not been shared. Only when a company chooses to accept do we share them with that company, and we let you know at this address.', send_note: 'For other companies, our staff will review your request and contact them.',
+    send_h: 'KATACHI emailed {n} companies', send_t: 'KATACHI sent the key points of your request to {names}. Your name, email and phone number have not been shared. Only when a company chooses to accept do we share them with that company, and we let you know at this address.', send_note: 'For other companies, KATACHI will send it shortly through their inquiry form, etc., and let you know.',
     pend_h: 'KATACHI is holding your request', pend_t: 'For {names}, KATACHI will send it shortly by email or their inquiry form (not sent yet). We will let you know at this address when it is sent.', block_t: 'KATACHI cannot send it to {names} (not accepting requests, etc.). You can pick other companies on the site and send again.',
     btn: 'Open KATACHI', foot: 'You received this email because this address was entered in a KATACHI form. If this was not you, please reply and let us know.'
   },
@@ -184,7 +184,7 @@ var MAIL_TEXT = {
     att_h: '有图纸、照片或设计文件吗？', att: '请直接回复本邮件并附上（合计20MB以内）。手绘草图或手机照片也可以，能让报价更准确。',
     att_up_h: '您发送的文件', att_up: '已收到{n}个文件。文件保存在只有工作人员能查看的位置，只会提供给我们请求报价的公司。之后如需补充文件，请直接回复本邮件。',
     note: '目前尚未下单。看到报价或回复后，再决定是否委托即可。整理工序、搜索公司、委托报价均免费。',
-    send_h: 'KATACHI 已通过邮件发送给{n}家公司', send_t: 'KATACHI 已将委托要点发送给 {names}。您的姓名、邮箱和电话尚未告知。只有当公司选择「接单」时，才会告知该公司，并通过此邮箱通知您。', send_note: '其他公司将由工作人员确认内容后联系。',
+    send_h: 'KATACHI 已通过邮件发送给{n}家公司', send_t: 'KATACHI 已将委托要点发送给 {names}。您的姓名、邮箱和电话尚未告知。只有当公司选择「接单」时，才会告知该公司，并通过此邮箱通知您。', send_note: '其他公司稍后由 KATACHI 通过咨询表单等发送，送达后会通知您。',
     pend_h: 'KATACHI 已受理您的委托', pend_t: '{names}：KATACHI 稍后会通过邮件或咨询表单为您发送（尚未送达）。送达后会通过此邮箱通知您。', block_t: 'KATACHI 无法送达 {names}（已停止接收委托等）。可在网站候选中选择其他公司重新发送。',
     btn: '打开 KATACHI', foot: '您收到此邮件是因为有人在 KATACHI 的表单中填写了此邮箱。如非本人操作，请回复告知我们。'
   }
@@ -1277,7 +1277,7 @@ var MAIL_HEAD = ['会社名', '都道府県', '公式サイト', 'メール', '�
 // 連絡手段（Nori 2026-11-15「フォームの会社はどこで、メールで送れるのはどこで、両方可能なのはどこで」）
 var CONTACT_KINDS = ['両方', 'メールのみ', 'フォームのみ', 'どちらも見つからない', '読めない'];
 var MAIL_OK = '送れる';
-var SEND_HEAD = ['受付番号', '会社名', '宛先', '状態', '確認の鍵', '作成日時', '送信日時', '打診リンク', 'メモ', '届け方'];
+var SEND_HEAD = ['受付番号', '会社名', '宛先', '状態', '確認の鍵', '作成日時', '送信日時', '打診リンク', 'メモ', '届け方', '依頼者の同意'];
 var MAIL_CFG = {
   PER_REQUEST: 10,        // 1件の依頼でメールを送る会社の上限
   DAILY: 60,              // 1日に工場へ送るメールの上限
@@ -1528,9 +1528,9 @@ function senderAddr_() { return String(prop_('MAIL_SENDER_ADDR') || '').trim(); 
 function mailMap_() {
   var sh = mailTab_(), n = sh.getLastRow() - 1, out = {};
   if (n < 1) return out;
-  sh.getRange(2, 1, n, 10).getValues().forEach(function (r, i) {
+  sh.getRange(2, 1, n, 11).getValues().forEach(function (r, i) {
     var k = String(r[0]);
-    if (k && !out[k]) out[k] = {row: i + 2, email: String(r[3] || '').trim(), state: String(r[5] || ''), page: String(r[4] || ''), date: r[6], form: String(r[8] || '') === 'あり' ? String(r[9] || '') : ''};
+    if (k && !out[k]) out[k] = {row: i + 2, email: String(r[3] || '').trim(), state: String(r[5] || ''), page: String(r[4] || ''), date: r[6], form: String(r[8] || '') === 'あり' ? String(r[9] || '') : '', items: String(r[10] || '')};
   });
   return out;
 }
@@ -1542,8 +1542,10 @@ function mailable_(p) {
   if (!limit_('m', 3000)) return {ok: false, error: 'busy'};
   var map = mailMap_(), names = [].concat(p.names || []).slice(0, 40).map(function (x) { return String(x).slice(0, 120); });
   var stop = names.filter(function (n) { return mailStopped_(map[n]); });
-  if (!mailOn_()) return {ok: true, on: false, names: [], stop: stop};
-  return {ok: true, on: true, names: names.filter(function (n) { return mailUsable_(map[n]); }), stop: stop, max: MAIL_CFG.PER_REQUEST};
+  // 問い合わせフォームで届ける会社のうち、フォームに電話番号・住所の欄がある会社（必須なら依頼者の電話番号・住所を記入する）
+  var pii = formOn_() ? names.filter(function (n) { var m = map[n]; return m && !mailUsable_(m) && m.form && m.state !== '営業お断りの表示' && !mailStopped_(m) && /電話|住所/.test(m.items); }) : [];
+  if (!mailOn_()) return {ok: true, on: false, names: [], stop: stop, pii: pii, terms: PII_TERMS};
+  return {ok: true, on: true, names: names.filter(function (n) { return mailUsable_(map[n]); }), stop: stop, pii: pii, terms: PII_TERMS, max: MAIL_CFG.PER_REQUEST};
 }
 
 // ---------- 申し込みを必ず届ける（Nori 2026-12-23「申し込みが受け付けられない状態を撲滅してね。事業者の連絡先が分からないとかも含めて」） ----------
@@ -1581,6 +1583,9 @@ function dlvPlan_(id, team, email, o) {
   o = o || {};
   var map = mailMap_(), key = offerKey_(), now = new Date(), rows = [], seen = {}, nWait = 0;
   var overReq = null;
+  // 依頼者の電話番号・住所（電話番号・住所が必須のフォームの会社に送るときだけ使う）。運営者が送り先を足すときは、同じ依頼の前の行から引き継ぐ
+  var pii = piiPack_(o.pii);
+  if (!pii) dlvRows_(function (r) { return String(r[0]) === String(id) && piiOf_(r); }).slice(0, 1).forEach(function (x) { pii = String(x.r[10]); });
   [].concat(team || []).forEach(function (t) {
     var name = String(t && t.company || t || '').trim();
     if (!name || seen[name]) return; seen[name] = 1;
@@ -1592,7 +1597,7 @@ function dlvPlan_(id, team, email, o) {
         if (overReq) c = {st: DLV.HAND, why: '同じ依頼者の1日の上限を超えた（内容を確かめてから届ける）'};
       }
     }
-    rows.push([id, name, c.email || '', c.st, key, now, '', '', o.note ? '補足: ' + String(o.note).slice(0, 600) : (o.admin ? '運営者が選んだ送り先' : ''), c.why || '']);
+    rows.push([id, name, c.email || '', c.st, key, now, '', '', o.note ? '補足: ' + String(o.note).slice(0, 600) : (o.admin ? '運営者が選んだ送り先' : ''), c.why || '', pii]);
   });
   if (!rows.length) return dlvStatus_(key);
   var sh = sendTab_();
@@ -1834,17 +1839,17 @@ var TELL_TEXT = {
     m: 'KATACHI からメールでお届けした会社', f: 'KATACHI の担当者がお問い合わせ窓口から届ける会社（まだ届いていません。届けたらお知らせします）',
     d: 'KATACHI がお問い合わせ窓口（フォームなど）から届けた会社', l: 'このあと KATACHI がメールかお問い合わせフォームからお届けする会社（まだ届いていません）',
     b: 'KATACHI からお届けできなかった会社（受け付けを止めている・フォームが画像認証で送れないなど）。サイトの候補からほかの会社を選んで、もう一度お送りいただけます: ' + CONFIG.SITE_URL,
-    t: 'お名前・メールアドレス・電話番号はまだ伝えていません。会社が「受ける」を選んだときだけその会社に伝え、このアドレスにもお知らせします。\n返事や質問が届いたら、このアドレスにご連絡します。ふつう1〜2週間ほどかかります。\nまだ発注は決まっていません。見積をご覧になってから依頼するかどうかをお決めください。追加の資料や変更は、このメールへの返信でどうぞ。'},
+    t: 'お名前・メールアドレス・電話番号は、会社が「受ける」を選んだときだけその会社に伝え、このアドレスにもお知らせします（問い合わせフォームで電話番号・住所が必須の会社には、送るときにその欄だけ記入します。上に「電話番号・住所を記入」と書いた会社です）。\n返事や質問が届いたら、このアドレスにご連絡します。ふつう1〜2週間ほどかかります。\nまだ発注は決まっていません。見積をご覧になってから依頼するかどうかをお決めください。追加の資料や変更は、このメールへの返信でどうぞ。'},
   en: {s: '[KATACHI] Where your quote request has been sent ({id})', h: 'Thank you for using KATACHI. Here is where your quote request {id} has been sent.',
     m: 'Emailed by KATACHI', f: 'Our staff will contact via their inquiry form (not sent yet; we will let you know)',
     d: 'Sent by KATACHI via their inquiry form', l: 'KATACHI will send it shortly by email or their inquiry form (not sent yet)',
     b: 'Could not be sent by KATACHI (not accepting requests, or their form has a CAPTCHA, etc.). You can pick other companies on the site and send again: ' + CONFIG.SITE_URL,
-    t: 'Your name, email and phone number have not been shared. Only when a company chooses to accept do we share them with that company, and we will let you know.\nWe will email you when replies arrive, usually within 1–2 weeks. Nothing has been ordered yet. To add files or changes, just reply to this email.'},
+    t: 'Your name, email and phone number are shared with a company only when it chooses to accept, and we will let you know (for companies whose inquiry form requires a phone number and address, we enter only those fields when sending; they are marked above).\nWe will email you when replies arrive, usually within 1–2 weeks. Nothing has been ordered yet. To add files or changes, just reply to this email.'},
   zh: {s: '[KATACHI] 报价委托的发送情况（{id}）', h: '感谢您使用 KATACHI。以下是受理编号 {id} 的报价委托的发送情况。',
     m: 'KATACHI 已通过邮件发送', f: '工作人员将通过咨询表单联系（尚未送达，送达后通知您）',
     d: 'KATACHI 已通过咨询表单送达', l: '稍后由 KATACHI 通过邮件或咨询表单发送（尚未送达）',
     b: 'KATACHI 无法送达的公司（已停止接收委托、表单有图片验证等）。可在网站候选中选择其他公司重新发送：' + CONFIG.SITE_URL,
-    t: '您的姓名、邮箱和电话尚未告知。只有当公司选择「接单」时才会告知该公司，并通知您。\n收到回复后会通过此邮箱联系您，通常需要1〜2周。目前尚未下单。如需补充资料或修改，请直接回复本邮件。'}
+    t: '您的姓名、邮箱和电话只有在公司选择「接单」时才会告知该公司，并通知您（对于咨询表单必须填写电话和地址的公司，发送时只填写这两栏，已在上方注明）。\n收到回复后会通过此邮箱联系您，通常需要1〜2周。目前尚未下单。如需补充资料或修改，请直接回复本邮件。'}
 };
 function tellRequester_(id, email, lang, sent, hand, o) {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return;
@@ -1900,7 +1905,7 @@ function deliverPending() {
       if (!b || b === st) return;
       var id = String(x.r[0]), c = ch[id] = ch[id] || {sent: [], hand: [], blocked: [], done: []};
       if (st === DLV.SENT) { c.sent.push(String(x.r[1])); log.sent++; }
-      else if (st === DLV.DONE) c.done.push(String(x.r[1]));
+      else if (st === DLV.DONE) c.done.push(String(x.r[1]) + (/^フォームで送信.*依頼者の(電話番号|住所)/.test(String(x.r[9] || '')) ? '（フォームで必須のため電話番号・住所を記入）' : ''));
       else if (st === DLV.HAND && b === DLV.RECHECK) c.hand.push(String(x.r[1]));
       else if (st === DLV.BLOCK || st === DLV.NOWAY) c.blocked.push(String(x.r[1]));
     });
@@ -1956,6 +1961,16 @@ function mailRead_(data, items) {
 // ・画像認証（reCAPTCHA など）・必須の欄を埋められない・送れたか確かめられない・営業お断りの表示 → 無理に送らず「届けられない」にして、依頼者にほかの会社を選んで送り直せると知らせる
 // ・スクリプトのプロパティ FORM_SEND=off で止まる、FORM_SEND=dry で送らずに記録だけ（何を入れるかを「メモ」に残す）
 var FORM_CFG = {PER_RUN: 6, DAILY: 30, TRIES: 3};
+// 電話番号・住所が必須の問い合わせフォームの会社に送るときだけ、依頼者の電話番号・住所を記入する（Nori 2026-12-23「住所と電話番号が必要な会社の場合のみ使う。あとは、決まった時に渡す」）。
+// 依頼者は送るときに、この扱いを書いた利用規約・プライバシーポリシー（この日付の版）に同意している。前の版で受け付けた依頼には当てはめない。
+var PII_TERMS = '2026-12-23';
+function piiPack_(p) {
+  var x = p && typeof p === 'object' ? p : null;
+  if (!x || String(x.v) !== PII_TERMS) return '';
+  var tel = String(x.tel || '').replace(/[^\d+\-() ]/g, '').slice(0, 20), addr = String(x.addr || '').replace(/[\r\n]+/g, ' ').slice(0, 160);
+  return tel || addr ? JSON.stringify({v: PII_TERMS, tel: tel, addr: addr}) : '';
+}
+function piiOf_(r) { try { var j = JSON.parse(String(r[10] || '')); return j && j.v === PII_TERMS ? j : null; } catch (e) { return null; } }
 DLV.FORM = 'フォームで送る';
 DLV.NOWAY = '届けられない';
 function formOn_() { return prop_('FORM_SEND') !== 'off' && !!String(prop_('MAIL_FROM') || '').trim(); }
@@ -2066,17 +2081,26 @@ function formPick_(opts, label) {
 }
 
 // KATACHI として入れる値。依頼者の名前・連絡先は入れない
-function formSender_() {
-  var addr = senderAddr_(), z = addr.match(/〒?\s*(\d{3})\s*[-‐－ー−]?\s*(\d{4})/);
-  return {company: 'KATACHI', name: 'KATACHI 見積窓口', last: 'KATACHI', first: '見積窓口', kana: 'カタチ ミツモリマドグチ', klast: 'カタチ', kfirst: 'ミツモリマドグチ',
-    email: String(prop_('MAIL_FROM') || '').trim(), tel: String(prop_('MAIL_SENDER_TEL') || '').trim(), dept: '見積窓口', url: CONFIG.SITE_URL,
-    zip: z ? z[1] + '-' + z[2] : '', pref: (addr.match(new RegExp(FORM_PREFS.join('|'))) || [''])[0], addr: addr.replace(/〒?\s*\d{3}\s*[-‐－ー−]?\s*\d{4}\s*/, '').trim()};
+function formSender_(consent) {  // consent = {tel, addr, use:['tel','addr']}
+  var me = {company: 'KATACHI', name: 'KATACHI 見積窓口', last: 'KATACHI', first: '見積窓口', kana: 'カタチ ミツモリマドグチ', klast: 'カタチ', kfirst: 'ミツモリマドグチ',
+    email: String(prop_('MAIL_FROM') || '').trim(), tel: String(prop_('MAIL_SENDER_TEL') || '').trim(), dept: '見積窓口', url: CONFIG.SITE_URL};
+  var a = formAddr_(senderAddr_());
+  // 電話番号・住所が必須のフォームの会社に送るときだけ：依頼者が入れた電話番号・住所を使う（お名前・メールは KATACHI のまま。利用規約 2026-12-23）
+  if (consent && consent.use.indexOf('tel') >= 0) me.tel = String(consent.tel || '');
+  if (consent && consent.use.indexOf('addr') >= 0) a = formAddr_(consent.addr);
+  me.zip = a.zip; me.pref = a.pref; me.addr = a.addr;
+  return me;
+}
+function formAddr_(addr) {
+  addr = String(addr || '').trim();
+  var z = addr.match(/〒?\s*(\d{3})\s*[-‐－ー−]?\s*(\d{4})/);
+  return {zip: z ? z[1] + '-' + z[2] : '', pref: (addr.match(new RegExp(FORM_PREFS.join('|'))) || [''])[0], addr: addr.replace(/〒?\s*\d{3}\s*[-‐－ー−]?\s*\d{4}\s*/, '').trim()};
 }
 function formHira_(s) { return String(s).replace(/[ァ-ン]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); }); }
 
 // 欄を埋める。戻り値 {pairs:[[name,value]], missing:[欄の名前], plan:[説明]}
 function formFill_(form, mail, me) {
-  var pairs = [], missing = [], plan = [], seen = {}, F = form.fields;
+  var pairs = [], missing = [], miss = [], plan = [], seen = {}, F = form.fields;
   var all = function (kind) { return F.filter(function (f) { return f.kind === kind; }); };
   F.forEach(function (f) { f.kind = formKind_(f); });
   // 本文の欄が2つ以上なら、いちばん大きい（必須の）ものを本文に
@@ -2117,28 +2141,31 @@ function formFill_(form, mail, me) {
       if (pre.length) { pre.forEach(function (x) { pairs.push([x.name, x.value == null ? 'on' : x.value]); }); return; }
       if (!f.req && f.type === 'checkbox') return;
       var pk = formPick_(grp.map(function (x) { return {value: x.value == null ? 'on' : x.value, text: x.own || x.value || ''}; }), f.label);
-      if (pk) { pairs.push([f.name, pk.value]); plan.push(lab + ': ' + pk.text); } else if (f.req) missing.push(lab);
+      if (pk) { pairs.push([f.name, pk.value]); plan.push(lab + ': ' + pk.text); } else if (f.req) { missing.push(lab); miss.push('other'); }
       return;
     }
     if (f.el === 'select') {
       var sel = f.options.filter(function (o) { return o.sel; })[0], v;
       if (f.kind === 'pref') v = (f.options.filter(function (o) { return me.pref && (o.text === me.pref || o.value === me.pref); })[0] || {}).value || '';
       else { var p = (f.req || !sel || sel.value === '') ? formPick_(f.options, f.label) : null; v = p ? p.value : sel ? sel.value : (f.options[0] || {}).value || ''; if (p) plan.push(lab + ': ' + p.text); }
-      if (!v && f.req) missing.push(lab);
+      if (!v && f.req) { missing.push(lab); miss.push(f.kind === 'pref' ? 'pref' : 'other'); }
       pairs.push([f.name, v || '']);
       return;
     }
     var x = val(f);
-    if (!x && f.req) missing.push(lab + (f.kind === 'tel' ? '（電話番号）' : /^(zip|pref|addr)$/.test(f.kind) ? '（住所）' : ''));
+    if (!x && f.req) { missing.push(lab + (f.kind === 'tel' ? '（電話番号）' : /^(zip|pref|addr)$/.test(f.kind) ? '（住所）' : '')); miss.push(f.kind); }
     if (x && !/^(hidden|honey)$/.test(f.kind)) plan.push(f.kind + ': ' + String(x).split('\n')[0].slice(0, 30));
     pairs.push([f.name, x]);
   });
-  if (!all('body').length) missing.push('本文の欄');
-  if (!all('email').length) missing.push('メールの欄');
+  if (!all('body').length) { missing.push('本文の欄'); miss.push('body'); }
+  if (!all('email').length) { missing.push('メールの欄'); miss.push('email'); }
   var btn = F.filter(function (f) { return f.kind === 'submit' && /^(submit|image)$/.test(f.type) && f.name; });
   var b = btn.filter(function (f) { return /確認|送信|送る|send|submit|次へ|進む|confirm/i.test((f.value || '') + ' ' + f.own); })[0] || btn[0];
   if (b) { if (b.type === 'image') { pairs.push([b.name + '.x', '10'], [b.name + '.y', '10']); } else pairs.push([b.name, b.value || '']); }
-  return {pairs: pairs, missing: missing, plan: plan};
+  // 依頼者の同意があれば埋められる欄（電話番号・住所）だけが足りない
+  var need = [];
+  miss.forEach(function (k) { var n = k === 'tel' ? 'tel' : /^(zip|pref|addr)$/.test(k) ? 'addr' : ''; if (n && need.indexOf(n) < 0) need.push(n); });
+  return {pairs: pairs, missing: missing, plan: plan, need: miss.length && miss.every(function (k) { return /^(tel|zip|pref|addr)$/.test(k); }) ? need : null};
 }
 
 // x-www-form-urlencoded（Shift_JIS・EUC-JP のフォームはその文字コードで）
@@ -2253,7 +2280,7 @@ function formFind_(jar, page) {
 }
 
 // 1社のフォームに送る。戻り値 {ok, st:'done'|'noway'|'retry'|'dry', why}
-function formDeliverOne_(id, company, page, link, note) {
+function formDeliverOne_(id, company, page, link, note, pii, gate) {
   var jar = {}, g, fd;
   try { fd = formFind_(jar, page); } catch (err) { return {st: 'retry', why: '読めない: ' + String(err).slice(0, 80)}; }
   g = fd.g;
@@ -2263,9 +2290,26 @@ function formDeliverOne_(id, company, page, link, note) {
   var form = fd.form;
   if (form.error) return {st: 'noway', why: form.error};
   var kk = String(link).split('k=')[1] || '', mail = formMail_(id, company, link, CONFIG.SITE_URL + 'reply/?k=' + kk + '&stop=1', note);
-  var fill = formFill_(form, mail, formSender_());
-  if (fill.missing.length) return {st: 'noway', why: '必須の欄を埋められない: ' + fill.missing.slice(0, 4).join('、')};
+  var fill = formFill_(form, mail, formSender_()), used = '';
+  // 電話番号・住所の欄だけが埋められないとき：依頼者が送るときに同意した電話番号・住所を、必要な欄にだけ入れる
+  if (fill.missing.length && fill.need && pii) {
+    var have = fill.need.filter(function (k) { return k === 'tel' ? /\d{2,}/.test(pii.tel || '') : formAddr_(pii.addr).pref && formAddr_(pii.addr).addr.length > 2; });
+    if (have.length === fill.need.length) {
+      var cn = '\n\n※ 貴社のフォームで必須のため、電話番号・住所の欄には依頼者の' + fill.need.map(function (k) { return k === 'tel' ? '電話番号' : '住所'; }).join('・') + 'を記入しています（依頼の送信時に依頼者の同意を得ています。お名前・メールは KATACHI 見積窓口です）。';
+      mail.body += cn; mail.short += cn;
+      fill = formFill_(form, mail, formSender_({tel: pii.tel, addr: pii.addr, use: fill.need}));
+      if (!fill.missing.length) used = have.map(function (k) { return k === 'tel' ? '電話番号' : '住所'; }).join('・');
+    } else return {st: 'noway', why: '電話番号・住所が必須（依頼者の' + fill.need.filter(function (k) { return have.indexOf(k) < 0; }).map(function (k) { return k === 'tel' ? '電話番号' : '住所'; }).join('・') + 'が入っていない）: ' + fill.missing.slice(0, 3).join('、'), need: fill.need};
+  }
+  if (fill.missing.length) return {st: 'noway', why: (fill.need ? '電話番号・住所が必須: ' : '必須の欄を埋められない: ') + fill.missing.slice(0, 4).join('、'), need: fill.need};
   if (prop_('FORM_SEND') === 'dry') return {st: 'dry', why: '（送らずに確認）' + form.action + ' ← ' + fill.plan.join('／').slice(0, 300)};
+  if (gate && !gate()) return {st: 'later', why: '今日はこの会社に送った'};
+  var R = formSubmit_(form, fill, g, jar, mail);
+  if (used && R.st === 'done') R.why = '依頼者の' + used + 'を記入／' + R.why;
+  return R;
+}
+
+function formSubmit_(form, fill, g, jar, mail) {
   var cs = formCs_(form.charset || g.cs), r;
   try {
     if (form.cf7) {  // Contact Form 7 は送った結果を JSON で返す道を使う
@@ -2309,14 +2353,16 @@ function formDeliver_(t0, budget) {
     var put = function (st, why) { sh.getRange(x.i, 4).setValue(st); sh.getRange(x.i, 10).setValue(safe_(String(why || '').slice(0, 400))); };
     if (!page) { put(DLV.NOWAY, '問い合わせフォームのページが分からない'); out.noway++; return; }
     if (!limit_('fd', FORM_CFG.DAILY)) return;  // 今日のフォーム送信の上限：次の回に
-    if (!limit_('fc' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, name)).slice(0, 12), 1)) return;  // 同じ会社には1日1回
     n++;
     var link = String(x.r[7] || '') || offerEnsure_(id, name, ''), memo = String(x.r[8] || ''), note = memo.indexOf('補足: ') === 0 ? memo.slice(4) : '';
     if (!x.r[7]) sh.getRange(x.i, 8).setValue(link);
-    var r = formDeliverOne_(id, name, page, link, note), kk = link.split('k=')[1];
+    var ok = piiOf_(x.r);
+    var gate = function () { return limit_('fc' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, name)).slice(0, 12), 1); };  // 同じ会社には1日1回（実際に送るときだけ数える）
+    var r = formDeliverOne_(id, name, page, link, note, ok, gate), kk = link.split('k=')[1];
+    if (r.st === 'later') return;
     if (r.st === 'done') {
       sh.getRange(x.i, 4).setValue(DLV.DONE); sh.getRange(x.i, 7).setValue(new Date()); sh.getRange(x.i, 10).setValue(safe_('フォームで送信 ' + stamp + '（' + page + '）／' + r.why));
-      if (kk) offerNote_(kk, 'フォームで送信 ' + stamp + '（' + page + '）');
+      if (kk) offerNote_(kk, 'フォームで送信 ' + stamp + '（' + page + '）' + (/^依頼者の/.test(r.why) ? '・' + r.why.split('／')[0] : ''));
       out.done++;
     } else if (r.st === 'dry') { sh.getRange(x.i, 10).setValue(safe_(r.why.slice(0, 400))); out.dry++; }
     else if (r.st === 'retry') {
