@@ -73,11 +73,15 @@ function doPost(e) {
     (p.fields || []).forEach(function (x) { if (x && x.id) f[x.id] = String(x.value || '').slice(0, 4000); });
     var email = String(p.type === 'rfq' ? (f['f-mail'] || '') : (p.email || '')).trim();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json_({ok: false, error: 'email'});
+    // 同じ依頼の送り直し（通信が切れて応答だけ届かなかったとき・端末に残した依頼の再送）は、同じ受付番号を返して二重に受け付けない
+    var rk = String(p.rk || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40), dup = rk ? rkFind_(rk) : null;
+    if (dup) return json_(dup);
     var id = 'K' + Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyMMdd') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
     var team = (p.team || []).map(function (t) { return t.step + ': ' + t.company + (t.country && t.country !== 'JP' ? '（' + t.country + '）' : ''); }).join('\n');
     var known = ['f-mail', 'f-org', 'f-name', 'f-who', 'f-tel', 'f-sum', 'f-qty', 'f-due'];
     var other = (p.fields || []).filter(function (x) { return known.indexOf(x.id) < 0; }).map(function (x) { return x.label + ': ' + x.value; });
     if (p.type === 'consult') other = ['相談したいこと: ' + (p.topic || ''), 'いまの状況: ' + (p.body || ''), '相談先: ' + (p.to || []).join('、'), '会社: ' + (p.company || '')].concat((p.fields || []).map(function (x) { return x.label + ': ' + x.value; }));
+    if (rk) other.push(RK_MARK + rk);
     var row = [id, new Date(), p.type === 'rfq' ? '見積の依頼' : '相談', p.lang || 'ja', email,
       p.type === 'rfq' ? [f['f-org'], f['f-name']].filter(String).join(' / ') : (p.org || ''),
       f['f-who'] || '', f['f-tel'] || '', String(p.idea || '').slice(0, 4000), f['f-sum'] || '', f['f-qty'] || '', f['f-due'] || '',
@@ -85,18 +89,18 @@ function doPost(e) {
     var sh = sheet_();
     sh.appendRow(row.map(safe_));
     if (p.type === 'rfq') { try { slotRequest_(id, p.slot, f); } catch (err) { console.error(err); } }
-    var ms = null;
-    // 工場へのメール（Nori 2026-12-01「申し込みをうちのメールベースで送りつけよう」）：送られたらすぐ KATACHI から送る
-    if (p.type === 'rfq' && (p.mail || []).length) {
-      try { ms = mailPrepare_(id, p, email); if (ms && ms.key) ms.res = mailDeliver_(ms.key); } catch (err) { console.error(err); }
-    }
-    var mr = ms && ms.res && ms.res.ok ? ms.res : null;
-    var note = mr ? 'KATACHIからメールで送った会社: ' + (mr.sent.join('、') || 'なし') + (mr.skipped.length ? '／送れなかった会社（手で打診）: ' + mr.skipped.join('、') : '') : '';
-    // 送り先が選ばれていない・自動で送れなかった依頼は、運営者が送り先を決めて届ける（Nori 2026-12-14「依頼が止まらないように」）
-    if (p.type === 'rfq' && !(mr && mr.sent.length)) note = (note ? note + '\n■ ' : '') + (team ? 'この依頼はまだ工場に届いていません（' + (mailOn_() ? 'メールで送れる会社がない' : 'MAIL_SEND=off でメールは止まっている') + '）' : '送り先が選ばれていません') + '。送り先を決めて deliverTo(\'' + id + '\', [\'会社名\']) を実行してください。';
-    notifyAdmin_(id, row, sh, note);
-    replyUser_(id, email, p, f, mr && mr.sent.length ? {names: mr.sent} : null);
     out = {ok: true, id: id};
+    if (rk) rkSave_(rk, out);  // ここから先で失敗しても、受け付けた依頼は二重にしない
+    // 選ばれたどの会社にも必ず届ける（Nori 2026-12-23「申し込みが受け付けられない状態を撲滅」「事業者の連絡先が分からないとかも含めて」）。
+    // メールのわかる会社には KATACHI からすぐ送り、ほかは「連絡先の調べ直し」「担当者がフォーム等で届ける」として「メール送信」タブに残す（dlvPlan_）。
+    var dv = null, note = '';
+    if (p.type === 'rfq' && (p.team || []).length) {
+      try { dv = dlvPlan_(id, p.team, email, {mailOff: !!p.mail_off}); } catch (err) { console.error(err); note = '■ 届け方の準備でエラー: ' + String(err).slice(0, 200) + '。deliverTo(\'' + id + '\', [\'会社名\']) で届けてください。'; }
+    }
+    if (dv) { note = dlvAdminNote_(id, dv); out.dlv = {sent: dv.sent, pending: dv.pending, blocked: dv.blocked}; if (rk) rkSave_(rk, out); }
+    else if (p.type === 'rfq' && !note) note = '送り先が選ばれていません。送り先を決めて deliverTo(\'' + id + '\', [\'会社名\']) を実行してください（依頼者には担当者が選んで届けると伝えています）。';
+    try { notifyAdmin_(id, row, sh, note); } catch (err) { console.error(err); }
+    try { replyUser_(id, email, p, f, dv ? {names: dv.sent, pend: dv.pending, block: dv.blocked} : null); } catch (err) { console.error(err); }
   } catch (err) {
     console.error(err);
     out = {ok: false, error: 'unavailable'};
@@ -151,6 +155,7 @@ var MAIL_TEXT = {
     att_up_h: '送っていただいたファイル', att_up: '{n}件のファイルをお預かりしました。担当者だけが見られる場所に保存し、見積を頼む会社にだけ渡します。あとから足したいファイルは、このメールへの返信で送れます。',
     note: 'まだ発注は決まっていません。見積や返事を見てから、依頼するかどうかをお決めください。工程の整理・会社の検索・見積の依頼は無料です。',
     send_h: '{n}社に KATACHI からメールで送りました', send_t: '{names} に、依頼の要点を KATACHI の見積窓口からお送りしました。あなたのお名前・メール・電話はまだ伝えていません。会社が「受ける」を選んだときだけ、その会社にお伝えし、このメールアドレスにお知らせします。', send_note: 'ほかの会社には、担当者が内容を確かめてから打診します。',
+    pend_h: '依頼は KATACHI がお預かりしました', pend_t: '{names} には、連絡先を確かめてから KATACHI がお届けします（まだ届いていません）。届けたら、このアドレスにお知らせします。', block_t: '{names} は KATACHI からの依頼の受け付けを止めているため、お届けできません。担当者が代わりの会社をご提案します。',
     btn: 'KATACHI を開く', foot: 'このメールは KATACHI のフォームから送信された方にお送りしています。お心当たりがない場合は、このメールに返信してお知らせください。'
   },
   en: {
@@ -165,6 +170,7 @@ var MAIL_TEXT = {
     att_up_h: 'Files you sent', att_up: 'We received {n} file(s). They are stored where only our staff can see them, and are shared only with the companies we ask for quotes. To add more files later, just reply to this email.',
     note: 'Nothing has been ordered yet. You can decide whether to proceed after seeing the quotes. Organizing the process, searching companies and requesting quotes are free.',
     send_h: 'KATACHI emailed {n} companies', send_t: 'KATACHI sent the key points of your request to {names}. Your name, email and phone number have not been shared. Only when a company chooses to accept do we share them with that company, and we let you know at this address.', send_note: 'For other companies, our staff will review your request and contact them.',
+    pend_h: 'KATACHI is holding your request', pend_t: 'For {names}, KATACHI will check their contact details and send it (not sent yet). We will let you know at this address when it is sent.', block_t: '{names} is not accepting requests from KATACHI, so it cannot be sent there. Our staff will suggest other companies.',
     btn: 'Open KATACHI', foot: 'You received this email because this address was entered in a KATACHI form. If this was not you, please reply and let us know.'
   },
   zh: {
@@ -179,6 +185,7 @@ var MAIL_TEXT = {
     att_up_h: '您发送的文件', att_up: '已收到{n}个文件。文件保存在只有工作人员能查看的位置，只会提供给我们请求报价的公司。之后如需补充文件，请直接回复本邮件。',
     note: '目前尚未下单。看到报价或回复后，再决定是否委托即可。整理工序、搜索公司、委托报价均免费。',
     send_h: 'KATACHI 已通过邮件发送给{n}家公司', send_t: 'KATACHI 已将委托要点发送给 {names}。您的姓名、邮箱和电话尚未告知。只有当公司选择「接单」时，才会告知该公司，并通过此邮箱通知您。', send_note: '其他公司将由工作人员确认内容后联系。',
+    pend_h: 'KATACHI 已受理您的委托', pend_t: '{names}：KATACHI 确认联系方式后会为您发送（尚未送达）。送达后会通过此邮箱通知您。', block_t: '{names} 已停止接收 KATACHI 的委托，无法送达。工作人员会为您推荐其他公司。',
     btn: '打开 KATACHI', foot: '您收到此邮件是因为有人在 KATACHI 的表单中填写了此邮箱。如非本人操作，请回复告知我们。'
   }
 };
@@ -250,7 +257,13 @@ function buildReplyMail_(id, p, f, ms) {
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">' + sumRows + '</table></td></tr>' : '';
 
   // KATACHI からメールで送った会社がある（Nori 2026-12-01：送信はボタンを待たずにすぐ）
-  var sendT = ms ? {h: L.send_h.replace('{n}', ms.names.length), t: L.send_t.replace('{names}', ms.names.join('、')), note: L.send_note} : null;
+  // 届いた会社と、まだの会社（担当者が届ける・調べ直し）、届けられない会社（配信停止）を分けて書く。まだの会社を「送った」とは書かない（2026-12-23）
+  var msN = ms && ms.names || [], msP = ms && ms.pend || [], msB = ms && ms.block || [];
+  var sendT = ms && (msN.length || msP.length || msB.length) ? {
+    h: msN.length ? L.send_h.replace('{n}', msN.length) : L.pend_h,
+    t: msN.length ? L.send_t.replace('{names}', msN.join('、')) : L.pend_t.replace('{names}', msP.join('、')),
+    note: [msN.length && msP.length ? L.pend_t.replace('{names}', msP.join('、')) : '', msB.length ? L.block_t.replace('{names}', msB.join('、')) : ''].filter(String).join(' ') || (msN.length && !ms.pend ? L.send_note : '')
+  } : null;
   var sendBlk = sendT ? '<tr><td style="padding:0 32px 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:2px solid ' + C.ice + ';border-radius:10px;"><tr><td style="padding:18px 20px;">' +
     '<div style="font:700 15px/1.5 ' + FONT + ';color:' + C.ink + ';">&#9993; ' + esc_(sendT.h) + '</div>' +
     '<div style="margin-top:6px;font:13.5px/1.75 ' + FONT + ';color:' + C.ink + ';">' + esc_(sendT.t) + '</div>' +
@@ -361,6 +374,19 @@ function limit_(prefix, max) {
 function safe_(v) { return (typeof v === 'string' && /^[=+\-@]/.test(v)) ? "'" + v : v; }
 
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+// 依頼の送り直しの目印（サイトが依頼ごとに作る rk）。キャッシュ（6時間）と、受付の「その他の項目」の最後の行で探す
+var RK_MARK = '受付キー: ';
+function rkSave_(rk, out) { try { CacheService.getScriptCache().put('rk_' + rk, JSON.stringify(out), 21600); } catch (err) { console.error(err); } }
+function rkFind_(rk) {
+  var c = null; try { c = CacheService.getScriptCache().get('rk_' + rk); } catch (err) { console.error(err); }
+  if (c) { try { var o = JSON.parse(c); o.dup = true; return o; } catch (err) { console.error(err); } }
+  var sh = sheet_(), n = sh.getLastRow() - 1;
+  if (n < 1) return null;
+  var from = Math.max(2, n - 400 + 2), v = sh.getRange(from, 1, sh.getLastRow() - from + 1, 15).getValues();
+  for (var i = v.length - 1; i >= 0; i--) if (String(v[i][14] || '').indexOf(RK_MARK + rk) >= 0) return {ok: true, id: String(v[i][0]), dup: true};
+  return null;
+}
 
 // ---------- 写真・動画などのアップロード ----------
 // サイトは見積の依頼・相談と一緒に upload = {key, count, bytes} を送り、続けてファイルを小分け（4MBずつ）で type:'file' として送る。
@@ -1152,7 +1178,33 @@ function offerReply_(p) {
         '\n\n一覧（「工場への打診」タブ）: ' + f.sh.getParent().getUrl()});
   } catch (err) { console.error(err); }
   if (a === 'accept') { try { offerShare_(f, {when: s(p.when, 100), price: s(p.price, 200), msg: msg}); } catch (err) { console.error(err); } }
+  if (a === 'question' || a === 'decline') { try { offerTell_(f, a, msg); } catch (err) { console.error(err); } }
   return {ok: true, state: a};
+}
+
+// 工場の「質問」「断る」も依頼者に知らせる（2026-12-23、工場の返事が依頼者に届かず止まらないように）。
+// 質問は依頼者がこのメールに返信すれば、KATACHI の担当者が会社に伝える（依頼者の連絡先は会社に伝えない）
+var ASK_TEXT = {
+  ja: {q: '【KATACHI】{co} から質問が届きました（{id}）', d: '【KATACHI】{co} から返事が届きました（{id}）', hi: 'KATACHI をご利用いただきありがとうございます。',
+    ql: '受付 {id} の見積の依頼について、{co} から質問が届きました。', qa: 'このメールに返信してお答えください。KATACHI の担当者が {co} にお伝えします（あなたのお名前・連絡先は伝えません）。',
+    dl: '受付 {id} の見積の依頼について、{co} から「今回はお受けできない」と返事がありました。', da: 'ほかにお届けしている会社の返事をお待ちください。ほかの会社にも頼みたいときは、このメールに返信してお知らせください。担当者が候補をご提案します。'},
+  en: {q: '[KATACHI] {co} has a question ({id})', d: '[KATACHI] Reply from {co} ({id})', hi: 'Thank you for using KATACHI.',
+    ql: '{co} has a question about your quote request {id}.', qa: 'Please reply to this email with your answer. Our staff will pass it to {co} (your name and contact details are not shared).',
+    dl: '{co} has replied that they cannot take on your quote request {id} this time.', da: 'Please wait for replies from the other companies. If you would like to ask more companies, reply to this email and our staff will suggest some.'},
+  zh: {q: '【KATACHI】{co} 发来了问题（{id}）', d: '【KATACHI】{co} 的回复（{id}）', hi: '感谢您使用 KATACHI。',
+    ql: '关于受理编号 {id} 的报价委托，{co} 发来了问题。', qa: '请直接回复本邮件作答。KATACHI 的工作人员会转达给 {co}（不会告知您的姓名和联系方式）。',
+    dl: '关于受理编号 {id} 的报价委托，{co} 回复「这次无法承接」。', da: '请等待其他公司的回复。如想委托更多公司，请回复本邮件，工作人员会为您推荐。'}
+};
+function offerTell_(f, a, msg) {
+  var v = f.v, id = String(v[0]), co = String(v[1]), q = reqRow_(id);
+  if (!q) return {ok: false, error: 'request'};
+  var email = String(q.r[4] || '').trim(), L = ASK_TEXT[q.r[3]] || ASK_TEXT.ja;
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return {ok: false, error: 'email'};
+  var r = function (t) { return String(t).replace(/\{co\}/g, co).replace(/\{id\}/g, id); };
+  var body = [L.hi, '', r(a === 'question' ? L.ql : L.dl), '', msg ? msg : '', msg ? '' : null, r(a === 'question' ? L.qa : L.da), '', CONFIG.SITE_URL].filter(function (x) { return x !== null; }).join('\n');
+  MailApp.sendEmail({to: email, name: CONFIG.SERVICE_NAME, subject: r(a === 'question' ? L.q : L.d), body: body});
+  offerNote_(String(v[11]), (a === 'question' ? '質問を依頼者に転送 ' : '断りを依頼者に知らせた ') + Utilities.formatDate(new Date(), 'Asia/Tokyo', 'MM-dd HH:mm'));
+  return {ok: true};
 }
 
 // 工場が「受ける」を選んだとき：その工場に依頼者のお名前・メール・電話を送り、依頼者に知らせる（Nori 2026-12-01「事業者が受ける場合のみ個人情報を共有する」）。
@@ -1225,7 +1277,7 @@ var MAIL_HEAD = ['会社名', '都道府県', '公式サイト', 'メール', '�
 // 連絡手段（Nori 2026-11-15「フォームの会社はどこで、メールで送れるのはどこで、両方可能なのはどこで」）
 var CONTACT_KINDS = ['両方', 'メールのみ', 'フォームのみ', 'どちらも見つからない', '読めない'];
 var MAIL_OK = '送れる';
-var SEND_HEAD = ['受付番号', '会社名', '宛先', '状態', '確認の鍵', '作成日時', '送信日時', '打診リンク', 'メモ'];
+var SEND_HEAD = ['受付番号', '会社名', '宛先', '状態', '確認の鍵', '作成日時', '送信日時', '打診リンク', 'メモ', '届け方'];
 var MAIL_CFG = {
   PER_REQUEST: 10,        // 1件の依頼でメールを送る会社の上限
   DAILY: 60,              // 1日に工場へ送るメールの上限
@@ -1374,7 +1426,11 @@ function contactCat_(data, r) {
   var first = (data.caps || [])[(r[5] || [])[0]], c = SURVEY_CATS.filter(function (x) { return x[1].indexOf(first) >= 0; })[0];
   return c ? c[0] : 'その他';
 }
-function sendTab_() { return slotTab_('メール送信', SEND_HEAD); }
+function sendTab_() {
+  var sh = slotTab_('メール送信', SEND_HEAD);
+  if (sh.getLastColumn && sh.getLastColumn() < SEND_HEAD.length) sh.getRange(1, 1, 1, SEND_HEAD.length).setValues([SEND_HEAD]);  // 「届け方」の列を足した（2026-12-23）
+  return sh;
+}
 
 // 10分ごとに集める（はじめの1回だけ実行する）。全部読み終わると止まり、運営者にメールが届く
 function setupMail() {
@@ -1402,19 +1458,7 @@ function collectMail() {
       if (!r[12] && r[2]) redo.push({row: i + 2, r: byName[r[0]] || [r[0], 'JP', r[1], '', r[2], []]});
     });
     var cur = Number(props.getProperty('MAIL_CURSOR') || 0);
-    var readOne = function (items) {
-      var tops = mailFetch_(items.map(function (x) { return x.r[4]; }));
-      var next = [], owner = [];
-      items.forEach(function (x, i) { if (tops[i]) mailLinks_(tops[i], x.r[4]).forEach(function (u) { next.push(u); owner.push(i); }); });
-      var subs = next.length ? mailFetch_(next) : [];
-      var today = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd');
-      return items.map(function (x, i) {
-        var r = x.r, pages = [{url: r[4], html: tops[i], contact: false}];
-        next.forEach(function (u, j) { if (owner[j] === i) pages.push({url: u, html: subs[j], contact: true}); });
-        var d = mailDecide_(r[4], pages), f = mailForm_(pages);
-        return [r[0], r[2] || '', r[4], d.email, d.page, d.state, today, d.memo, f.form, f.page, f.items, f.ext, contactKind_(d.state, f.form), contactCat_(data, r)].map(safe_);
-      });
-    };
+    var readOne = function (items) { return mailRead_(data, items); };
     // 前の実行が同じまとまりの途中で時間切れになっていたら、そのまとまりは「読めない（時間切れ）」にして先へ進む（同じ所で止まり続けないように）
     var stuck = props.getProperty('MAIL_INFLIGHT') || '', stuckRow = function (x) {
       var r = x.r; return [r[0], r[2] || '', r[4], '', '', '読めない', Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd'), '時間切れ（サイトが重い）', '', '', '', '', '読めない', contactCat_(data, r)].map(safe_);
@@ -1480,43 +1524,142 @@ function contactTally() {
 function mailOn_() { return prop_('MAIL_SEND') !== 'off'; }
 // 特定電子メール法の送信者の住所（KATACHI の運営者）。スクリプトのプロパティ MAIL_SENDER_ADDR
 function senderAddr_() { return String(prop_('MAIL_SENDER_ADDR') || '').trim(); }
-// 会社名 → {row, email, state, page}
+// 会社名 → {row, email, state, page, date, form}
 function mailMap_() {
   var sh = mailTab_(), n = sh.getLastRow() - 1, out = {};
   if (n < 1) return out;
-  sh.getRange(2, 1, n, 6).getValues().forEach(function (r, i) { var k = String(r[0]); if (k && !out[k]) out[k] = {row: i + 2, email: String(r[3] || '').trim(), state: String(r[5] || ''), page: String(r[4] || '')}; });
+  sh.getRange(2, 1, n, 10).getValues().forEach(function (r, i) {
+    var k = String(r[0]);
+    if (k && !out[k]) out[k] = {row: i + 2, email: String(r[3] || '').trim(), state: String(r[5] || ''), page: String(r[4] || ''), date: r[6], form: String(r[8] || '') === 'あり' ? String(r[9] || '') : ''};
+  });
   return out;
 }
 function mailUsable_(m) { return !!(m && m.state === MAIL_OK && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.email)); }
+function mailStopped_(m) { return !!(m && /配信停止/.test(m.state)); }
 
-// サイトが「メールで届けられる会社」を聞く。アドレスは返さない
+// サイトが「メールで届けられる会社」を聞く。アドレスは返さない。stop は KATACHI からの依頼の受け付けを止めた会社（配信停止）
 function mailable_(p) {
   if (!limit_('m', 3000)) return {ok: false, error: 'busy'};
-  if (!mailOn_()) return {ok: true, on: false, names: []};
-  var map = mailMap_();
-  var names = [].concat(p.names || []).slice(0, 40).map(function (x) { return String(x).slice(0, 120); }).filter(function (n) { return mailUsable_(map[n]); });
-  return {ok: true, on: true, names: names, max: MAIL_CFG.PER_REQUEST};
+  var map = mailMap_(), names = [].concat(p.names || []).slice(0, 40).map(function (x) { return String(x).slice(0, 120); });
+  var stop = names.filter(function (n) { return mailStopped_(map[n]); });
+  if (!mailOn_()) return {ok: true, on: false, names: [], stop: stop};
+  return {ok: true, on: true, names: names.filter(function (n) { return mailUsable_(map[n]); }), stop: stop, max: MAIL_CFG.PER_REQUEST};
 }
 
-// 見積の依頼を受けたとき: メールで届ける会社を「メール送信」タブに「送信待ち」で入れ、鍵を返す（すぐ mailDeliver_ で送る）
-function mailPrepare_(id, p, email) {
-  if (!mailOn_()) return null;
-  var team = {}; (p.team || []).forEach(function (t) { if (t && t.company && (!t.country || t.country === 'JP')) team[String(t.company)] = 1; });
-  var map = mailMap_(), names = [];
-  [].concat(p.mail || []).forEach(function (n) { n = String(n); if (team[n] && mailUsable_(map[n]) && names.indexOf(n) < 0) names.push(n); });
-  names = names.slice(0, MAIL_CFG.PER_REQUEST);
-  if (!names.length) return null;
-  if (!limit_('mr' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, email.toLowerCase())).slice(0, 12), MAIL_CFG.PER_REQUESTER_DAY)) return {names: [], over: true};
-  var key = offerKey_(), now = new Date(), sh = sendTab_();
-  sh.getRange(sh.getLastRow() + 1, 1, names.length, SEND_HEAD.length).setValues(names.map(function (n) { return [id, n, map[n].email, '送信待ち', key, now, '', '', ''].map(safe_); }));
-  return {key: key, names: names};
+// ---------- 申し込みを必ず届ける（Nori 2026-12-23「申し込みが受け付けられない状態を撲滅してね。事業者の連絡先が分からないとかも含めて」） ----------
+// 依頼の送り先の会社ごとに「メール送信」タブへ1行入れ、状態で届け方を決める。依頼者にはまだ届いていない会社を「届いた」と言わない。
+//   送信待ち            … 公開メールのわかる国内の会社。すぐ KATACHI の見積窓口から送る
+//   送信待ち（あとで）  … Gmail の1日の上限・同じ会社への上限・送信エラー・MAIL_SEND=off。deliverPending（1時間ごと）が送り直す
+//   連絡先を調べ直し    … 「工場のメール」タブに無い／前に読めなかった・見つからなかった（14日より前）。deliverPending が公式サイトを読み直す
+//   手で届ける          … メールが無い（フォームだけ等）・営業お断りの表示・海外・送信エラーが続いた。運営者に問い合わせフォームのページと貼り付ける文を知らせる。
+//                         届けたら markSent('受付番号', '会社名', 'フォーム') で依頼者に知らせる
+//   送らない（配信停止）… 会社が KATACHI からの依頼の受け付けを止めた（今までどおり送らない）。依頼者には届けられないと伝え、担当者が代わりの会社を提案する
+var DLV = {WAIT: '送信待ち', LATER: '送信待ち（あとで）', RECHECK: '連絡先を調べ直し', HAND: '手で届ける', DONE: '手で届けた', BLOCK: '送らない（配信停止）', SENT: '送信済み'};
+var DLV_RECHECK_DAYS = 14;
+var DLV_TOLD = '［運営者に連絡済み］';
+function dlvAge_(d) { return d instanceof Date ? (Date.now() - d.getTime()) / 864e5 : (d ? (Date.now() - new Date(String(d)).getTime()) / 864e5 : 999); }
+// 1社の届け方。o.noRecheck は調べ直したあと
+function dlvClass_(name, country, m, o) {
+  o = o || {};
+  if (country && country !== 'JP') return {st: DLV.HAND, why: '海外の会社（担当者が届ける）'};
+  if (mailUsable_(m)) {
+    if (o.mailOff) return {st: DLV.HAND, why: '依頼者がメールでの送付を外した（担当者が届ける）'};
+    return mailOn_() ? {st: DLV.WAIT, email: m.email} : {st: DLV.LATER, email: m.email, why: 'MAIL_SEND=off のあいだは送らない'};
+  }
+  if (mailStopped_(m)) return {st: DLV.BLOCK, why: m.state};
+  if (m && m.state === '営業お断りの表示') return {st: DLV.HAND, why: 'メールは送らない（営業お断りの表示）' + (m.form ? '／フォーム: ' + m.form : '／電話・フォームで')};
+  if (m && /手で止める/.test(m.state)) return {st: DLV.HAND, why: 'メールは止めている（' + m.state + '）' + (m.form ? '／フォーム: ' + m.form : '')};
+  if (!o.noRecheck && (!m || (/読めない|見つからない/.test(m.state) && dlvAge_(m.date) >= DLV_RECHECK_DAYS))) return {st: DLV.RECHECK, why: m ? '前の確認: ' + m.state : '連絡先をまだ調べていない'};
+  return {st: DLV.HAND, why: (m && m.form ? 'フォーム: ' + m.form : '公開のメール・フォームが見つからない（電話などで）')};
+}
+
+// 依頼の送り先を「メール送信」タブに入れ、メールで送れる会社にはすぐ送る。戻り値は dlvStatus_
+function dlvPlan_(id, team, email, o) {
+  o = o || {};
+  var map = mailMap_(), key = offerKey_(), now = new Date(), rows = [], seen = {}, nWait = 0;
+  var overReq = null;
+  [].concat(team || []).forEach(function (t) {
+    var name = String(t && t.company || t || '').trim();
+    if (!name || seen[name]) return; seen[name] = 1;
+    var c = dlvClass_(name, t && t.country, map[name], o);
+    if (c.st === DLV.WAIT) {
+      if (++nWait > MAIL_CFG.PER_REQUEST) c = {st: DLV.HAND, why: '1件の依頼でメールを送る会社の上限を超えた'};
+      else if (!o.admin && email) {
+        if (overReq === null) overReq = !limit_('mr' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, String(email).toLowerCase())).slice(0, 12), MAIL_CFG.PER_REQUESTER_DAY);
+        if (overReq) c = {st: DLV.HAND, why: '同じ依頼者の1日の上限を超えた（内容を確かめてから届ける）'};
+      }
+    }
+    rows.push([id, name, c.email || '', c.st, key, now, '', '', o.note ? '補足: ' + String(o.note).slice(0, 600) : (o.admin ? '運営者が選んだ送り先' : ''), c.why || '']);
+  });
+  if (!rows.length) return dlvStatus_(key);
+  var sh = sendTab_();
+  sh.getRange(sh.getLastRow() + 1, 1, rows.length, SEND_HEAD.length).setValues(rows.map(function (r) { return r.map(safe_); }));
+  if (nWait) { try { mailDeliver_(key); } catch (err) { console.error(err); } }
+  dlvLinks_(key);
+  return dlvStatus_(key);
+}
+
+// 手で届ける会社に打診リンクを用意する（工場はリンクのページで「受ける・質問・断る」を選べる）
+function dlvLinks_(key) {
+  var sh = sendTab_(), n = sh.getLastRow() - 1;
+  if (n < 1) return;
+  sh.getRange(2, 1, n, SEND_HEAD.length).getValues().forEach(function (r, i) {
+    if (String(r[4]) === String(key) && r[3] === DLV.HAND && !r[7]) sh.getRange(i + 2, 8).setValue(offerEnsure_(String(r[0]), String(r[1]), ''));
+  });
+}
+
+// 鍵（または受付番号）ごとの届き具合。pending = まだ届いていない（あとで送る・調べ直し・担当者が届ける）
+function dlvRows_(match) {
+  var sh = sendTab_(), n = sh.getLastRow() - 1, out = [];
+  if (n < 1) return out;
+  sh.getRange(2, 1, n, SEND_HEAD.length).getValues().forEach(function (r, i) { if (match(r)) out.push({i: i + 2, r: r}); });
+  return out;
+}
+function dlvSum_(rows) {
+  var s = {sent: [], pending: [], blocked: [], done: [], later: [], recheck: [], hand: []}, add = function (a, n) { if (a.indexOf(n) < 0) a.push(n); };
+  rows.forEach(function (x) {
+    var n = String(x.r[1]), st = String(x.r[3]);
+    if (st === DLV.SENT) add(s.sent, n);
+    else if (st === DLV.DONE) add(s.done, n);
+    else if (st === DLV.BLOCK) add(s.blocked, n);
+    else if (MAIL_WAIT.indexOf(st) >= 0) add(s.later, n);
+    else if (st === DLV.RECHECK) add(s.recheck, n);
+    else add(s.hand, n);  // 手で届ける・前の形の「送れない：…」
+  });
+  // 同じ会社に別の行で届いていれば、まだの扱いにしない
+  var got = s.sent.concat(s.done);
+  ['later', 'recheck', 'hand', 'blocked'].forEach(function (k) { s[k] = s[k].filter(function (n) { return got.indexOf(n) < 0; }); });
+  s.pending = s.later.concat(s.recheck, s.hand).filter(function (n, i, a) { return a.indexOf(n) === i; });
+  return s;
+}
+function dlvStatus_(key) { var s = dlvSum_(dlvRows_(function (r) { return String(r[4]) === String(key); })); s.key = key; return s; }
+
+// 運営者への知らせ（受付のメールの頭に入れる）。手で届ける会社はフォームのページと打診リンクを並べる
+function dlvAdminNote_(id, dv) {
+  var L = [];
+  if (dv.sent.length) L.push('KATACHIからメールで送った会社: ' + dv.sent.join('、'));
+  if (dv.later.length) L.push('あとで自動で送る会社（上限・エラー。1時間ごとに送り直す）: ' + dv.later.join('、'));
+  if (dv.recheck.length) L.push('連絡先を調べ直す会社（1時間ごとに公式サイトを読み直し、メールがわかれば自動で送る）: ' + dv.recheck.join('、'));
+  if (dv.blocked.length) L.push('配信停止の会社（送らない。依頼者には代わりの会社を提案すると伝えた）: ' + dv.blocked.join('、'));
+  var hand = dlvRows_(function (r) { return String(r[0]) === id && r[3] === DLV.HAND && String(r[9] || '').indexOf(DLV_TOLD) < 0; });
+  if (hand.length) {
+    L.push('■ 手で届けてください（問い合わせフォーム・電話など）。届けたら markSent(\'' + id + '\', \'会社名\', \'フォーム\') を実行すると依頼者に知らせます。');
+    hand.forEach(function (x) { L.push('・' + x.r[1] + '：' + String(x.r[9] || '').replace(DLV_TOLD, '') + (x.r[7] ? '\n  打診リンク（本文に貼る）: ' + x.r[7] : '')); });
+    var ex = hand[0], mail = null;
+    try { mail = factoryMail_(id, String(ex.r[1]), String(ex.r[7] || ''), '', '', String(ex.r[8] || '').indexOf('補足: ') === 0 ? String(ex.r[8]).slice(4) : ''); } catch (err) { console.error(err); }
+    if (mail) L.push('---- フォームに貼る文（' + ex.r[1] + ' 宛て。ほかの会社は宛名と打診リンクを差し替え） ----\n件名: ' + mail.subject + '\n\n' + mail.body.split('\n――――――――――')[0] + '\n---- ここまで ----');
+    var sh = sendTab_(); hand.forEach(function (x) { sh.getRange(x.i, 10).setValue(safe_(String(x.r[9] || '') + DLV_TOLD)); });
+  }
+  if (!dv.sent.length && !dv.done.length && !dv.pending.length && dv.blocked.length) L.push('■ どの会社にも届けられません。代わりの会社を選んで deliverTo(\'' + id + '\', [\'会社名\']) を実行してください。');
+  return L.join('\n');
 }
 
 // 工場に届くメール（日本の会社だけに送るので日本語）
 function factoryMail_(id, company, link, stop, page, note) {
   var q = offerSummary_(id), L = [];
   var add = function (k, v, n) { v = String(v || '').trim(); if (v) L.push(k + ': ' + clip_(v, n || 300)); };
-  add('製品の概要', q.summary, 2000);  // 依頼者が書いた質問・条件を切らない（2026-12-14、12項目の質問が600字で切れていた） add('段階と数量', q.qty); add('希望の時期', q.due);
+  // 依頼者が書いた質問・条件を切らない（2026-12-14、12項目の質問が600字で切れていた）
+  add('製品の概要', q.summary, 2000); add('段階と数量', q.qty); add('希望の時期', q.due);
   if (q.steps && q.steps.length) add('工程', q.steps.join('、'));
   add('材料', q.mat); if (q.flex) add('時期の幅', q.flex); if (q.from || q.to) add('受け取れる期間', (q.from || '') + ' 〜 ' + (q.to || ''));
   // 「おまかせ」「わからない」の項目は、要点から外して「ご提案ください」にまとめる
@@ -1568,8 +1711,10 @@ function rfqSend_(p) {
   return mailDeliver_(p.k);
 }
 
-// 「送信待ち」（前の形は「依頼者の確認待ち」）の会社にメールを送る
-var MAIL_WAIT = ['送信待ち', '依頼者の確認待ち'];
+// 「送信待ち」「送信待ち（あとで）」（前の形は「依頼者の確認待ち」）の会社にメールを送る。
+// 送れないときは捨てずに「送信待ち（あとで）」にして deliverPending が送り直す。メールで送れなくなった会社は「手で届ける」に回す
+var MAIL_WAIT = [DLV.WAIT, '依頼者の確認待ち', DLV.LATER];
+var MAIL_TRIES = 3;
 function mailDeliver_(k) {
   k = String(k || '');
   if (!/^[A-Za-z0-9]{24}$/.test(k)) return {ok: false, error: 'key'};
@@ -1582,93 +1727,211 @@ function mailDeliver_(k) {
     v.forEach(function (r, i) { if (String(r[4]) === k) rows.push({i: i + 2, r: r}); });
     if (!rows.length) return {ok: false, error: 'key'};
     var id = String(rows[0].r[0]);
-    var done = rows.filter(function (x) { return x.r[3] === '送信済み'; }).map(function (x) { return String(x.r[1]); });
+    var done = rows.filter(function (x) { return x.r[3] === DLV.SENT; }).map(function (x) { return String(x.r[1]); });
     var wait = rows.filter(function (x) { return MAIL_WAIT.indexOf(x.r[3]) >= 0; });
-    if (!wait.length) return {ok: true, id: id, sent: done, already: true, skipped: rows.filter(function (x) { return x.r[3] !== '送信済み'; }).map(function (x) { return String(x.r[1]); })};
+    if (!wait.length) return {ok: true, id: id, sent: done, already: true, skipped: rows.filter(function (x) { return x.r[3] !== DLV.SENT; }).map(function (x) { return String(x.r[1]); })};
     if (!mailOn_()) return {ok: false, error: 'off'};
     var made = rows[0].r[5] instanceof Date ? rows[0].r[5].getTime() : 0;
     if (wait[0].r[3] === '依頼者の確認待ち' && Date.now() - made > MAIL_CFG.KEY_DAYS * 864e5) return {ok: false, error: 'expired', id: id};
-    var map = mailMap_(), sent = [], skipped = [], now = new Date(), copy = [];
+    var map = mailMap_(), sent = [], skipped = [], later = [], now = new Date(), copy = [];
+    var put = function (x, st, why) { sh.getRange(x.i, 4).setValue(st); sh.getRange(x.i, 10).setValue(safe_(String(why || ''))); if (st === DLV.HAND && !x.r[7]) sh.getRange(x.i, 8).setValue(offerEnsure_(id, String(x.r[1]), '')); };
     wait.forEach(function (x) {
       var name = String(x.r[1]), m = map[name], why = '';
-      if (!mailUsable_(m)) why = '送れない：' + (m ? m.state : '工場のメールに無い');
-      else if (m.email !== String(x.r[2])) why = '送れない：アドレスが変わった';
-      else if (MailApp.getRemainingDailyQuota() <= MAIL_CFG.RESERVE) why = '送れない：今日のメールの上限';
-      else if (!limit_('md', MAIL_CFG.DAILY)) why = '送れない：今日の工場へのメールの上限';
-      else if (!limit_('mc' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, name)).slice(0, 12), MAIL_CFG.PER_COMPANY_DAY)) why = '送れない：この会社に今日は送った';
-      if (why) { sh.getRange(x.i, 4).setValue(why); skipped.push(name); return; }
+      if (!mailUsable_(m)) { var c = dlvClass_(name, 'JP', m, {noRecheck: true}); put(x, c.st, 'メールで送れなくなった：' + (m ? m.state : '工場のメールに無い') + '／' + (c.why || '')); skipped.push(name); return; }
+      if (m.email !== String(x.r[2])) sh.getRange(x.i, 3).setValue(m.email);  // アドレスが変わった：今の公開アドレスに送る
+      if (MailApp.getRemainingDailyQuota() <= MAIL_CFG.RESERVE) why = 'Gmail の今日の送信数の上限';
+      else if (!limit_('md', MAIL_CFG.DAILY)) why = '今日の工場へのメールの上限';
+      else if (!limit_('mc' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, name)).slice(0, 12), MAIL_CFG.PER_COMPANY_DAY)) why = 'この会社に今日は送った';
+      var errTag = (String(x.r[9] || '').match(/送信エラー\d+/) || [''])[0];  // 続いた送信エラーの数は上限で待つあいだも残す
+      if (why) { put(x, DLV.LATER, why + '（あとで自動で送る）' + (errTag ? '／' + errTag : '')); later.push(name); return; }
       var link = offerEnsure_(id, name, ''), kk = link.split('k=')[1];
       var memo = String(x.r[8] || ''), note = memo.indexOf('補足: ') === 0 ? memo.slice(4) : '';
       var mail = factoryMail_(id, name, link, CONFIG.SITE_URL + 'reply/?k=' + kk + '&stop=1', m.page, note);
       try {
         factorySend_(m.email, mail.subject, mail.body);
-        sh.getRange(x.i, 4, 1, 5).setValues([['送信済み', k, x.r[5], now, link]]);
+        sh.getRange(x.i, 4, 1, 5).setValues([[DLV.SENT, k, x.r[5], now, link]]);
         offerNote_(kk, 'メールで送信 ' + Utilities.formatDate(now, 'Asia/Tokyo', 'MM-dd HH:mm') + '（' + m.email + '）');
         sent.push(name); copy.push('・' + name + ' <' + m.email + '>\n  ' + link);
         if (copy.length === 1) copy.unshift('---- 1社目に送った本文 ----\n件名: ' + mail.subject + '\n\n' + mail.body + '\n---- ここまで ----\n');
-      } catch (err) { console.error(err); sh.getRange(x.i, 4).setValue('送れない：' + String(err).slice(0, 80)); skipped.push(name); }
+      } catch (err) {
+        console.error(err);
+        var tries = (String(x.r[9] || '').match(/送信エラー(\d+)/) || [0, 0])[1] * 1 + 1;
+        if (tries < MAIL_TRIES) { put(x, DLV.LATER, '送信エラー' + tries + '：' + String(err).slice(0, 80)); later.push(name); }
+        else { put(x, DLV.HAND, '送信エラー' + tries + '（メールで届かない。フォーム等で）：' + String(err).slice(0, 80)); skipped.push(name); }
+      }
     });
-    try {
-      MailApp.sendEmail({to: CONFIG.ADMIN_EMAIL || Session.getEffectiveUser().getEmail(), subject: '[KATACHI] 工場へメールで送りました ' + id + '（' + sent.length + '社）',
-        body: '受付 ' + id + ' の依頼を、KATACHI から次の会社にメールで送りました（控え）。依頼者のお名前・連絡先は、会社が「受ける」を選んだときだけ自動でその会社に送ります。\n\n' + copy.join('\n') +
-          (skipped.length ? '\n\n送れなかった会社（手で打診してください）: ' + skipped.join('、') : '') + '\n\n記録（「メール送信」「工場への打診」タブ）: ' + sh.getParent().getUrl()});
-    } catch (err) { console.error(err); }
-    return {ok: true, id: id, sent: done.concat(sent), skipped: skipped};
+    if (sent.length) {
+      try {
+        MailApp.sendEmail({to: CONFIG.ADMIN_EMAIL || Session.getEffectiveUser().getEmail(), subject: '[KATACHI] 工場へメールで送りました ' + id + '（' + sent.length + '社）',
+          body: '受付 ' + id + ' の依頼を、KATACHI から次の会社にメールで送りました（控え）。依頼者のお名前・連絡先は、会社が「受ける」を選んだときだけ自動でその会社に送ります。\n\n' + copy.join('\n') +
+            (skipped.length ? '\n\nメールで送れなかった会社（手で届ける）: ' + skipped.join('、') : '') + (later.length ? '\n\nあとで自動で送る会社: ' + later.join('、') : '') + '\n\n記録（「メール送信」「工場への打診」タブ）: ' + sh.getParent().getUrl()});
+      } catch (err) { console.error(err); }
+    }
+    return {ok: true, id: id, sent: done.concat(sent), skipped: skipped, later: later};
   } finally { lock.releaseLock(); }
 }
 
-// ---------- 送り先を運営者が決めて届ける・止まっている依頼を知らせる（Nori 2026-12-14「依頼が止まらないように」） ----------
-// 2026-12 に届いた依頼が、送り先が選ばれていない・自動で送れない（MAIL_SENDER_ADDR が空）ために、だれにも届かず止まっていた。
-// 1. deliverTo('受付番号', ['会社名', …], '補足（任意）') をエディタで実行すると、メールで送れる会社には KATACHI の見積窓口から送り（mailDeliver_ と同じ本文）、
-//    送れない会社は打診リンクを作って返す（フォームなどで人が送る）。受付の「送り先」「状態」を書き、依頼者にも届け先を知らせる。
-// 2. setupRemind() を1回実行すると、remindPending が毎朝9時に動き、まだどの会社にも届いていない依頼を運営者にメールで知らせる。
+// ---------- 送り先を運営者が決めて届ける・止まっている依頼を動かす（Nori 2026-12-14「依頼が止まらないように」、2026-12-23「撲滅」） ----------
+// deliverTo('受付番号', ['会社名', …], '補足（任意）') … 運営者が選んだ会社に、依頼者の送り先と同じ届け方（dlvPlan_）で届け、依頼者に知らせる
+// markSent('受付番号', '会社名', 'フォーム') … 担当者がフォーム・電話などで届けた記録。依頼者に知らせる
+// setupDeliver() を1回 … deliverPending が1時間ごとに、あとで送る会社を送り、連絡先を調べ直し、手で届ける会社を運営者に知らせる
+// setupRemind() を1回 … remindPending が毎朝9時に、まだ届いていない依頼を運営者に知らせる
+function reqRow_(id) {
+  var sh = sheet_(), n = sh.getLastRow() - 1;
+  if (n < 1) return null;
+  var ids = sh.getRange(2, 1, n, 1).getValues();
+  for (var i = ids.length - 1; i >= 0; i--) if (String(ids[i][0]) === String(id)) return {sh: sh, row: i + 2, r: sh.getRange(i + 2, 1, 1, HEAD.length).getValues()[0]};
+  return null;
+}
 function deliverTo(id, names, note) {
   id = String(id || '').trim();
-  names = [].concat(names || []).map(function (n) { return String(n).trim(); }).filter(String).slice(0, MAIL_CFG.PER_REQUEST);
+  names = [].concat(names || []).map(function (n) { return String(n).trim(); }).filter(String).slice(0, 20);
   if (!names.length) throw new Error('会社名を1つ以上入れてください');
-  var sh = sheet_(), n = sh.getLastRow() - 1, row = 0, rec = null;
-  if (n > 0) sh.getRange(2, 1, n, HEAD.length).getValues().forEach(function (r, i) { if (String(r[0]) === id) { row = i + 2; rec = r; } });
-  if (!row) throw new Error('受付番号が見つかりません: ' + id);
-  var map = mailMap_(), byMail = names.filter(function (x) { return mailUsable_(map[x]); }), res = {sent: [], skipped: []};
-  if (byMail.length) {
-    if (!mailOn_()) throw new Error('MAIL_SEND=off のため、メールでは送れません');
-    var key = offerKey_(), now = new Date(), st = sendTab_();
-    st.getRange(st.getLastRow() + 1, 1, byMail.length, SEND_HEAD.length).setValues(byMail.map(function (x) { return [id, x, map[x].email, '送信待ち', key, now, '', '', note ? '補足: ' + String(note).slice(0, 600) : '運営者が選んだ送り先'].map(safe_); }));
-    res = mailDeliver_(key);
-    if (!res.ok) throw new Error('送れませんでした: ' + res.error);
-  }
-  var hand = names.filter(function (x) { return (res.sent || []).indexOf(x) < 0; });
-  var links = hand.map(function (x) { return {company: x, link: offerEnsure_(id, x, '')}; });
+  var q = reqRow_(id);
+  if (!q) throw new Error('受付番号が見つかりません: ' + id);
+  var rec = q.r, sh = q.sh, row = q.row;
+  var dv = dlvPlan_(id, names.map(function (x) { return {company: x, country: 'JP'}; }), String(rec[4] || ''), {admin: true, note: note});
   var colTo = HEAD.indexOf('送り先（工程: 会社）') + 1, colSt = HEAD.indexOf('状態') + 1;
   var old = String(rec[colTo - 1] || '');
   var add = names.filter(function (x) { return old.indexOf(x) < 0; }).map(function (x) { return '運営者が選定: ' + x; });
   if (add.length) sh.getRange(row, colTo).setValue(safe_((old ? old + '\n' : '') + add.join('\n')));
-  sh.getRange(row, colSt).setValue((res.sent || []).length ? 'メールで送信済み' + (hand.length ? '・一部は手で打診' : '') : '手で打診中');
-  try { tellRequester_(id, String(rec[4] || ''), String(rec[3] || 'ja'), res.sent || [], hand); } catch (err) { console.error(err); }
-  var out = {id: id, sent: res.sent || [], hand: links};
+  sh.getRange(row, colSt).setValue(dv.sent.length ? 'メールで送信済み' + (dv.pending.length ? '・一部はこれから届ける' : '') : '届け方を手配中');
+  try { tellRequester_(id, String(rec[4] || ''), String(rec[3] || 'ja'), dv.sent, dv.hand, {later: dv.later.concat(dv.recheck), blocked: dv.blocked}); } catch (err) { console.error(err); }
+  var note2 = dlvAdminNote_(id, dv);
+  var out = {id: id, sent: dv.sent, hand: dlvRows_(function (r) { return String(r[0]) === id && r[3] === DLV.HAND; }).map(function (x) { return {company: String(x.r[1]), link: String(x.r[7] || ''), how: String(x.r[9] || '').replace(DLV_TOLD, '')}; }), later: dv.later, recheck: dv.recheck, blocked: dv.blocked, note: note2};
   Logger.log(JSON.stringify(out));
   return out;
 }
 
-// 依頼者に、どこに届けたかを知らせる（差出人は工場とのやり取りと同じ見積窓口）
+// 担当者がフォーム・電話などで届けたとき
+function markSent(id, company, how) {
+  id = String(id || '').trim(); company = String(company || '').trim(); how = String(how || 'フォーム').trim();
+  var q = reqRow_(id);
+  if (!q || !company) throw new Error('受付番号と会社名を入れてください');
+  var now = new Date(), stamp = Utilities.formatDate(now, 'Asia/Tokyo', 'MM-dd HH:mm'), sh = sendTab_();
+  var rows = dlvRows_(function (r) { return String(r[0]) === id && String(r[1]) === company && r[3] !== DLV.SENT; });
+  var link = rows.length && rows[0].r[7] ? String(rows[0].r[7]) : offerEnsure_(id, company, '');
+  if (rows.length) rows.forEach(function (x) { sh.getRange(x.i, 4).setValue(DLV.DONE); sh.getRange(x.i, 7, 1, 2).setValues([[now, link]]); sh.getRange(x.i, 10).setValue(safe_(String(x.r[9] || '') + '／' + how + 'で届けた ' + stamp)); });
+  else sh.appendRow([id, company, '', DLV.DONE, '', now, now, link, '運営者が届けた', how + 'で届けた ' + stamp].map(safe_));
+  var kk = link.split('k=')[1]; if (kk) offerNote_(kk, how + 'で届けた ' + stamp);
+  try { tellRequester_(id, String(q.r[4] || ''), String(q.r[3] || 'ja'), [], [], {done: [company]}); } catch (err) { console.error(err); }
+  return {id: id, company: company, link: link};
+}
+
+// 依頼者に、どこに届けたか・まだのものはどうなるかを知らせる（差出人は工場とのやり取りと同じ見積窓口）。まだ届いていない会社を「届けた」とは書かない
 var TELL_TEXT = {
-  ja: {s: '【KATACHI】見積の依頼を工場にお届けしました（{id}）', h: 'KATACHI をご利用いただきありがとうございます。受付番号 {id} の見積の依頼を、次の会社にお届けしました。',
-    m: 'KATACHI からメールで送った会社', f: '担当者がお問い合わせ窓口から打診する会社',
+  ja: {s: '【KATACHI】見積の依頼の届け先のお知らせ（{id}）', h: 'KATACHI をご利用いただきありがとうございます。受付番号 {id} の見積の依頼の、届け先のお知らせです。',
+    m: 'KATACHI からメールでお届けした会社', f: 'KATACHI の担当者がお問い合わせ窓口から届ける会社（まだ届いていません。届けたらお知らせします）',
+    d: 'KATACHI の担当者がお問い合わせ窓口から届けた会社', l: '連絡先を確かめて、このあと KATACHI からお届けする会社（まだ届いていません）',
+    b: 'KATACHI からの依頼の受け付けを止めている会社（お届けできません。担当者が代わりの会社をご提案します）',
     t: 'お名前・メールアドレス・電話番号はまだ伝えていません。会社が「受ける」を選んだときだけその会社に伝え、このアドレスにもお知らせします。\n返事や質問が届いたら、このアドレスにご連絡します。ふつう1〜2週間ほどかかります。\nまだ発注は決まっていません。見積をご覧になってから依頼するかどうかをお決めください。追加の資料や変更は、このメールへの返信でどうぞ。'},
-  en: {s: '[KATACHI] Your quote request has been sent to factories ({id})', h: 'Thank you for using KATACHI. We sent your quote request {id} to the following companies.',
-    m: 'Emailed by KATACHI', f: 'Our staff will contact via their inquiry form',
+  en: {s: '[KATACHI] Where your quote request has been sent ({id})', h: 'Thank you for using KATACHI. Here is where your quote request {id} has been sent.',
+    m: 'Emailed by KATACHI', f: 'Our staff will contact via their inquiry form (not sent yet; we will let you know)',
+    d: 'Sent by our staff via their inquiry form', l: 'Checking contact details; KATACHI will send it shortly (not sent yet)',
+    b: 'Not accepting requests from KATACHI (cannot be sent; our staff will suggest other companies)',
     t: 'Your name, email and phone number have not been shared. Only when a company chooses to accept do we share them with that company, and we will let you know.\nWe will email you when replies arrive, usually within 1–2 weeks. Nothing has been ordered yet. To add files or changes, just reply to this email.'},
-  zh: {s: '[KATACHI] 已将您的报价委托发送给工厂（{id}）', h: '感谢您使用 KATACHI。受理编号 {id} 的报价委托已发送给以下公司。',
-    m: 'KATACHI 已通过邮件发送', f: '工作人员将通过咨询表单联系',
+  zh: {s: '[KATACHI] 报价委托的发送情况（{id}）', h: '感谢您使用 KATACHI。以下是受理编号 {id} 的报价委托的发送情况。',
+    m: 'KATACHI 已通过邮件发送', f: '工作人员将通过咨询表单联系（尚未送达，送达后通知您）',
+    d: '工作人员已通过咨询表单送达', l: '正在确认联系方式，稍后由 KATACHI 发送（尚未送达）',
+    b: '已停止接收 KATACHI 的委托（无法送达，工作人员会推荐其他公司）',
     t: '您的姓名、邮箱和电话尚未告知。只有当公司选择「接单」时才会告知该公司，并通知您。\n收到回复后会通过此邮箱联系您，通常需要1〜2周。目前尚未下单。如需补充资料或修改，请直接回复本邮件。'}
 };
-function tellRequester_(id, email, lang, sent, hand) {
+function tellRequester_(id, email, lang, sent, hand, o) {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return;
+  o = o || {};
   var L = TELL_TEXT[lang] || TELL_TEXT.ja, r = function (t) { return t.replace(/\{id\}/g, id); };
-  var body = [r(L.h), ''].concat(sent.length ? ['■ ' + L.m].concat(sent.map(function (x) { return '・' + x; })).concat(['']) : [])
-    .concat(hand.length ? ['■ ' + L.f].concat(hand.map(function (x) { return '・' + x; })).concat(['']) : [])
+  var sec = function (title, list) { return list && list.length ? ['■ ' + title].concat(list.map(function (x) { return '・' + x; })).concat(['']) : []; };
+  var body = [r(L.h), ''].concat(sec(L.m, sent), sec(L.d, o.done), sec(L.l, o.later), sec(L.f, hand), sec(L.b, o.blocked))
     .concat([L.t, '', 'KATACHI（' + MAIL_FROM_NAME + '）', CONFIG.SITE_URL]).join('\n');
   factorySend_(email, r(L.s), body);
+}
+
+function setupDeliver() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'deliverPending') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('deliverPending').timeBased().everyHours(1).create();
+  sendTab_();
+  return deliverPending();
+}
+
+// 1時間ごと：連絡先を調べ直す → あとで送る会社に送る → 新しく届いた会社を依頼者に知らせる → 新しく手で届ける会社を運営者に知らせる
+function deliverPending() {
+  var run = runGuard_('deliverPending', 330); if (!run) return null;
+  var t0 = Date.now(), log = {rechecked: 0, sent: 0, told: 0};
+  try {
+    var all = dlvRows_(function (r) { return !!r[0]; });
+    var before = {}; all.forEach(function (x) { before[x.r[0] + '\t' + x.r[1]] = x.r[3]; });
+    // 1. 連絡先を調べ直す（1回に8社まで）
+    var names = []; all.forEach(function (x) { if (x.r[3] === DLV.RECHECK && names.indexOf(String(x.r[1])) < 0) names.push(String(x.r[1])); });
+    if (names.length) {
+      var data = null; try { data = JSON.parse(UrlFetchApp.fetch(CONFIG.SITE_URL + 'data/companies.json').getContentText()); } catch (err) { console.error(err); }
+      if (data) {
+        names.slice(0, 8).forEach(function (nm) { if (Date.now() - t0 < 200000) { mailRecheck_(data, nm); log.rechecked++; } });
+        var map = mailMap_(), sh = sendTab_();
+        dlvRows_(function (r) { return r[3] === DLV.RECHECK; }).forEach(function (x) {
+          var m = map[String(x.r[1])];
+          if (!m || dlvAge_(m.date) >= DLV_RECHECK_DAYS) return;  // まだ読み直していない
+          var c = dlvClass_(String(x.r[1]), 'JP', m, {noRecheck: true});
+          sh.getRange(x.i, 3, 1, 2).setValues([[c.email || '', c.st]]); sh.getRange(x.i, 10).setValue(safe_('調べ直し: ' + (m.state || '') + (c.why ? '／' + c.why : '')));
+          if (c.st === DLV.HAND) sh.getRange(x.i, 8).setValue(offerEnsure_(String(x.r[0]), String(x.r[1]), ''));
+        });
+      }
+    }
+    // 2. 送信待ちの会社に送る（受付のときに送れなかった・調べ直してメールがわかった）
+    var keys = {}; dlvRows_(function (r) { return MAIL_WAIT.indexOf(r[3]) >= 0 && r[3] !== '依頼者の確認待ち'; }).forEach(function (x) { keys[String(x.r[4])] = 1; });
+    Object.keys(keys).forEach(function (k) { if (Date.now() - t0 < 280000 && mailOn_()) { try { mailDeliver_(k); } catch (err) { console.error(err); } } });
+    // 3. 状態が変わった会社を依頼者に知らせる（受付のときに知らせた「このあと届ける」の続き）
+    var ch = {};
+    dlvRows_(function (r) { return !!r[0]; }).forEach(function (x) {
+      var b = before[x.r[0] + '\t' + x.r[1]], st = x.r[3];
+      if (!b || b === st) return;
+      var id = String(x.r[0]), c = ch[id] = ch[id] || {sent: [], hand: [], blocked: []};
+      if (st === DLV.SENT) { c.sent.push(String(x.r[1])); log.sent++; }
+      else if (st === DLV.HAND && b === DLV.RECHECK) c.hand.push(String(x.r[1]));
+      else if (st === DLV.BLOCK) c.blocked.push(String(x.r[1]));
+    });
+    Object.keys(ch).forEach(function (id) {
+      var c = ch[id], q = reqRow_(id);
+      if (!q || !(c.sent.length || c.hand.length || c.blocked.length)) return;
+      try { tellRequester_(id, String(q.r[4] || ''), String(q.r[3] || 'ja'), c.sent, c.hand, {blocked: c.blocked}); log.told++; } catch (err) { console.error(err); }
+    });
+    // 4. 新しく「手で届ける」になった会社を運営者に知らせる
+    var ids = {}; dlvRows_(function (r) { return r[3] === DLV.HAND && String(r[9] || '').indexOf(DLV_TOLD) < 0; }).forEach(function (x) { ids[String(x.r[0])] = 1; });
+    var notes = Object.keys(ids).map(function (id) { var rows = dlvRows_(function (r) { return String(r[0]) === id; }); return '■ 受付 ' + id + '\n' + dlvAdminNote_(id, dlvSum_(rows)); });
+    if (notes.length) {
+      MailApp.sendEmail({to: CONFIG.ADMIN_EMAIL || Session.getEffectiveUser().getEmail(), subject: '[KATACHI] 手で届ける会社があります（' + notes.length + '件の依頼）',
+        body: '次の依頼は、メールのわからない会社が送り先に入っています。問い合わせフォーム・電話などで届け、届けたら markSent(\'受付番号\', \'会社名\', \'フォーム\') を実行してください（依頼者に知らせます）。\n\n' + notes.join('\n\n') + '\n\n一覧（「メール送信」タブ）: ' + sheet_().getParent().getUrl()});
+    }
+  } finally { run.done(); }
+  return log;
+}
+
+// 1社の公式サイトを読み直し、「工場のメール」タブを書き直す（読む前に日付を入れ、時間切れで止まっても同じ会社を繰り返し読まない）
+function mailRecheck_(data, name) {
+  var tab = mailTab_(), map = mailMap_(), m = map[name], today = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd');
+  var r = null; (data.c || []).some(function (x) { if (x[0] === name) { r = x; return true; } return false; });
+  var row = m ? m.row : tab.getLastRow() + 1;
+  if (!r || !/^https?:\/\//i.test(String(r[4] || ''))) {
+    tab.getRange(row, 1, 1, MAIL_HEAD.length).setValues([[name, r ? r[2] || '' : '', r ? r[4] || '' : '', '', '', '見つからない', today, '公式サイトが分からない（調べ直し）', '', '', '', '', 'どちらも見つからない', r ? contactCat_(data, r) : 'その他'].map(safe_)]);
+    return;
+  }
+  tab.getRange(row, 1, 1, 8).setValues([[name, r[2] || '', r[4], m ? m.email : '', m ? m.page : '', m ? m.state || '読めない' : '読めない', today, '調べ直し中'].map(safe_)]);
+  var out = mailRead_(data, [{r: r}])[0];
+  tab.getRange(row, 1, 1, MAIL_HEAD.length).setValues([out]);
+}
+
+// 会社の公式サイト（トップと「お問い合わせ」「会社概要」のページ）を読んで、「工場のメール」タブの1行にする
+function mailRead_(data, items) {
+  var tops = mailFetch_(items.map(function (x) { return x.r[4]; }));
+  var next = [], owner = [];
+  items.forEach(function (x, i) { if (tops[i]) mailLinks_(tops[i], x.r[4]).forEach(function (u) { next.push(u); owner.push(i); }); });
+  var subs = next.length ? mailFetch_(next) : [];
+  var today = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd');
+  return items.map(function (x, i) {
+    var r = x.r, pages = [{url: r[4], html: tops[i], contact: false}];
+    next.forEach(function (u, j) { if (owner[j] === i) pages.push({url: u, html: subs[j], contact: true}); });
+    var d = mailDecide_(r[4], pages), f = mailForm_(pages);
+    return [r[0], r[2] || '', r[4], d.email, d.page, d.state, today, d.memo, f.form, f.page, f.items, f.ext, contactKind_(d.state, f.form), contactCat_(data, r)].map(safe_);
+  });
 }
 
 function setupRemind() {
@@ -1677,27 +1940,45 @@ function setupRemind() {
   return remindPending();
 }
 
-// まだどの会社にも届いていない依頼（受付から12時間以上、状態が「未対応」で、メール送信・打診の記録がない）を運営者に知らせる
+// まだ届いていない依頼を運営者に知らせる（受付から12時間以上）：
+// ・送り先が選ばれていない（メール送信・打診の記録がない、状態が「未対応」）
+// ・手で届ける会社がまだ届けられていない／あとで送る・調べ直しが続いている／配信停止でどこにも届けられない
 function remindPending() {
   var sh = sheet_(), n = sh.getLastRow() - 1;
   if (n < 1) return 0;
   var me = String(Session.getEffectiveUser().getEmail() || '').toLowerCase(), touched = {};
   var ids = function (tab) { var t = SpreadsheetApp.openById(prop_('SHEET_ID')).getSheetByName(tab); if (t && t.getLastRow() > 1) t.getRange(2, 1, t.getLastRow() - 1, 1).getValues().forEach(function (r) { touched[String(r[0])] = 1; }); };
   ids('メール送信'); ids('工場への打診');
-  var colSt = HEAD.indexOf('状態'), now = Date.now();
-  var list = sh.getRange(2, 1, n, HEAD.length).getValues().filter(function (r) {
-    var t = r[1] instanceof Date ? r[1].getTime() : now;
-    return r[0] && String(r[colSt]) === '未対応' && !touched[String(r[0])] && now - t > 12 * 36e5 && String(r[4]).toLowerCase() !== me;
-  });
-  if (!list.length) return 0;
-  var lines = list.map(function (r) {
-    return '・' + r[0] + '（' + Utilities.formatDate(r[1], 'Asia/Tokyo', 'MM/dd HH:mm') + '、' + clip_(String(r[9] || r[8]).split('\n')[0], 40) + '）\n  送り先: ' + (String(r[12] || '').replace(/\n/g, '、') || '選ばれていません');
-  });
-  MailApp.sendEmail({to: CONFIG.ADMIN_EMAIL || Session.getEffectiveUser().getEmail(), subject: '[KATACHI] まだ工場に届いていない依頼が ' + list.length + ' 件あります',
-    body: '次の依頼は、まだどの会社にも送っていません（受付から12時間以上）。\n\n' + lines.join('\n') +
-      '\n\n送り先を決めたら、Apps Script のエディタで deliverTo(\'受付番号\', [\'会社名\', …]) を実行すると、メールで送れる会社には KATACHI から送り、依頼者にも知らせます。' +
-      (mailOn_() ? '' : '\n※ いまは MAIL_SEND=off のため、工場へのメールは送れません。') + '\n\n一覧: ' + sh.getParent().getUrl()});
-  return list.length;
+  var colSt = HEAD.indexOf('状態'), now = Date.now(), recs = sh.getRange(2, 1, n, HEAD.length).getValues(), byId = {};
+  recs.forEach(function (r) { byId[String(r[0])] = r; });
+  var old = function (r) { var t = r && r[1] instanceof Date ? r[1].getTime() : now; return now - t > 12 * 36e5; };
+  var list = recs.filter(function (r) { return r[0] && String(r[colSt]) === '未対応' && !touched[String(r[0])] && old(r) && String(r[4]).toLowerCase() !== me; });
+  var open = {};
+  var st = SpreadsheetApp.openById(prop_('SHEET_ID')).getSheetByName('メール送信');
+  if (st && st.getLastRow() > 1) {
+    var rows = st.getRange(2, 1, st.getLastRow() - 1, SEND_HEAD.length).getValues().map(function (r, i) { return {i: i + 2, r: r}; }), per = {};
+    rows.forEach(function (x) { var id = String(x.r[0]); (per[id] = per[id] || []).push(x); });
+    Object.keys(per).forEach(function (id) {
+      var r = byId[id]; if (!r || !old(r) || String(r[4]).toLowerCase() === me) return;
+      var s = dlvSum_(per[id]), lines = [];
+      if (s.hand.length) lines.push('手で届ける: ' + s.hand.join('、'));
+      if (s.later.length) lines.push('メールの送り直し待ち: ' + s.later.join('、'));
+      if (s.recheck.length) lines.push('連絡先の調べ直し待ち: ' + s.recheck.join('、'));
+      if (!s.sent.length && !s.done.length && !s.pending.length && s.blocked.length) lines.push('配信停止でどこにも届けられない（代わりの会社を deliverTo で）: ' + s.blocked.join('、'));
+      if (lines.length) open[id] = lines;
+    });
+  }
+  var keys = Object.keys(open);
+  if (!list.length && !keys.length) return 0;
+  var head = function (r) { return '・' + r[0] + '（' + Utilities.formatDate(r[1], 'Asia/Tokyo', 'MM/dd HH:mm') + '、' + clip_(String(r[9] || r[8]).split('\n')[0], 40) + '）'; };
+  var body = [];
+  if (list.length) body.push('■ 送り先が決まっていない依頼（まだどの会社にも送っていません）\n' + list.map(function (r) { return head(r) + '\n  送り先: ' + (String(r[12] || '').replace(/\n/g, '、') || '選ばれていません'); }).join('\n') +
+    '\n送り先を決めたら、Apps Script のエディタで deliverTo(\'受付番号\', [\'会社名\', …]) を実行すると、メールで送れる会社には KATACHI から送り、依頼者にも知らせます。');
+  if (keys.length) body.push('■ まだ届いていない会社がある依頼\n' + keys.map(function (id) { return head(byId[id]) + '\n  ' + open[id].join('\n  '); }).join('\n') +
+    '\nフォーム・電話で届けたら markSent(\'受付番号\', \'会社名\', \'フォーム\') を実行してください（依頼者に知らせます）。');
+  MailApp.sendEmail({to: CONFIG.ADMIN_EMAIL || Session.getEffectiveUser().getEmail(), subject: '[KATACHI] まだ工場に届いていない依頼が ' + (list.length + keys.length) + ' 件あります',
+    body: body.join('\n\n') + (mailOn_() ? '' : '\n\n※ いまは MAIL_SEND=off のため、工場へのメールは送れません。') + '\n\n一覧: ' + sh.getParent().getUrl()});
+  return list.length + keys.length;
 }
 
 // ---------- 工場からのメールの返信を記録する（2026-12-23） ----------

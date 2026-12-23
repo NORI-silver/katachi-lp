@@ -82,15 +82,18 @@ ok('mailable: 送れる会社の名前だけ（アドレスは返さない）',a
 delete props.MAIL_SENDER_ADDR;
 ok('送信者の住所（MAIL_SENDER_ADDR）が無くても送る（Nori 2026-12-14「住所なしでメールを送る」）、本文に「住所:」の行は出さない',ctx.mailable_({names:['株式会社テスト縫製']}).on===true&&!/住所:/.test(ctx.factoryMail_('K1','株式会社テスト縫製','https://x/reply/?k=a','https://x/stop','').body));
 props.MAIL_SEND='off';
-ok('MAIL_SEND=off のあいだはメールで送らない',ctx.mailable_({names:['株式会社テスト縫製']}).on===false&&ctx.mailPrepare_('K9',{mail:['株式会社テスト縫製'],team:[{company:'株式会社テスト縫製'}]},'z@x.jp')===null);
+{ const d=ctx.dlvPlan_('K9',[{company:'株式会社テスト縫製',country:'JP'}],'z@x.jp');
+  ok('MAIL_SEND=off のあいだはメールで送らず、捨てずに「あとで送る」に残す',ctx.mailable_({names:['株式会社テスト縫製']}).on===false&&!d.sent.length&&d.later[0]==='株式会社テスト縫製'&&!sent.length,d);
+  tabs['メール送信'].rows.length=1; }
 delete props.MAIL_SEND;
 props.MAIL_SENDER_ADDR='東京都テスト区1-1';
-const prep=ctx.mailPrepare_('K1',{mail:['株式会社テスト縫製','B工業','C製作所'],team:[{company:'株式会社テスト縫製',country:'JP'},{company:'B工業',country:'JP'}]},'a@example.com');
-ok('準備: 依頼の送り先に入っていて送れる会社だけ（C製作所は送り先でない、B工業はお断り）。依頼者の名前・住所は要らない',JSON.stringify(prep.names)==='["株式会社テスト縫製"]'&&tabs['メール送信'].rows.length===2&&tabs['メール送信'].rows[1][3]==='送信待ち',prep);
+const prep=ctx.dlvPlan_('K1',[{company:'株式会社テスト縫製',country:'JP'},{company:'B工業',country:'JP'}],'a@example.com');
+ok('依頼の送り先ごとに1行（送れる会社はすぐ送る、B工業は営業お断り→担当者が届ける）。依頼者の名前・住所は要らない',JSON.stringify(prep.sent)==='["株式会社テスト縫製"]'&&JSON.stringify(prep.hand)==='["B工業"]'&&tabs['メール送信'].rows.length===3,prep);
+ok('営業お断りの会社にはメールを送らず、打診リンクを用意して「手で届ける」',!sent.some(m=>m.to==='info@b.jp')&&tabs['メール送信'].rows[2][3]==='手で届ける'&&/reply\/\?k=/.test(tabs['メール送信'].rows[2][7])&&/営業お断り/.test(tabs['メール送信'].rows[2][9]),tabs['メール送信'].rows[2]);
 const k=prep.key;
 const r1=ctx.mailDeliver_(k);
-ok('ボタンを待たずに送る',r1.ok&&JSON.stringify(r1.sent)==='["株式会社テスト縫製"]'&&sent.filter(m=>m.to==='info@t.jp').length===1,r1);
-ok('記録: 送信済み・打診リンク・打診タブ',tabs['メール送信'].rows[1][3]==='送信済み'&&/reply\/\?k=/.test(tabs['メール送信'].rows[1][7])&&tabs['工場への打診'].rows.length===2);
+ok('ボタンを待たずに送る・もう一度呼んでも送り直さない',r1.ok&&r1.already&&JSON.stringify(r1.sent)==='["株式会社テスト縫製"]'&&sent.filter(m=>m.to==='info@t.jp').length===1,r1);
+ok('記録: 送信済み・打診リンク・打診タブ',tabs['メール送信'].rows[1][3]==='送信済み'&&/reply\/\?k=/.test(tabs['メール送信'].rows[1][7])&&tabs['工場への打診'].rows.length===3);
 ok('運営者に控え（本文つき）',sent.some(m=>m.to==='admin@x'&&/控え/.test(m.body)&&/1社目に送った本文/.test(m.body)));
 ok('差出人が無いときも名前は「KATACHI 見積窓口」',sent.find(m=>m.to==='info@t.jp').name==='KATACHI 見積窓口');
 { // 差出人のアドレス（MAIL_FROM）: Gmail の別名にあれば GmailApp で from、無ければ返信先だけ
@@ -107,7 +110,9 @@ const r2=ctx.rfqSend_({k});
 ok('前の形のボタンを押しても送り直さない',r2.ok&&r2.already&&sent.filter(m=>m.to==='info@t.jp').length===1,r2);
 ok('知らない鍵',ctx.rfqSend_({k:'x'.repeat(24)}).error==='key'&&ctx.rfqSend_({k:'../'}).error==='key');
 props.MAIL_SEND='off';
-ok('MAIL_SEND=off で止まる',ctx.mailable_({names:['株式会社テスト縫製']}).on===false&&ctx.mailPrepare_('K2',{mail:['株式会社テスト縫製'],team:[{company:'株式会社テスト縫製'}]},'b@x.jp')===null);
+{ const n0=tabs['メール送信'].rows.length,d=ctx.dlvPlan_('K2',[{company:'株式会社テスト縫製',country:'JP'}],'b@x.jp');
+  ok('MAIL_SEND=off で止まる（あとで送る）',ctx.mailable_({names:['株式会社テスト縫製']}).on===false&&d.later.length===1&&!d.sent.length);
+  tabs['メール送信'].rows.length=n0; }
 delete props.MAIL_SEND;
 ok('送ったメールに依頼者のメール・電話・名前は入らない',sent.filter(m=>m.to==='info@t.jp').every(m=>!/a@example\.com|090-1111|山田/.test(m.body+m.subject)));
 { // ---- 工場が「受ける」を選んだら、その工場に依頼者の連絡先を送り、依頼者に知らせる ----
@@ -131,10 +136,82 @@ const kk=tabs['工場への打診'].rows[1][11];
 const st=ctx.offerReply_({k:kk,answer:'stop'});
 ok('配信停止を押すと、その会社には送らない',st.ok&&tabs['工場のメール'].rows[1][5]==='送らない（配信停止）'&&ctx.mailable_({names:['株式会社テスト縫製']}).names.length===0,st);
 // 確認待ちの間に会社が止めた
-const p2=ctx.mailPrepare_('K3',{mail:['C製作所'],team:[{company:'C製作所',country:'JP'}]},'c@x.jp');
+props.MAIL_SEND='off';const p2=ctx.dlvPlan_('K3',[{company:'C製作所',country:'JP'}],'c@x.jp');delete props.MAIL_SEND;
 tabs['工場のメール'].rows[3][5]='送らない（手で止める）';
 const r3=ctx.mailDeliver_(p2.key);
-ok('送る前に止めた会社には送らない',r3.ok&&!r3.sent.length&&r3.skipped[0]==='C製作所'&&!sent.some(m=>m.to==='info@c.jp'),r3);
+ok('送る前に止めた会社には送らない（手で届けるに回す）',r3.ok&&!r3.sent.length&&r3.skipped[0]==='C製作所'&&!sent.some(m=>m.to==='info@c.jp')&&ctx.dlvStatus_(p2.key).hand[0]==='C製作所',r3);
+ok('配信停止の会社は mailable の stop に出る（サイトで「届けられない」と見せる）',JSON.stringify(ctx.mailable_({names:['株式会社テスト縫製','C製作所']}).stop)==='["株式会社テスト縫製"]');
+
+// ---- 申し込みを必ず届ける（2026-12-23 Nori「申し込みが受け付けられない状態を撲滅」） ----
+{ const DT=vm.runInContext('Date',ctx),old=new DT(Date.now()-40*864e5),fresh=new DT();
+  const mt=tabs['工場のメール'].rows;
+  mt.push(['E製作所','東京都','https://e.jp/','','','見つからない',old,'','あり','https://e.jp/form/']);
+  mt.push(['F工業','東京都','https://f.jp/','','','見つからない',fresh,'','あり','https://f.jp/contact/']);
+  mt.push(['G精工','東京都','https://g.jp/','','','読めない',old,'','','']);
+  const d=ctx.dlvPlan_('K1',[{company:'株式会社テスト縫製',country:'JP'},{company:'D社',country:'JP'},{company:'E製作所',country:'JP'},{company:'F工業',country:'JP'},{company:'H Ltd',country:'CN'}],'a@example.com');
+  ok('配信停止→届けない／工場のメールに無い・前に見つからなかった（古い）→調べ直す／最近見つからずフォームあり→フォームで手で届ける／海外→手で届ける',
+    JSON.stringify(d.blocked)==='["株式会社テスト縫製"]'&&JSON.stringify(d.recheck)==='["D社","E製作所"]'&&JSON.stringify(d.hand)==='["F工業","H Ltd"]'&&!d.sent.length,d);
+  const rf=ctx.dlvRows_(r=>r[0]==='K1'&&r[1]==='F工業')[0].r;
+  ok('手で届ける会社はフォームのページと打診リンクを記録',/f\.jp\/contact/.test(rf[9])&&/reply\/\?k=/.test(rf[7]),rf);
+  const note=ctx.dlvAdminNote_('K1',d);
+  ok('運営者への知らせ: 手で届ける会社・フォーム・打診リンク・貼る文・markSent',/F工業：フォーム: https:\/\/f\.jp\/contact\//.test(note)&&/打診リンク/.test(note)&&/フォームに貼る文/.test(note)&&/markSent\('K1'/.test(note)&&/調べ直す会社.*D社/.test(note),note);
+  ok('貼る文に依頼者の連絡先は入らない',!/a@example\.com|090-1111|山田/.test(note));
+  ok('一度知らせた会社は、次の知らせで繰り返さない',!/F工業：/.test(ctx.dlvAdminNote_('K1',d)));
+  const rm=ctx.buildReplyMail_('K1',{type:'rfq',lang:'ja',team:[]},{},{names:[],pend:d.pending,block:d.blocked});
+  ok('依頼者の確認メール: まだの会社は「まだ届いていません」、配信停止は「お届けできません」。「送りました」とは書かない',/お預かりしました/.test(rm.text)&&/まだ届いていません/.test(rm.text)&&/F工業/.test(rm.text)&&/お届けできません/.test(rm.text)&&!/送りました/.test(rm.text),rm.text);
+  // 調べ直し → メールがわかった会社は自動で送り、依頼者に知らせる
+  ctx.UrlFetchApp={fetch:()=>({getContentText:()=>JSON.stringify({caps:[],c:[['D社','JP','大阪府','','https://d.jp/',[]],['E製作所','JP','東京都','','https://e.jp/',[]]]})})};
+  const keepF=ctx.mailFetch_;ctx.mailFetch_=urls=>urls.map(u=>/d\.jp\/?$/.test(u)?'<a href="mailto:info@d.jp">mail</a>':/e\.jp\/?$/.test(u)?'<p>お問い合わせはフォームから</p><form><input name="n"><textarea></textarea></form>':null);
+  ctx.ScriptApp={getProjectTriggers:()=>[]};
+  const n0=sent.length,lg=ctx.deliverPending();ctx.mailFetch_=keepF;
+  const s2=ctx.dlvSum_(ctx.dlvRows_(r=>r[0]==='K1'));
+  ok('調べ直し: D社はメールがわかって送った・E製作所は手で届ける',s2.sent.includes('D社')&&s2.hand.includes('E製作所')&&sent.slice(n0).some(m=>m.to==='info@d.jp'),{lg,s2});
+  ok('調べ直した結果は「工場のメール」タブに入る（今日の日付）',mt.some(r=>r[0]==='D社'&&r[3]==='info@d.jp'&&r[5]==='送れる'));
+  ok('依頼者に、あとから届けた会社を知らせる',sent.slice(n0).some(m=>m.to==='a@example.com'&&/D社/.test(m.body)&&/E製作所/.test(m.body)),sent.slice(n0).map(m=>m.to));
+  ok('運営者に、新しく手で届ける会社（E製作所）を知らせる',sent.slice(n0).some(m=>m.to==='admin@x'&&/手で届ける会社があります/.test(m.subject)&&/E製作所/.test(m.body)));
+  // Gmail の上限・送信エラー → あとで送り直す、続けば手で届ける
+  mt.push(['J工業','東京都','https://j.jp/','info@j.jp','https://j.jp/','送れる',fresh,'','','']);
+  const q0=ctx.MailApp.getRemainingDailyQuota;ctx.MailApp.getRemainingDailyQuota=()=>5;
+  const d2=ctx.dlvPlan_('K1',[{company:'J工業',country:'JP'}],'a@example.com');
+  ok('Gmail の上限→「送信待ち（あとで）」（捨てない）',d2.later[0]==='J工業'&&!d2.sent.length,d2);
+  ctx.MailApp.getRemainingDailyQuota=q0;
+  const n1=sent.length;ctx.deliverPending();
+  ok('上限が戻ったら次の巡回で送り、依頼者に知らせる',ctx.dlvStatus_(d2.key).sent[0]==='J工業'&&sent.slice(n1).some(m=>m.to==='info@j.jp')&&sent.slice(n1).some(m=>m.to==='a@example.com'&&/J工業/.test(m.body)));
+  mt.push(['K工業','東京都','https://k.jp/','info@k.jp','https://k.jp/','送れる',fresh,'','','']);
+  const send0=ctx.MailApp.sendEmail;ctx.MailApp.sendEmail=o=>{if(o.to==='info@k.jp')throw new Error('Service invoked too many times');sent.push(o)};
+  const d3=ctx.dlvPlan_('K1',[{company:'K工業',country:'JP'}],'a@example.com');
+  ok('送信エラー1回目→あとで送る',d3.later[0]==='K工業');
+  const clr=()=>{for(const k in cache)if(/^mc/.test(k))delete cache[k]};  // 同じ会社への1日の上限は翌日に戻る
+  ok('送信エラー1回目→あとで送る（回数を記録）',/送信エラー1/.test(ctx.dlvRows_(r=>r[1]==='K工業')[0].r[9]));
+  ctx.MAIL_CFG.PER_COMPANY_DAY=1;ctx.mailDeliver_(d3.key);ctx.MAIL_CFG.PER_COMPANY_DAY=2;const lim=ctx.dlvRows_(r=>r[1]==='K工業')[0].r[9];
+  clr();ctx.mailDeliver_(d3.key);const s3=ctx.dlvStatus_(d3.key);
+  clr();ctx.mailDeliver_(d3.key);const s4=ctx.dlvStatus_(d3.key);
+  ok('同じ会社の1日の上限で待つあいだも、送信エラーの回数は残る',/この会社に今日は送った/.test(lim)&&/送信エラー1/.test(lim),lim);
+  ok('送信エラーが3回続いたら手で届ける（打診リンクつき）',s3.later[0]==='K工業'&&s4.hand[0]==='K工業'&&/reply/.test(ctx.dlvRows_(r=>r[1]==='K工業')[0].r[7]),{s3,s4});
+  ctx.MailApp.sendEmail=send0;
+  // 担当者がフォームで届けた
+  const n2=sent.length,ms=ctx.markSent('K1','E製作所','フォーム');
+  ok('markSent: 手で届けた記録・依頼者に知らせる',ctx.dlvSum_(ctx.dlvRows_(r=>r[0]==='K1')).done.includes('E製作所')&&sent.slice(n2).some(m=>m.to==='a@example.com'&&/届けた会社/.test(m.body)&&/E製作所/.test(m.body)),ms);
+  // 工場の質問・断る → 依頼者に知らせる
+  const kq=ctx.offerEnsure_('K1','F工業','').split('k=')[1],n3=sent.length;
+  ctx.offerReply_({k:kq,answer:'question',msg:'材料はABSでよいですか？'});
+  const qm=sent.slice(n3).find(m=>m.to==='a@example.com');
+  ok('工場の質問を依頼者に転送（返信で答えられる・連絡先は伝えない）',qm&&/質問/.test(qm.subject)&&/ABSでよいですか/.test(qm.body)&&/返信/.test(qm.body),qm);
+  const n4=sent.length;ctx.offerReply_({k:kq,answer:'decline',reasons:['時期が合わない']});
+  ok('工場の断りを依頼者に知らせる',sent.slice(n4).some(m=>m.to==='a@example.com'&&/お受けできない/.test(m.body)&&/時期が合わない/.test(m.body)));
+}
+
+// ---- 同じ依頼の送り直しは二重に受け付けない ----
+{ const main2=sheet([ctx.HEAD]);main2.appendRow=r=>main2.rows.push(r);
+  const keepS=ctx.sheet_;ctx.sheet_=()=>main2;ctx.ContentService={createTextOutput:t=>({setMimeType:()=>JSON.parse(t)}),MimeType:{JSON:1}};
+  const body={type:'rfq',rk:'abcDEF123456789012',lang:'ja',fields:[{id:'f-mail',value:'r@x.jp'},{id:'f-sum',value:'箱を10個'}],team:[]};
+  const a=ctx.doPost({postData:{contents:JSON.stringify(body)}});
+  for(const k in cache)if(k.startsWith('rk_'))delete cache[k];  // キャッシュが消えても受付の行で見つける
+  const b=ctx.doPost({postData:{contents:JSON.stringify(body)}});
+  ok('同じ受付キーの送り直しは同じ受付番号を返し、1件だけ',a.ok&&b.ok&&a.id===b.id&&b.dup&&main2.rows.length===2,{a,b,n:main2.rows.length});
+  const c=ctx.doPost({postData:{contents:JSON.stringify(Object.assign({},body,{rk:'zzzDEF123456789012'}))}});
+  ok('別の依頼は別の受付番号',c.ok&&c.id!==a.id&&main2.rows.length===3);
+  ctx.sheet_=keepS; }
 // ---- 連絡手段まとめ ----
 { const H=ctx.MAIL_HEAD,row=(n,st,f,it,k,c)=>[n,'東京都','https://'+n+'.jp/','','',st,'2026-11-15','',f,'',it,'',k,c];
   const mt=sheet([H,row('a','送れる','あり','会社名、お名前、数量・ロット','両方','金属切削'),row('b','送れる','なし','','メールのみ','金属切削'),row('c','見つからない','あり','お名前、自由記述','フォームのみ','化粧品'),

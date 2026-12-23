@@ -100,21 +100,26 @@ const [base='http://localhost:8765/',shots]=process.argv.slice(2);
     ok('横スクロールなし（送る画面 375）',await hs(p)<=0,await hs(p));
     ok('ページのエラーなし（ja 375）',!errs.length,errs);await c.close()}
   /* 4. 二重送信しない・通信の失敗で入力が消えない（受付をまねる） */
-  {const c=await ctx(1280,900,'ja');let n=0,mode='busy';
-    await c.route(/script\.google\.com/,async r=>{let j={};try{j=JSON.parse(r.request().postData()||'{}')}catch(e){}if(j.type==='rfq'){n++;await new Promise(z=>setTimeout(z,600));if(mode==='network')return r.abort();return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(mode==='busy'?{ok:false,error:'busy'}:{ok:true,id:'K261207-AB12'})})}return r.fulfill({status:200,contentType:'application/json',body:'{"ok":true}'})});
+  {const c=await ctx(1280,900,'ja');let n=0,mode='busy';const rks=new Set();
+    await c.route(/script\.google\.com/,async r=>{let j={};try{j=JSON.parse(r.request().postData()||'{}')}catch(e){}if(j.type==='rfq'){n++;rks.add(j.rk);await new Promise(z=>setTimeout(z,600));if(mode==='network')return r.abort();return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(mode==='busy'?{ok:false,error:'busy'}:mode==='email'?{ok:false,error:'email'}:{ok:true,id:'K261207-AB12'})})}return r.fulfill({status:200,contentType:'application/json',body:'{"ok":true}'})});
     await c.route(/googletagmanager/,r=>r.fulfill({status:200,body:''}));
     const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(base);await p.click('[data-inp="free"]');
     // FORM_URL がある本番の形で試す（localhost でも送る）
     await p.fill('#idea','アルミの部品を10個つくりたい。図面があります');await p.click('#cmp button.pri');await p.waitForSelector('.stepnow,#mPlans',{timeout:30000});await p.waitForTimeout(300);
-    await p.evaluate(()=>window.KATACHI_RFQ(Object.keys(window.KATACHI_DATA.companies).filter(k=>(window.KATACHI_DATA.companies[k].country||'JP')==='JP').slice(0,1)));await p.waitForSelector('#rf');
-    await p.evaluate(()=>{const f=document.querySelector('#rf');document.querySelector('#qkWho .qkopt')?.click();document.getElementById('f-mail').value='a@example.com';document.getElementById('f-agree').checked=true;const ms=document.getElementById('f-mailsend');if(ms)ms.checked=false});
-    const hasForm=await p.evaluate(()=>!!document.querySelector('#rf'));
-    await p.evaluate(()=>{const f=document.querySelector('#rf');f.requestSubmit();f.requestSubmit()});await p.waitForTimeout(1500);
-    const e1=await p.$eval('#rfErr',x=>x.textContent).catch(()=>'');const still=await p.evaluate(()=>!!document.querySelector('#rf')&&document.getElementById('f-mail').value);
-    ok('2回押しても1回だけ送る',n===1,{n});
-    ok('受付が混雑している場合、入力を残して知らせる',hasForm&&/受け付けられませんでした/.test(e1)&&still==='a@example.com',{e1,still});
-    mode='ok';n=0;await p.evaluate(()=>document.querySelector('#rf').requestSubmit());await p.waitForTimeout(2500);
-    ok('もう一度押すと送れて、送ったあとの流れが出る',n===1&&/ご依頼ありがとうございます[\s\S]*K261207-AB12/.test(await p.$eval('#ov',x=>x.textContent)),{n});
+    const open=async()=>{await p.evaluate(()=>window.KATACHI_RFQ(Object.keys(window.KATACHI_DATA.companies).filter(k=>(window.KATACHI_DATA.companies[k].country||'JP')==='JP').slice(0,1)));await p.waitForSelector('#rf');
+      await p.evaluate(()=>{document.querySelector('#qkWho .qkopt')?.click();document.getElementById('f-mail').value='a@example.com';document.getElementById('f-agree').checked=true;const ms=document.getElementById('f-mailsend');if(ms)ms.checked=false})};
+    await open();
+    mode='email';await p.evaluate(()=>document.querySelector('#rf').requestSubmit());await p.waitForTimeout(1500);
+    ok('受付がメールアドレスを受け付けない場合、入力を残して知らせる',/メールアドレスを確かめてください/.test(await p.$eval('#rfErr',x=>x.textContent).catch(()=>''))&&await p.evaluate(()=>document.getElementById('f-mail').value)==='a@example.com');
+    mode='busy';n=0;rks.clear();
+    await p.evaluate(()=>{const f=document.querySelector('#rf');f.requestSubmit();f.requestSubmit()});await p.waitForSelector('#rfqRetryNow',{timeout:20000}).catch(()=>{});
+    const t1=await p.$eval('#ov',x=>x.textContent).catch(()=>'');const ob=await p.evaluate(()=>JSON.parse(localStorage.getItem('katachi-outbox')||'[]'));
+    ok('2回押しても1つの依頼として送る（送り直しは同じ受付キー、3回まで）',rks.size===1&&n===3,{n,rks:rks.size});
+    ok('受付が混雑して確かめられないときは「まだ受け付けられていません」と出し、端末に残す',/まだ受け付けられていません/.test(t1)&&!/ありがとうございます/.test(t1)&&ob.length===1,{t:t1.slice(0,100),ob:ob.length});
+    mode='ok';n=0;await p.click('#rfqRetryNow');await p.waitForTimeout(2500);
+    ok('「いますぐ送り直す」で受け付けられ、端末から消える（同じ受付キー）',n===1&&rks.size===1&&!(await p.evaluate(()=>localStorage.getItem('katachi-outbox'))),{n});
+    await open();n=0;await p.evaluate(()=>document.querySelector('#rf').requestSubmit());await p.waitForTimeout(2500);
+    ok('ふつうに送れれば、送ったあとの流れが出る',n===1&&/ご依頼ありがとうございます[\s\S]*K261207-AB12/.test(await p.$eval('#ov',x=>x.textContent)),{n});
     if(shots)await p.screenshot({path:path.join(shots,'ui_done.png')});
     ok('ページのエラーなし（送信）',!errs.length,errs);await c.close()}
   /* 5. 日英中 × 幅：横スクロールなし・エラーなし */
