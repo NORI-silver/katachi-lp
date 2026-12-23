@@ -1524,9 +1524,9 @@ T.update({
     "前に送れなかった依頼を受け付けました。確認メールをご確認ください。": ("A request that could not be sent earlier has now been received. Please check your confirmation email.", "之前未能发送的委托现已受理。请查看确认邮件。"),
     "KATACHIからメールで届けた会社": ("Emailed by KATACHI", "KATACHI 已通过邮件送达"),
     "KATACHIがこれから届ける会社": ("KATACHI will send it to", "KATACHI 即将送达"),
-    "まだ届いていません。連絡先を確かめて、担当者がお問い合わせ窓口などから届けます。届けたらメールでお知らせします。": ("Not sent yet. Our staff will check their contact details and send it via their inquiry form or similar. We will email you once it is sent.", "尚未送达。工作人员确认联系方式后，会通过咨询窗口等发送。送达后会通过邮件通知您。"),
+    "まだ届いていません。このあとKATACHIがメールかお問い合わせフォームから届けます。届けたらメールでお知らせします。": ("Not sent yet. KATACHI will send it shortly by email or through their inquiry form, and we will email you when it is sent.", "尚未送达。稍后 KATACHI 会通过邮件或咨询表单发送，送达后会发邮件通知您。"),
     "KATACHIから届けられない会社": ("Cannot be sent by KATACHI", "KATACHI 无法送达"),
-    "KATACHIからの依頼の受け付けを止めている会社です。担当者が代わりの会社をご提案します。": ("These companies have stopped accepting requests from KATACHI. Our staff will suggest other companies.", "这些公司已停止接收 KATACHI 的委托。工作人员会为您推荐其他公司。"),
+    "受け付けを止めている・営業お断りの表示があるなどで、KATACHIから届けられない会社です。候補からほかの会社を選んで、もう一度送れます。": ("KATACHI cannot send to these companies (they stopped accepting requests, or they refuse sales contact, etc.). You can pick other companies from the candidates and send again.", "由于已停止接收委托或标明谢绝推销等原因，KATACHI 无法送达这些公司。可以从候选中选择其他公司再次发送。"),
     "送り先は、KATACHIの担当者が内容に合う会社を選んでお届けします。届けたらメールでお知らせします。": ("Our staff will choose suitable companies and send your request. We will email you once it is sent.", "工作人员会选择合适的公司并发送委托。送达后会通过邮件通知您。"),
     "まだ受け付けられていません": ("Not received yet", "尚未受理"),
     "通信がうまくいかず、KATACHIの受付に届いたことを確かめられませんでした。依頼の内容はこの端末に残してあり、このページを開いたときや通信が戻ったときに自動で送り直します（同じ依頼が二重に届くことはありません）。": ("The connection failed and we could not confirm that KATACHI received your request. It is saved on this device and will be sent again automatically when you open this page or your connection returns (it will not be received twice).", "网络连接失败，无法确认 KATACHI 已收到您的委托。委托内容已保存在本设备上，打开本页面或网络恢复时会自动重新发送（不会重复受理）。"),
@@ -1537,5 +1537,5 @@ T.update({
     "受け付けられませんでした。入力は残っています。": ("We could not accept it. Your input has been kept.", "未能受理。您的输入已保留。"),
     "通信がうまくいかず、受付に届いたことを確かめられませんでした。相談の内容はこの端末に残してあり、このページを開いたときや通信が戻ったときに自動で送り直します（二重には届きません）。受け付けると確認メールが届きます。": ("The connection failed and we could not confirm receipt. Your consultation is saved on this device and will be sent again automatically when you open this page or your connection returns (it will not be received twice). You will get a confirmation email once it is received.", "网络连接失败，无法确认已受理。咨询内容已保存在本设备上，打开本页面或网络恢复时会自动重新发送（不会重复受理）。受理后会收到确认邮件。"),
     "KATACHIから届けられない": ("Cannot be sent by KATACHI", "KATACHI 无法送达"),
-    "は、KATACHIからの依頼の受け付けを止めています。ほかの会社を選ぶか、このまま送れば担当者が代わりの会社をご提案します。": (" has stopped accepting requests from KATACHI. Choose another company, or send as is and our staff will suggest alternatives.", " 已停止接收 KATACHI 的委托。请选择其他公司，或直接发送，工作人员会为您推荐其他公司。"),
+    "は、KATACHIからの依頼の受け付けを止めています。ほかの会社を選んでください（このまま送っても、この会社には届きません）。": (" has stopped accepting requests from KATACHI. Please choose other companies (if you send as is, it will not reach this company).", " 已停止接收 KATACHI 的委托。请选择其他公司（直接发送也不会送达该公司）。"),
 })

@@ -5021,7 +5021,7 @@ function dlvList(names){return `<ul class="dlvl">${names.map(n=>`<li translate="
 /* 届き具合（受付が返す dlv）。届いた会社・これから届ける会社・届けられない会社を分けて見せ、まだの会社を「届いた」と見せない */
 function dlvBox(d,companies){if(!d)return companies?'':'<p class="muted">送り先は、KATACHIの担当者が内容に合う会社を選んでお届けします。届けたらメールでお知らせします。</p>';
   const S2=d.sent||[],P=d.pending||[],B=d.blocked||[];if(!S2.length&&!P.length&&!B.length)return '';
-  return `<div class="dlvbox">${S2.length?`<div><b>KATACHIからメールで届けた会社</b>${dlvList(S2)}</div>`:''}${P.length?`<div><b>KATACHIがこれから届ける会社</b><span class="muted">まだ届いていません。連絡先を確かめて、担当者がお問い合わせ窓口などから届けます。届けたらメールでお知らせします。</span>${dlvList(P)}</div>`:''}${B.length?`<div><b>KATACHIから届けられない会社</b><span class="muted">KATACHIからの依頼の受け付けを止めている会社です。担当者が代わりの会社をご提案します。</span>${dlvList(B)}</div>`:''}</div>`}
+  return `<div class="dlvbox">${S2.length?`<div><b>KATACHIからメールで届けた会社</b>${dlvList(S2)}</div>`:''}${P.length?`<div><b>KATACHIがこれから届ける会社</b><span class="muted">まだ届いていません。このあとKATACHIがメールかお問い合わせフォームから届けます。届けたらメールでお知らせします。</span>${dlvList(P)}</div>`:''}${B.length?`<div><b>KATACHIから届けられない会社</b><span class="muted">受け付けを止めている・営業お断りの表示があるなどで、KATACHIから届けられない会社です。候補からほかの会社を選んで、もう一度送れます。</span>${dlvList(B)}</div>`:''}</div>`}
 function showRfqReceipt(receipt,design,attachmentNote,companies=0){
   const sh=$('#ov .sheet');if(!sh)return;
   if(receipt.queued){delete sh.dataset.sending;sh.dataset.receipt='1';sh.classList.remove('qkon','wzon');sh.classList.add('qdone');sh.setAttribute('aria-labelledby','rfqReceiptTitle');
@@ -5093,7 +5093,7 @@ async function mailOffer(names,vals){ML=null;const box=$('#mlBox');if(!box||!FOR
   let j=null;try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);const r=await fetch(FORM_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'mailable',names:dom.slice(0,40)}),signal:ac.signal});clearTimeout(tm);j=await r.json()}catch(e){}
   if(j&&j.ok&&(j.stop||[]).length&&$('#mlBox')===box){/* KATACHIからの依頼の受け付けを止めた会社（配信停止）：送っても届けられないので、先に知らせる */
     j.stop.forEach(n=>{const li=$(`#rf li[data-co="${CSS.escape(n)}"] .chip`);li&&li.insertAdjacentHTML('beforebegin','<span class="chip">KATACHIから届けられない</span>')});
-    const nb=document.createElement('p');nb.className='muted mlstop';nb.style.cssText='margin:0;font-size:13px';nb.innerHTML=`<span translate="no">${j.stop.map(esc).join('、')}</span><span>は、KATACHIからの依頼の受け付けを止めています。ほかの会社を選ぶか、このまま送れば担当者が代わりの会社をご提案します。</span>`;$('#rfTo')?.appendChild(nb);track('mail_stop_shown',{companies:j.stop.length})}
+    const nb=document.createElement('p');nb.className='muted mlstop';nb.style.cssText='margin:0;font-size:13px';nb.innerHTML=`<span translate="no">${j.stop.map(esc).join('、')}</span><span>は、KATACHIからの依頼の受け付けを止めています。ほかの会社を選んでください（このまま送っても、この会社には届きません）。</span>`;$('#rfTo')?.appendChild(nb);track('mail_stop_shown',{companies:j.stop.length})}
   if(!j||!j.ok||!j.on||!(j.names||[]).length||$('#mlBox')!==box||$('#rf')?.dataset.busy)return;
   ML=j.names.slice(0,j.max||10);track('mail_offer',{companies:ML.length,of:names.length});
   ML.forEach(n=>{const li=$(`#rf li[data-co="${CSS.escape(n)}"] .chip`);li&&li.insertAdjacentHTML('beforebegin','<span class="chip hi">メールで届く</span>')});

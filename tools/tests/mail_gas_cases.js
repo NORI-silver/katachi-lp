@@ -88,12 +88,12 @@ props.MAIL_SEND='off';
 delete props.MAIL_SEND;
 props.MAIL_SENDER_ADDR='東京都テスト区1-1';
 const prep=ctx.dlvPlan_('K1',[{company:'株式会社テスト縫製',country:'JP'},{company:'B工業',country:'JP'}],'a@example.com');
-ok('依頼の送り先ごとに1行（送れる会社はすぐ送る、B工業は営業お断り→担当者が届ける）。依頼者の名前・住所は要らない',JSON.stringify(prep.sent)==='["株式会社テスト縫製"]'&&JSON.stringify(prep.hand)==='["B工業"]'&&tabs['メール送信'].rows.length===3,prep);
-ok('営業お断りの会社にはメールを送らず、打診リンクを用意して「手で届ける」',!sent.some(m=>m.to==='info@b.jp')&&tabs['メール送信'].rows[2][3]==='手で届ける'&&/reply\/\?k=/.test(tabs['メール送信'].rows[2][7])&&/営業お断り/.test(tabs['メール送信'].rows[2][9]),tabs['メール送信'].rows[2]);
+ok('依頼の送り先ごとに1行（送れる会社はすぐ送る、B工業は営業お断り→届けられない）。依頼者の名前・住所は要らない',JSON.stringify(prep.sent)==='["株式会社テスト縫製"]'&&JSON.stringify(prep.blocked)==='["B工業"]'&&!prep.hand.length&&tabs['メール送信'].rows.length===3,prep);
+ok('営業お断りの会社にはメールもフォームも送らず「届けられない」（依頼者に送り直せると知らせる）',!sent.some(m=>m.to==='info@b.jp')&&tabs['メール送信'].rows[2][3]==='届けられない'&&/営業お断り/.test(tabs['メール送信'].rows[2][9]),tabs['メール送信'].rows[2]);
 const k=prep.key;
 const r1=ctx.mailDeliver_(k);
 ok('ボタンを待たずに送る・もう一度呼んでも送り直さない',r1.ok&&r1.already&&JSON.stringify(r1.sent)==='["株式会社テスト縫製"]'&&sent.filter(m=>m.to==='info@t.jp').length===1,r1);
-ok('記録: 送信済み・打診リンク・打診タブ',tabs['メール送信'].rows[1][3]==='送信済み'&&/reply\/\?k=/.test(tabs['メール送信'].rows[1][7])&&tabs['工場への打診'].rows.length===3);
+ok('記録: 送信済み・打診リンク・打診タブ',tabs['メール送信'].rows[1][3]==='送信済み'&&/reply\/\?k=/.test(tabs['メール送信'].rows[1][7])&&tabs['工場への打診'].rows.length===2);
 ok('運営者に控え（本文つき）',sent.some(m=>m.to==='admin@x'&&/控え/.test(m.body)&&/1社目に送った本文/.test(m.body)));
 ok('差出人が無いときも名前は「KATACHI 見積窓口」',sent.find(m=>m.to==='info@t.jp').name==='KATACHI 見積窓口');
 { // 差出人のアドレス（MAIL_FROM）: Gmail の別名にあれば GmailApp で from、無ければ返信先だけ
@@ -139,7 +139,7 @@ ok('配信停止を押すと、その会社には送らない',st.ok&&tabs['工�
 props.MAIL_SEND='off';const p2=ctx.dlvPlan_('K3',[{company:'C製作所',country:'JP'}],'c@x.jp');delete props.MAIL_SEND;
 tabs['工場のメール'].rows[3][5]='送らない（手で止める）';
 const r3=ctx.mailDeliver_(p2.key);
-ok('送る前に止めた会社には送らない（手で届けるに回す）',r3.ok&&!r3.sent.length&&r3.skipped[0]==='C製作所'&&!sent.some(m=>m.to==='info@c.jp')&&ctx.dlvStatus_(p2.key).hand[0]==='C製作所',r3);
+ok('送る前に止めた会社には送らない（届けられないに回す）',r3.ok&&!r3.sent.length&&r3.skipped[0]==='C製作所'&&!sent.some(m=>m.to==='info@c.jp')&&ctx.dlvStatus_(p2.key).noway[0]==='C製作所',r3);
 ok('配信停止の会社は mailable の stop に出る（サイトで「届けられない」と見せる）',JSON.stringify(ctx.mailable_({names:['株式会社テスト縫製','C製作所']}).stop)==='["株式会社テスト縫製"]');
 
 // ---- 申し込みを必ず届ける（2026-12-23 Nori「申し込みが受け付けられない状態を撲滅」） ----
@@ -148,27 +148,39 @@ ok('配信停止の会社は mailable の stop に出る（サイトで「届け
   mt.push(['E製作所','東京都','https://e.jp/','','','見つからない',old,'','あり','https://e.jp/form/']);
   mt.push(['F工業','東京都','https://f.jp/','','','見つからない',fresh,'','あり','https://f.jp/contact/']);
   mt.push(['G精工','東京都','https://g.jp/','','','読めない',old,'','','']);
+  props.MAIL_FROM='desk@x.jp';
   const d=ctx.dlvPlan_('K1',[{company:'株式会社テスト縫製',country:'JP'},{company:'D社',country:'JP'},{company:'E製作所',country:'JP'},{company:'F工業',country:'JP'},{company:'H Ltd',country:'CN'}],'a@example.com');
-  ok('配信停止→届けない／工場のメールに無い・前に見つからなかった（古い）→調べ直す／最近見つからずフォームあり→フォームで手で届ける／海外→手で届ける',
-    JSON.stringify(d.blocked)==='["株式会社テスト縫製"]'&&JSON.stringify(d.recheck)==='["D社","E製作所"]'&&JSON.stringify(d.hand)==='["F工業","H Ltd"]'&&!d.sent.length,d);
-  const rf=ctx.dlvRows_(r=>r[0]==='K1'&&r[1]==='F工業')[0].r;
-  ok('手で届ける会社はフォームのページと打診リンクを記録',/f\.jp\/contact/.test(rf[9])&&/reply\/\?k=/.test(rf[7]),rf);
+  ok('配信停止→届けない／工場のメールに無い→調べ直す／メールが無くフォームあり→KATACHIがフォームで送る／海外→手で届ける',
+    JSON.stringify(d.blocked)==='["株式会社テスト縫製"]'&&JSON.stringify(d.recheck)==='["D社"]'&&JSON.stringify(d.form)==='["E製作所","F工業"]'&&JSON.stringify(d.hand)==='["H Ltd"]'&&!d.sent.length,d);
   const note=ctx.dlvAdminNote_('K1',d);
-  ok('運営者への知らせ: 手で届ける会社・フォーム・打診リンク・貼る文・markSent',/F工業：フォーム: https:\/\/f\.jp\/contact\//.test(note)&&/打診リンク/.test(note)&&/フォームに貼る文/.test(note)&&/markSent\('K1'/.test(note)&&/調べ直す会社.*D社/.test(note),note);
+  ok('運営者への知らせ: フォームで自動で届ける会社・手で届ける会社（海外）と貼る文・markSent',/フォームから KATACHI が自動で届ける会社.*E製作所、F工業/.test(note)&&/H Ltd：海外/.test(note)&&/フォームに貼る文/.test(note)&&/markSent\('K1'/.test(note)&&/調べ直す会社.*D社/.test(note),note);
   ok('貼る文に依頼者の連絡先は入らない',!/a@example\.com|090-1111|山田/.test(note));
-  ok('一度知らせた会社は、次の知らせで繰り返さない',!/F工業：/.test(ctx.dlvAdminNote_('K1',d)));
+  ok('一度知らせた会社は、次の知らせで繰り返さない',!/H Ltd：/.test(ctx.dlvAdminNote_('K1',d)));
   const rm=ctx.buildReplyMail_('K1',{type:'rfq',lang:'ja',team:[]},{},{names:[],pend:d.pending,block:d.blocked});
   ok('依頼者の確認メール: まだの会社は「まだ届いていません」、配信停止は「お届けできません」。「送りました」とは書かない',/お預かりしました/.test(rm.text)&&/まだ届いていません/.test(rm.text)&&/F工業/.test(rm.text)&&/お届けできません/.test(rm.text)&&!/送りました/.test(rm.text),rm.text);
-  // 調べ直し → メールがわかった会社は自動で送り、依頼者に知らせる
-  ctx.UrlFetchApp={fetch:()=>({getContentText:()=>JSON.stringify({caps:[],c:[['D社','JP','大阪府','','https://d.jp/',[]],['E製作所','JP','東京都','','https://e.jp/',[]]]})})};
-  const keepF=ctx.mailFetch_;ctx.mailFetch_=urls=>urls.map(u=>/d\.jp\/?$/.test(u)?'<a href="mailto:info@d.jp">mail</a>':/e\.jp\/?$/.test(u)?'<p>お問い合わせはフォームから</p><form><input name="n"><textarea></textarea></form>':null);
+  // 調べ直し → メールがわかった会社は自動で送る。フォームの会社はフォームから送る（E製作所は送れる、F工業は画像認証で届けられない）
+  const posts=[];
+  const res=(code,html,h)=>({getResponseCode:()=>code,getAllHeaders:()=>h||{'Content-Type':'text/html; charset=UTF-8'},getHeaders:()=>h||{'Content-Type':'text/html; charset=UTF-8'},getContentText:()=>html});
+  ctx.UrlFetchApp={fetch:(u,o)=>{
+    if(/companies\.json/.test(u))return res(200,JSON.stringify({caps:[],c:[['D社','JP','大阪府','','https://d.jp/',[]],['E製作所','JP','東京都','','https://e.jp/',[]]]}));
+    if(u==='https://e.jp/form/'&&(!o||o.method!=='post'))return res(200,'<form method="post" action="send.php"><dl><dt>会社名</dt><dd><input name="co"></dd><dt>お名前<span>必須</span></dt><dd><input name="nm" required></dd><dt>メール<span>必須</span></dt><dd><input type="email" name="ml" required></dd><dt>お問い合わせ内容<span>必須</span></dt><dd><textarea name="body" required></textarea></dd></dl><input type="submit" value="送信"></form>');
+    if(u==='https://e.jp/form/send.php'){posts.push(o);return res(200,'<h1>送信が完了しました</h1><p>お問い合わせありがとうございました。</p>');}
+    if(u==='https://f.jp/contact/')return res(200,'<form method="post"><input name="n"><textarea name="b"></textarea><div class="g-recaptcha" data-sitekey="x"></div></form>');
+    return res(404,'');}};
+  const keepF=ctx.mailFetch_;ctx.mailFetch_=urls=>urls.map(u=>/d\.jp\/?$/.test(u)?'<a href="mailto:info@d.jp">mail</a>':null);
   ctx.ScriptApp={getProjectTriggers:()=>[]};
   const n0=sent.length,lg=ctx.deliverPending();ctx.mailFetch_=keepF;
   const s2=ctx.dlvSum_(ctx.dlvRows_(r=>r[0]==='K1'));
-  ok('調べ直し: D社はメールがわかって送った・E製作所は手で届ける',s2.sent.includes('D社')&&s2.hand.includes('E製作所')&&sent.slice(n0).some(m=>m.to==='info@d.jp'),{lg,s2});
+  ok('巡回: D社はメールがわかって送った・E製作所はフォームで届けた・F工業は画像認証で届けられない',s2.sent.includes('D社')&&s2.done.includes('E製作所')&&s2.noway.includes('F工業')&&sent.slice(n0).some(m=>m.to==='info@d.jp'),{lg,s2});
+  const pb=decodeURIComponent((posts[0]&&posts[0].payload||'').replace(/\+/g,' '));
+  ok('フォームに入れたのは KATACHI の名前・見積窓口のメール・依頼の要点と打診リンクだけ（依頼者の連絡先なし）',posts.length===1&&/co=KATACHI/.test(pb)&&/nm=KATACHI 見積窓口/.test(pb)&&/ml=desk@x\.jp/.test(pb)&&/reply\/\?k=/.test(pb)&&/お問い合わせフォームから/.test(pb)&&!/a@example\.com|090-1111|山田/.test(pb),pb.slice(0,300));
+  ok('フォームで届けた記録（送信日時・打診の履歴）',/フォームで送信/.test(ctx.dlvRows_(r=>r[0]==='K1'&&r[1]==='E製作所')[0].r[9])&&/画像認証/.test(ctx.dlvRows_(r=>r[0]==='K1'&&r[1]==='F工業')[0].r[9]));
   ok('調べ直した結果は「工場のメール」タブに入る（今日の日付）',mt.some(r=>r[0]==='D社'&&r[3]==='info@d.jp'&&r[5]==='送れる'));
-  ok('依頼者に、あとから届けた会社を知らせる',sent.slice(n0).some(m=>m.to==='a@example.com'&&/D社/.test(m.body)&&/E製作所/.test(m.body)),sent.slice(n0).map(m=>m.to));
-  ok('運営者に、新しく手で届ける会社（E製作所）を知らせる',sent.slice(n0).some(m=>m.to==='admin@x'&&/手で届ける会社があります/.test(m.subject)&&/E製作所/.test(m.body)));
+  const tm=sent.slice(n0).find(m=>m.to==='a@example.com');
+  ok('依頼者に、届けた会社（メール・フォーム）と届けられない会社を知らせる',tm&&/D社/.test(tm.body)&&/E製作所/.test(tm.body)&&/F工業/.test(tm.body)&&/ほかの会社を選んで/.test(tm.body),sent.slice(n0).map(m=>m.to));
+  ok('運営者に、届けられない会社（F工業）を知らせる',sent.slice(n0).some(m=>m.to==='admin@x'&&/届けられない会社があります/.test(m.subject)&&/F工業/.test(m.body)));
+  const n00=sent.length;ctx.deliverPending();
+  ok('同じ会社を2回送らない・同じ知らせを繰り返さない',posts.length===1&&!sent.slice(n00).some(m=>/F工業/.test(m.body)));
   // Gmail の上限・送信エラー → あとで送り直す、続けば手で届ける
   mt.push(['J工業','東京都','https://j.jp/','info@j.jp','https://j.jp/','送れる',fresh,'','','']);
   const q0=ctx.MailApp.getRemainingDailyQuota;ctx.MailApp.getRemainingDailyQuota=()=>5;
