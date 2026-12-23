@@ -46,10 +46,12 @@ try{
   await p.fill('#f-mail','test@example.invalid');await p.check('#f-agree');
   await p.evaluate(()=>{const f=document.querySelector('#rf');f.requestSubmit();f.requestSubmit()});
   if(scenario==='ambiguous'){
-    await p.locator('#rfErr').filter({hasText:'受付を確認できませんでした'}).waitFor();
-    assert.equal(await p.locator('#f-mail').inputValue(),'test@example.invalid');
-    assert.equal(await p.locator('#rf button[type=submit]').isDisabled(),true);
-    assert.equal(await p.locator('#rfqReceiptTitle').count(),0);
+    // 受付を確かめられない：「ありがとうございます」と見せず、端末に残して同じ受付キーで送り直す（2026-12-23）
+    await p.locator('#rfqReceiptTitle').filter({hasText:'まだ受け付けられていません'}).waitFor({timeout:30000});
+    const ob=await p.evaluate(()=>JSON.parse(localStorage.getItem('katachi-outbox')||'[]'));
+    assert.equal(ob.length,1);assert.equal(ob[0].p.email===undefined,true);
+    const rq=calls.filter(x=>x.type==='rfq');assert.equal(rq.length,3);assert.equal(new Set(rq.map(x=>x.rk)).size,1);
+    assert.equal(await p.locator('#rf').count(),0);
   } else {
     await p.locator('#rfqReceiptTitle').waitFor();
     assert.match(await p.locator('#rfqReceiptTitle').innerText(),/ありがとうございます/);
@@ -59,7 +61,7 @@ try{
     else await p.screenshot({path:where+'/kat-receipt.png'});
     await p.click('#rfqReceiptHome');assert.equal(await p.locator('#ov .sheet').count(),0);
   }
-  assert.equal(calls.filter(x=>x.type==='rfq').length,1);
+  if(scenario!=='ambiguous')assert.equal(calls.filter(x=>x.type==='rfq').length,1);
   assert.match(calls.find(x=>x.type==='rfq').idea,/短い踏み板/);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
   assert.deepEqual(err,[]);

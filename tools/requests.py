@@ -38,11 +38,18 @@ document.addEventListener('submit',function(e){
   f.dataset.sent=1;btn.disabled=true;err.textContent='';
   var lines=['【公開依頼 '+key+' への提案】','会社: '+co,'担当者: '+(g('who')||'（未記入）'),'着手できる時期: '+(g('when')||'（未記入）'),'見積の目安: '+(g('price')||'（未記入）'),'','提案の内容:','',body];
   var payload={type:'consult',topic:'公開依頼への提案（'+key+'）',body:lines.join('\n'),company:co,org:co,email:mail,lang:'ja',page:location.href.split('#')[0]};
-  fetch(URL_,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)}).then(function(){
-    f.innerHTML='<p class="rqok">提案を受け付けました。運営者が内容を確かめて、依頼者に取り次ぎます。結果はメールでお知らせします。</p>';
-  }).catch(function(){
-    delete f.dataset.sent;btn.disabled=false;err.textContent='送信できませんでした。通信状況を確かめて、もう一度押してください';
-  });
+  // 受付番号が返ってきたときだけ「受け付けました」と出す（2026-12-23）。送り直しても二重にならないよう受付キーを付ける
+  payload.rk=f.dataset.rk||(f.dataset.rk=Math.random().toString(36).slice(2)+Date.now().toString(36));
+  var tries=0,send=function(){
+    fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)}).then(function(r){return r.json()}).then(function(j){
+      if(!j||!j.ok||!/^K\d{6}-[A-Z0-9]{4}$/.test(j.id||''))throw new Error(j&&j.error||'x');
+      f.innerHTML='<p class="rqok">提案を受け付けました（受付番号 '+j.id+'）。運営者が内容を確かめて、依頼者に取り次ぎます。結果はメールでお知らせします。</p>';
+    }).catch(function(e){
+      if(String(e&&e.message)!=='email'&&++tries<3){setTimeout(send,tries*3000);return}
+      delete f.dataset.sent;btn.disabled=false;err.textContent=String(e&&e.message)==='email'?'メールアドレスの形を確かめてください':'受付に届いたことを確かめられませんでした。通信状況を確かめて、もう一度押してください（二重には届きません）';
+    });
+  };
+  send();
 });
 })();
 """
