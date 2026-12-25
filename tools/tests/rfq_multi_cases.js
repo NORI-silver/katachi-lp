@@ -35,6 +35,7 @@ const [base='http://127.0.0.1:8769/', shots='/tmp', executablePath]=process.argv
    await picks.nth(second).uncheck();assert.equal(await picks.nth(first).isChecked(),true);
    await picks.nth(second).check();
    await p.click('#gRfq');await p.locator('#rfToCount').waitFor();
+   await p.locator('#rfSim input[data-sim]:checked').evaluateAll(xs=>xs.forEach(x=>x.click()));/* 似た会社のおすすめは similar_cases.js で確かめる。ここでは外す */
    assert.equal(await p.locator('#rfToCount').innerText(),'2');
    assert.deepEqual(await p.locator('#rfTo li[data-co]').evaluateAll(xs=>xs.map(x=>x.dataset.co)),names);
    assert.equal(sent.length,0);

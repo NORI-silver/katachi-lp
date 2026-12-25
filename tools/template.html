@@ -1309,6 +1309,23 @@ body::before{background:#fff}
 .qto .list li{background:none;border-radius:0;border-top:1px solid var(--line);padding:var(--s4) 0}
 .qto .list li:first-child{border-top:0;padding-top:0}
 .qk.qpn{display:grid;gap:var(--s5)}
+/* 似た会社にも一緒に問い合わせる（送る画面、送り先の下） */
+.rfsim{display:grid;gap:var(--s3);margin-top:var(--s4)}
+.rfsimhd{display:grid;gap:2px}.rfsimhd b{font-size:var(--t-md)}.rfsimhd small{color:var(--mute);font-size:var(--t-sm)}
+.rfsiml{list-style:none;margin:0;padding:0;display:grid;gap:var(--s3)}
+.rfsimc{border:1px solid var(--line);border-radius:var(--r);background:#fff}
+.rfsimc.on{border-color:var(--ice);box-shadow:inset 0 0 0 1px var(--ice)}
+.rfsimc label{display:grid;gap:6px;padding:var(--s4);cursor:pointer}
+.rfsimn{display:flex;gap:10px;align-items:center;min-width:0}.rfsimn b{font-weight:600;overflow-wrap:anywhere}
+.rfsimn input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--ice)}
+.rfsimm{font-size:var(--t-sm);color:var(--mute)}
+.rfsimts{display:flex;flex-wrap:wrap;gap:6px}
+.rfsimtag{font-size:var(--t-xs);padding:2px 8px;border-radius:var(--r-pill);background:var(--panel2);color:var(--fg2)}
+.rfsims{font-size:var(--t-sm);color:var(--fg2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rfsimb{display:flex;gap:8px;align-items:center;justify-content:center;min-height:var(--tap);border-radius:var(--r-sm);border:1px solid var(--line2);font-weight:600;font-size:var(--t-sm);margin-top:4px}
+.rfsimck{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--line2);flex:none}
+.rfsimc.on .rfsimb{background:var(--ice);border-color:var(--ice);color:var(--ice-ink)}
+.rfsimc.on .rfsimck{border-color:#fff;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23245eea' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
 .qk.qpn .qph{margin:0}
 .wzatt.qpn{background:#fff;border:1px solid var(--line)}
 .grp.qpn{padding:0}
@@ -3464,8 +3481,7 @@ function gRfq(){
     sheet(`${head('Request for quote','依頼先を確認してください')}<p class="muted"><b translate="no">${esc(duplicate)}</b> <span>と同じ名前の会社が複数あるため、その会社は送信先にできません。別の候補を選ぶか、会社選びを担当者に任せてください。</span></p><button type="button" class="btn" data-x>会社の選択に戻る</button>`);return
   }
   // 選択式でも、文章で書いたときと同じ見積依頼書（RFQ）にまとめる
-  for(const n of S.gsel){if(D.companies[n])continue;const r=GDB.c.find(x=>x[0]===n)||extraRow(n);if(!r)continue;
-    D.companies[n]={name:n,country:r[1],pref:r[2],city:r[3],web:r[4],summary:r[11],level:r[10],src:r[12],checked:r[13],terms:{},caps:[],solved:[],certs:[]}}
+  for(const n of S.gsel)coEnsure(n);
   const GS=S.src==='guided';const sum=GS?gSum():S.idea;
   D.scen.guided={idea:sum,summary:sum,per_requirement:[],teams:[],open_questions:[]};
   S.scen='guided';S.matched=GS?'guided':'text';S.idea=sum;S.assign={};
@@ -4145,7 +4161,7 @@ function makersFor(A){const t=denyStrip(S.idea)+' '+(S.files||[]).map(f=>f.name)
     const out=rows.filter(r=>canOrder(r)&&!seen.has(r[0])&&seen.add(r[0])).map((r,i)=>[r,i,near(r),M?Math.min(relOf(r,M.R),14):0,cov(r)]).sort((a,b)=>(b[2]-a[2])||((rk[a[0][10]]??1)-(rk[b[0][10]]??1))||(b[4]-a[4])||(b[3]-a[3])||a[1]-b[1]).map(x=>x[0]);
     if(out.length)return {k:k.k,name:k.name,why:k.why,note:k.note,rows:out.slice(0,12)}}
   return null}
-function makerBox(MK){const key=ideaBase();const def=MK.rows[0];const r=(S.mkPick&&S.mkPick.k===key&&MK.rows.find(x=>x[0]===S.mkPick.n))||def;S.whoN=1;
+function makerBox(MK){S.mkRows=MK.rows;const key=ideaBase();const def=MK.rows[0];const r=(S.mkPick&&S.mkPick.k===key&&MK.rows.find(x=>x[0]===S.mkPick.n))||def;S.whoN=1;
   if(S.autoPick!==false){S.gsel=[r[0]];S.gstep={[r[0]]:'完成品（設計から完成まで）'};S.planPick='maker'}
   const opt=x=>{const on=S.gsel.includes(x[0]),rec=x[0]===def[0];return `<label class="opt ${on?'on':''}"><input type="checkbox" data-mk="${esc(x[0])}" ${on?'checked':''}>
     <span class="ob"><span class="on1">${on?'<i class="cdot"></i>':''}<b translate="no">${esc(x[0])}</b>${rec?'<span class="rk">★ おすすめ</span>':''}</span>
@@ -4323,7 +4339,7 @@ function scBar(sc){const d=DS_SC[sc]||DS_SC.design;if(!d[1])return `<span class=
   return `<span class="scb" title="${d[0]}">${['設計','製作','設置工事'].map((w,i)=>`<i class="${i<d[1]?'on':''}"><span>${w}</span></i>`).join('')}</span>`}
 function dsLinkUrl(l){if(!l.q)return l.u;const to=(S.mctx&&S.mctx.pref)||(S.gf&&S.gf.to)||'';return l.u+encodeURIComponent((to||'')+' 工業技術センター 技術相談')}
 function dsBox(DS){const key=ideaBase();const sel=S.dsPick&&S.dsPick.k===key?S.dsPick:null;
-  const rec=DS.T[0],T=(sel&&DS.T.find(x=>x.k===sel.t))||rec;
+  const rec=DS.T[0],T=(sel&&DS.T.find(x=>x.k===sel.t))||rec;S.dsRows=T.list;
   const r=T.list.length?((sel&&sel.n&&T.list.find(x=>x[0]===sel.n))||T.list[0]):null;
   /* 見積の送り先：設計を頼む会社を先頭に足す（ココナラ・公的窓口などの「探す場所」は送り先にしない） */
   if(r&&S.autoPick!==false){S.gsel=[r[0],...S.gsel.filter(n=>n!==r[0])].slice(0,8);S.gstep[r[0]]=S.gstep[r[0]]&&S.gstep[r[0]]!=='設計（図面・3Dデータ）'?'設計（図面・3Dデータ）・'+S.gstep[r[0]]:'設計（図面・3Dデータ）'}
@@ -4884,7 +4900,7 @@ function rfqQuick(f){f.dataset.wz=1;const sh=f.closest('.sheet');sh&&sh.classLis
   const paint=()=>{qp.textContent=t?.value||''};paint();requestAnimationFrame(paint);t?.addEventListener('input',paint);
   qb.onclick=()=>{const open=qe.hidden;qe.hidden=!open;qp.hidden=open;qb.setAttribute('aria-expanded',String(open));qb.textContent=open?'入力を閉じる':'内容を直す';if(open)t?.focus()};
   const toP=document.createElement('section');toP.className='qpn qto';
-  const to=f.querySelector('#rfTo');if(to){toP.appendChild(to);const h=to.querySelector('h4');h&&h.insertAdjacentHTML('afterend','<button type="button" class="glink qreco" data-qback>会社を選び直す</button>')}
+  const to=f.querySelector('#rfTo');if(to){toP.appendChild(to);const sm=f.querySelector('#rfSim');sm&&toP.appendChild(sm);const h=to.querySelector('h4');h&&h.insertAdjacentHTML('afterend','<button type="button" class="glink qreco" data-qback>会社を選び直す</button>')}
   const top=document.createElement('section');top.className='qk qpn';top.innerHTML='<div class="qph"><h3>あなたの連絡先</h3></div>';
   const who=f.querySelector('#f-who');if(who){const wb=document.createElement('div');wb.className='qkwho';wb.id='qkWho';wb.innerHTML='<span class="qkl"><span>どちらとして頼みますか</span><span class="req">必須</span></span><div class="qkopts" role="group"></div>';const pv=wb.querySelector('.qkopts');
     [...who.options].filter(o=>o.value).forEach(o=>{const b=document.createElement('button');b.type='button';b.className='qkopt';b.textContent=o.value;b.setAttribute('aria-pressed','false');b.onclick=()=>{who.value=o.value;who.dispatchEvent(new Event('change',{bubbles:true}));f.dataset.who=1;wb.classList.remove('bad');pv.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};pv.appendChild(b)});top.appendChild(wb)}
@@ -4942,6 +4958,42 @@ function drawGo(name){const fn=S.files.map(f=>f.name).join('、');
   S.idea=(name?name+'\n':'')+'【図面・データあり】'+fn;S.src='draw';S.anal=null;S.qn=0;S.qty='';S.gsel=[];S.planPick='';
   D.scen.guided={idea:S.idea,summary:S.idea,per_requirement:[],teams:[],open_questions:[]};S.scen='guided';S.matched='text';S.assign={};
   track('draw_start',{files:S.files.length,named:name?1:0});rfq([])}
+function coEnsure(n){if(D.companies[n])return;const r=(GDB&&GDB.c||[]).find(x=>x[0]===n)||extraRow(n);if(!r)return;
+  D.companies[n]={name:n,country:r[1],pref:r[2],city:r[3],web:r[4],summary:r[11],level:r[10],src:r[12],checked:r[13],terms:{},caps:[],solved:[],certs:[]}}
+/* ---------- 似た会社にも一緒に問い合わせる（Nori 2026-12-25「スーモみたいに、フォーマット入力後でサブミットする前におすすめ類似事業者をサジェストして、一括で問い合わせできるように」） ----------
+   送る画面で、選んだ会社と同じ工程（一社案なら同じ工程をすべて）を受けられる会社を、②と同じ並び（rankFor：依頼への合い方・確かさ・数量）から出す。
+   設計の相談先・完成品メーカーを選んだときは、②の同じ一覧の次の会社。国内・注文できる会社・同じ名前の会社が1つだけのものに限る。
+   札は掲載情報・所在地から分かる事実だけ（点数・口コミは作らない）。はじめから選んだ状態で出し、外せば送らない。合わせて8社まで（RFQ_MAX） */
+const SIM_MAX=4;
+function simListOf(n){const role=S.gstep[n]||'';
+  if(/設計/.test(role)&&S.dsRows)return S.dsRows;if(/完成品/.test(role)&&S.mkRows)return S.mkRows;
+  const r=(GDB&&GDB.c||[]).find(x=>x[0]===n);if(!r)return [];const q=S.axq||500;
+  if(S.src==='text'&&S.anal&&(S.anal.codes||[]).length){const codes=(S.secs&&S.secs.length?S.secs.map(s=>s.c):S.anal.codes).filter(c=>capCovers(r,c));
+    return codes.length?rankFor(codes,{qmax:q}).filter(x=>codes.every(c=>capCovers(x,c))):[]}
+  const codes=S.src==='guided'?gCodes():S.src==='cat'?((FCAT.find(x=>x.t===role)||{}).caps||[]):[];const mine=codes.filter(c=>capCovers(r,c));
+  return mine.length?rankFor(mine,{qmax:q,noFit:!S.mctx}):[]}
+function simFor(names){if(!GDB||!GDB.c||!names.length)return [];const room=Math.min(SIM_MAX,RFQ_MAX-names.length);if(room<=0)return [];
+  const cnt=new Map();for(const r of GDB.c)cnt.set(r[0],(cnt.get(r[0])||0)+1);
+  const seen=new Set(names),per=names.map(n=>({role:S.gstep[n]||'',list:simListOf(n).filter(x=>x[1]==='JP'&&canOrder(x)&&(cnt.get(x[0])||0)<=1&&(!S.mctx||fitOf(x,S.mctx)>-4)),i:0})),out=[];
+  /* 選んだ会社ごとに順番に1社ずつ（どの工程・どの会社の代わりにも行き渡るように） */
+  for(let go=true;go&&out.length<room;){go=false;for(const p of per){while(p.i<p.list.length&&seen.has(p.list[p.i][0]))p.i++;const x=p.list[p.i];if(!x||out.length>=room)continue;seen.add(x[0]);out.push({r:x,role:p.role});p.i++;go=true}}
+  return out}
+function simTags(r){const[,ct,pref,,,,proto,nodraw,ml,,lv]=r;const q=S.axq||500,to=(S.gf&&S.gf.to)||'',t=[];
+  if(to&&ct==='JP'&&pref&&regionOf(pref)===regionOf(to))t.push(pref===to?'<span>届け先と同じ県</span>':'<span>届け先と同じ地方</span>');
+  if(proto&&q<=10)t.push('<span>試作に対応</span>');if(nodraw)t.push('<span>図面なしで相談可</span>');
+  if(ml!=null&&ml<=q)t.push(`<span>最小ロット</span> <span translate="no">${fmt(ml)}</span><span>個〜</span>`);
+  if(lv==='pub')t.push('<span>公式サイト等で確認</span>');
+  return t.slice(0,3).map(x=>`<span class="rfsimtag">${x}</span>`).join('')}
+function simBox(names,onChange){const box=$('#rfSim');if(!box)return;const C=simFor(names);if(!C.length){box.hidden=true;return}
+  box.hidden=false;const role=x=>String(x.role||'').replace(/^まとめて依頼$/,'すべての工程');
+  box.innerHTML=`<div class="rfsimhd"><b>似た会社にも一緒に問い合わせませんか？</b><small>同じ内容を、同じ工程を受けられる会社にもまとめて送れます。返事を比べて選べます。外すと送りません。</small></div>
+    <ul class="rfsiml">${C.map(x=>{const r=x.r,sum=String(r[11]||'');return `<li class="rfsimc on"><label><span class="rfsimn"><input type="checkbox" data-sim="${esc(r[0])}" data-simrole="${esc(x.role)}" checked><b translate="no">${esc(r[0])}</b></span>
+      <span class="rfsimm"><span translate="no">${esc(r[1]==='JP'?[r[2],r[3]].filter(Boolean).join(' ')||'国内':(CTRY[r[1]]||r[1]))}</span>${role(x)?` · <span>${esc(role(x))}</span>`:''}</span>
+      ${simTags(r)?`<span class="rfsimts">${simTags(r)}</span>`:''}${sum?`<span class="rfsims" translate="no">${esc(sum.length>70?sum.slice(0,70)+'…':sum)}</span>`:''}
+      <span class="rfsimb" aria-hidden="true"><span class="rfsimck"></span><span>この会社も一緒に問い合わせる</span></span></label></li>`}).join('')}</ul>`;
+  const sync=b=>{const n=b.dataset.sim;b.closest('.rfsimc').classList.toggle('on',b.checked);onChange(n,b.checked,b.dataset.simrole)};
+  box.querySelectorAll('input[data-sim]').forEach(b=>{b.onchange=()=>{sync(b);track('similar_toggle',{on:b.checked?1:0})};onChange(b.dataset.sim,true,b.dataset.simrole)});
+  track('similar_shown',{companies:C.length,selected:names.length-C.length})}
 function rfq(names){
   names=[...new Set(names)];
   track('open_inquiry',{type:'rfq',companies:names.length,overseas:names.filter(n=>abroad(D.companies[n])).length});
@@ -4949,6 +5001,7 @@ function rfq(names){
   const G=S.scen==='guided';
   const roles=n=>G?(S.src==='guided'?(S.g.proc&&S.g.proc!==OMAKASE?S.g.proc:gCat()?.t||''):(S.gstep[n]==='まとめて依頼'?'まとめて（'+(S.anal?.codes||[]).map(c=>CAPN[c]||c).join('、')+'）':(S.gstep[n]||''))):Object.entries(S.assign).filter(([,v])=>v===n).map(([k])=>r.per_requirement.find(p=>p.requirement.id===k)?.requirement.purpose).filter(Boolean).join('、');
   const QK=S.src==='text',design=QK&&S.dsOn&&(S.dsTo||'ds')==='ds';
+  const coLi=n=>`<li data-co="${esc(n)}"><span style="display:flex;gap:10px;align-items:center">${avatar(n)}<span style="flex:1;min-width:0"><b style="font-weight:600">${esc(n)}</b><span class="s" style="display:block">${esc(roles(n))}</span></span><span class="chip">${esc(dlvLang(D.companies[n]))}</span></span></li>`;
   sheet(`${head('Request for quote',QK?'送信内容の確認':'見積を依頼する')}${QK?stepBar(3)+'<p class="muted qklead" style="margin:0">依頼先と内容を確認し、返信先のメールアドレスを入力してください。</p>':''}
     <p class="muted rflead" style="margin:0;font-size:13px">必須は、工場が見積を出すのに要る点と連絡先だけです。材料・仕上げは「おまかせ」でも大丈夫です（工場が提案します）。ほかは空けておけば「相談したい」として届きます。</p>
     <p class="muted rflead" style="margin:0;font-size:13px">製品の概要と「AIが補う」の欄は、入力した内容からAIが下書きしています。直してから送れます。</p>
@@ -4957,7 +5010,8 @@ function rfq(names){
       <label class="chk"><input type="checkbox" id="f-agree"><span>${TERMS_URL?`<a href="${TERMS_URL}" target="_blank" rel="noopener">利用規約</a>と<a href="${PRIVACY_URL}" target="_blank" rel="noopener">プライバシーポリシー</a>`:'利用規約とプライバシーポリシー'}に同意します<span class="req">必須</span><small>電話番号・住所の記入が必須の問い合わせフォームの会社に送るときだけ、あなたの電話番号・住所をその会社のフォームに記入します。ほかの会社には、会社が受けると決まったときにお伝えします。</small></span></label>
       ${names.some(n=>abroad(D.companies[n]))?`<label class="chk"><input type="checkbox" id="f-abroad-ok"><span>海外の会社（${[...new Set(names.filter(n=>abroad(D.companies[n])).map(n=>CTRY[D.companies[n].country]||D.companies[n].country))].join('、')}）に依頼内容を渡すことに同意します<small>国外の会社に渡すときは、担当者が送る前にもう一度確認します。同意しない場合は、海外の会社には送りません。</small></span></label>`:''}
       <div class="ferr" id="rfErr" role="alert"></div>
-      <div class="blk" id="rfTo"><h4><span>送り先</span> · <span id="rfToCount" translate="no">${names.length}</span><span>社</span></h4>${names.length?'':'<p class="muted" style="margin:0;font-size:13px">会社は選ばれていません。担当者が候補から合いそうな会社を選んで打診します。</p>'}<ul class="list">${names.map(n=>`<li data-co="${esc(n)}"><span style="display:flex;gap:10px;align-items:center">${avatar(n)}<span style="flex:1;min-width:0"><b style="font-weight:600">${esc(n)}</b><span class="s" style="display:block">${esc(roles(n))}</span></span><span class="chip">${esc(dlvLang(D.companies[n]))}</span></span></li>`).join('')}</ul></div>
+      <div class="blk" id="rfTo"><h4><span>送り先</span> · <span id="rfToCount" translate="no">${names.length}</span><span>社</span></h4>${names.length?'':'<p class="muted" style="margin:0;font-size:13px">会社は選ばれていません。担当者が候補から合いそうな会社を選んで打診します。</p>'}<ul class="list">${names.map(coLi).join('')}</ul></div>
+      ${G&&names.length&&S.src!=='draw'?'<div class="blk rfsim" id="rfSim" hidden></div>':''}
       <div class="blk" id="rfLang"><h4>届ける言語</h4><p class="muted" style="margin:0;font-size:13px">海外の会社には、依頼書を相手の言語に翻訳して届けます。返事はあなたの言語に翻訳して表示します。</p>
         ${window.claude?'<div><button type="button" class="btn sm" id="trPrev">翻訳を見る</button></div>':''}<div id="trOut" style="display:grid;gap:8px"></div></div>
       <div id="mlBox"></div>
@@ -4967,6 +5021,11 @@ function rfq(names){
     </form>`);
   renderMedia();fsFormFill();{const F=fsNow(),ok=v=>v&&v.v&&CORE_OKL.includes(v.lv);if(F){if(ok(F.V.size)&&!$('#f-size').value)$('#f-size').value=F.V.size.v;if(ok(F.V.due)&&!$('#f-due').value)$('#f-due').value=F.V.due.v;if(ok(F.V.mat)&&$('#f-matl')&&!$('#f-matl').value)$('#f-matl').value=F.V.mat.v;const df=fsAns().dueflex,dv=df&&df.v?[].concat(df.v)[0]:(ok(F.V.dueflex)?F.V.dueflex.v:'');if(dv&&$('#f-fix')&&FLEX.includes(dv))$('#f-fix').value=dv}}renderReady();$('#f-fix')&&$('#f-fix').addEventListener('change',e=>{const fa=fsAns();if(e.target.value)fa.dueflex={v:[e.target.value]};else delete fa.dueflex;fsSave()});$('#rf').addEventListener('input',renderReady);$('#rf').addEventListener('change',e=>{const el=e.target.closest('[id^="fs-"]');if(el){fsFormSave(el);track('rfq_fs_answer',{item:el.id.slice(3)})}});
   mineRfFill();rfqWizard();
+  /* 似た会社のおすすめ：選ぶと送り先に足す（同じ内容で同時に届く）。外すと送り先から外す */
+  let simOn=false;simBox(names,(n,on,role)=>{if(on){if(names.includes(n))return;coEnsure(n);if(!D.companies[n])return;names.push(n);if(role&&!S.gstep[n])S.gstep[n]=role;
+      $('#rfTo ul.list')?.insertAdjacentHTML('beforeend',coLi(n))}
+    else{const i=names.indexOf(n);if(i<0)return;names.splice(i,1);$(`#rfTo li[data-co="${CSS.escape(n)}"]`)?.remove()}
+    $('#rfToCount').textContent=names.length;if(simOn)mailOffer(names,()=>rfqVals(r,qty))});simOn=true;
   const consent=$('#f-abroad-ok'),syncTo=()=>{const allowed=!!consent?.checked,shown=names.filter(n=>allowed||!abroad(D.companies[n]));$('#rfToCount').textContent=shown.length;$$('#rfTo li[data-co]').forEach(li=>{const skip=!shown.includes(li.dataset.co);li.classList.toggle('rf-excluded',skip);let mark=li.querySelector('.rf-no');if(skip&&!mark){mark=document.createElement('span');mark.className='rf-no';mark.textContent='同意前は送らない';li.appendChild(mark)}else if(!skip&&mark)mark.remove()})};
   if(consent){$('#rfTo').appendChild(consent.closest('label'));consent.addEventListener('change',syncTo);syncTo()}
   mailOffer(names,()=>rfqVals(r,qty));
