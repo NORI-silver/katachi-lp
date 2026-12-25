@@ -277,6 +277,8 @@ ok('配信停止の会社は mailable の stop に出る（サイトで「届け
   ok('返信の記録: 見積窓口あての工場の返信だけ入る（自分の送信・ほかあては入らない）',n===2&&rp.rows.length===3,rp.rows);
   ok('返信の記録: 受付番号で打診を当て、引用は切る',rp.rows[1][1]==='K261213-R8W6'&&rp.rows[1][2]==='有限会社光沢'&&rp.rows[1][5]==='お見積りします。'&&/^メールで返信/.test(of.rows[2][12])&&!/^メールで返信/.test(of.rows[1][12]),[rp.rows[1],of.rows[1][12],of.rows[2][12]]);
   ok('返信の記録: 受付番号が無くても送り先が1件ならその打診',rp.rows[2][1]==='K261204-GS5O'&&rp.rows[2][2]==='ApparelX',rp.rows[2]);
+  ctx.GmailApp={search:()=>th};rp.rows.length=1;
+  ok('返信の記録: 時間の引き金（イベントが渡る）でも Gmail を探す',ctx.collectReplies({triggerUid:'x'})===2&&rp.rows.length===3,rp.rows.length);
   ok('返信の記録: 同じメールは2回入れない',ctx.collectReplies(th)===0&&rp.rows.length===3);
   ctx.slotTab_=keepS;ctx.offerTab_=keepO; }
 console.log(ng?ng+' NG':'all OK');process.exit(ng?1:0);
