@@ -55,7 +55,7 @@ ctx.sheet_=()=>main;
 const props={MAIL_SENDER_ADDR:'東京都テスト区1-1'};
 ctx.PropertiesService={getScriptProperties:()=>({getProperty:k=>props[k]||null,setProperty:(k,v)=>{props[k]=v}})};
 const fm=ctx.factoryMail_('K1','株式会社テスト縫製','https://katachi.shiokonbu.com/reply/?k=AAA','https://katachi.shiokonbu.com/reply/?k=AAA&stop=1','https://t.jp/contact/');
-ok('本文に要点と打診リンク',/トートバッグ 綿 100個/.test(fm.body)&&/reply\/\?k=AAA\n/.test(fm.body)&&/用途・使う人: 店頭での販売/.test(fm.body),fm.body);
+ok('本文に要点と打診リンク',/トートバッグ 綿 100個/.test(fm.body)&&/reply\/\?k=AAA&a=accept\n/.test(fm.body)&&/用途・使う人: 店頭での販売/.test(fm.body),fm.body);
 ok('依頼者のメール・電話・納品先・ファイル名は入らない',!/example\.com|090|山田|大阪府|logo\.png/.test(fm.body+fm.subject),fm.body);
 ok('送信者は KATACHI・住所・配信停止・掲載ページ（特定電子メール法の表示）',/送信者: KATACHI（KATACHI 見積窓口）/.test(fm.body)&&/住所: 東京都テスト区1-1/.test(fm.body)&&/stop=1/.test(fm.body)&&/t\.jp\/contact/.test(fm.body)&&!/依頼者）:/.test(fm.body),fm.body);
 ok('依頼者の連絡先は「受ける」を選んだときに送ると書く',/「受ける」を選んでいただいたときに/.test(fm.body));
