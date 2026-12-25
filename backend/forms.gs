@@ -2498,6 +2498,51 @@ function collectReplies(threads) {
   return add.length;
 }
 
+// ---------- 工場からのメールの返信を記録する（2026-12-23） ----------
+// 工場は見積窓口（MAIL_FROM）に返信する。見積窓口の Gmail で、受付を動かすアカウント（運営者）の Gmail へ自動転送を設定しておくと、
+// collectReplies（setupReplies で1時間ごと）が運営者の Gmail から見積窓口あての返信を探し、「工場からの返信」タブに1行ずつ入れ、
+// 送った打診の「履歴」に「メールで返信」と書き足す。受付番号は件名・本文から、会社は打診の履歴にある送り先のアドレスから当てる。
+var REPLY_HEAD = ['受け取り日時', '受付番号', '会社名', '差出人', '件名', '本文（冒頭）', 'メールID'];
+function setupReplies() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'collectReplies') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('collectReplies').timeBased().everyHours(1).create();
+  return collectReplies();
+}
+
+function replyAddr_(v) { var m = String(v || '').match(/[\w.+\-]+@[\w\-]+(\.[\w\-]+)+/); return m ? m[0].toLowerCase() : ''; }
+
+// threads は GmailApp.search の結果（テストでは差し替える）。戻り値は新しく入れた行の数
+function collectReplies(threads) {
+  var from = String(prop_('MAIL_FROM') || '').trim().toLowerCase();
+  if (!from) return 0;
+  var me = String(Session.getEffectiveUser().getEmail() || '').toLowerCase();
+  threads = threads || GmailApp.search('to:' + from + ' -from:me newer_than:30d', 0, 100);
+  var sh = slotTab_('工場からの返信', REPLY_HEAD), seen = {};
+  if (sh.getLastRow() > 1) sh.getRange(2, 7, sh.getLastRow() - 1, 1).getValues().forEach(function (r) { seen[String(r[0])] = 1; });
+  // 打診の行：送り先アドレス → [{row, id, company}]
+  var of = offerTab_(), offers = of.getLastRow() > 1 ? of.getRange(2, 1, of.getLastRow() - 1, 13).getValues() : [], byAddr = {};
+  offers.forEach(function (v, i) { var a = replyAddr_((String(v[12]).match(/メールで送信[^（]*（([^）]+)）/) || [])[1]); if (a) (byAddr[a] = byAddr[a] || []).push({row: i + 2, id: String(v[0]), company: String(v[1])}); });
+  var add = [];
+  threads.forEach(function (t) {
+    t.getMessages().forEach(function (m) {
+      var mid = String(m.getId()), sender = replyAddr_(m.getFrom());
+      if (seen[mid] || !sender || sender === from || sender === me) return;
+      var to = String(m.getTo() || '') + ' ' + String(m.getCc() || '');
+      if (to.toLowerCase().indexOf(from) < 0) return;
+      var subj = String(m.getSubject() || ''), body = String(m.getPlainBody() || '');
+      var ids = (subj + ' ' + body).match(/K\d{6}-[A-Z0-9]{4}/g) || [], hit = byAddr[sender] || [];
+      var pick = hit.filter(function (o) { return ids.indexOf(o.id) >= 0; });
+      if (!pick.length) pick = hit.length === 1 ? hit : [];
+      var id = pick.length ? pick[0].id : (ids[0] || ''), company = pick.length ? pick[0].company : '';
+      add.push([m.getDate(), id, company, safe_(String(m.getFrom())), safe_(clip_(subj, 200)), safe_(clip_(body.split(/\n>|\n-----|\nOn .+wrote:|\n\d{4}年.+:$/m)[0], 1500)), mid]);
+      seen[mid] = 1;
+      pick.forEach(function (o) { of.getRange(o.row, 13).setValue(safe_(('メールで返信 ' + Utilities.formatDate(m.getDate(), 'Asia/Tokyo', 'MM-dd HH:mm') + '\n' + String(offers[o.row - 2][12] || '')).slice(0, 5000))); });
+    });
+  });
+  if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, REPLY_HEAD.length).setValues(add);
+  return add.length;
+}
+
 // 打診の行の「履歴」に書き足す
 function offerNote_(k, note) {
   var f = offerFind_(k);
