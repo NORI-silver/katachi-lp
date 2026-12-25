@@ -123,6 +123,8 @@
 | ai_shape_go | 「ChatGPT／Claude／Geminiで直す」を押した | ai | 質問文は送らない |
 | ai_shape_back | AIの「KATACHIで開く」リンクか貼り付けで戻った | ok、via（link/paste）、skip、reason | 中身は送らない |
 | mail_offer | 見積の依頼で「メールですぐ届ける」が出た | companies（届けられる社数）, of（送り先の社数） | 会社名は送らない |
+| similar_shown | 送る画面で「似た会社にも一緒に問い合わせ」が出た | companies（おすすめの社数）, selected（もとの送り先の社数） | 会社名は送らない |
+| similar_toggle | 似た会社のおすすめを選んだ・外した | on（1＝選んだ、0＝外した） | 会社名は送らない |
 | mail_toggle | 「メールですぐ届ける」を切り替えた | on | |
 | mail_preview | 「会社に届くメールを見る」を開いた | なし | |
 | mail_request | メールで届ける会社つきで依頼を送った | companies, of | |

@@ -1545,3 +1545,9 @@ T['電話番号・住所（任意）'] = ('Phone number and address (optional)',
 T['には、問い合わせフォームから届けます。フォームで電話番号・住所が必須のときだけ、ここに入れた電話番号・住所をその会社のフォームに記入します（お名前・メールは書きません）。空けておくと、その会社には届けられないことがあります。'] = (" will receive your request through their inquiry form. Only if the form requires a phone number and address do we enter the ones below (not your name or email). If left blank, we may not be able to reach that company.", '将通过咨询表单送达。仅当表单必须填写电话和地址时，才会填写下面的电话和地址（不填写姓名和邮箱）。留空时可能无法送达该公司。')
 T['住所（都道府県から）'] = ('Address (starting with prefecture)', '地址（从都道府县开始）')
 T['例：東京都千代田区千代田1-1'] = ('e.g. 1-1 Chiyoda, Chiyoda-ku, Tokyo', '例：东京都千代田区千代田1-1')
+# 似た会社にも一緒に問い合わせる（2026-12-25）
+T['似た会社にも一緒に問い合わせませんか？'] = ('Ask similar companies at the same time?', '要不要同时询问类似的公司？')
+T['同じ内容を、同じ工程を受けられる会社にもまとめて送れます。返事を比べて選べます。外すと送りません。'] = ('Send the same request to companies that handle the same steps, then compare their replies. Untick to leave one out.', '可以把相同内容一并发给能承接相同工序的公司，比较回复后再选。取消勾选则不发送。')
+T['この会社も一緒に問い合わせる'] = ('Also ask this company', '也一起询问这家公司')
+T['届け先と同じ県'] = ('Same prefecture as delivery', '与收货地同一都道府县')
+T['個〜'] = (' pcs+', '个起')
