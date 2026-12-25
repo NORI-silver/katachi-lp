@@ -2470,7 +2470,8 @@ function collectReplies(threads) {
   var from = String(prop_('MAIL_FROM') || '').trim().toLowerCase();
   if (!from) return 0;
   var me = String(Session.getEffectiveUser().getEmail() || '').toLowerCase();
-  threads = threads || GmailApp.search('to:' + from + ' -from:me newer_than:30d', 0, 100);
+  // 時間の引き金は第1引数にイベントを渡すので、配列のときだけテスト用の差し替えとみなす
+  threads = Array.isArray(threads) ? threads : GmailApp.search('to:' + from + ' -from:me newer_than:30d', 0, 100);
   var sh = slotTab_('工場からの返信', REPLY_HEAD), seen = {};
   if (sh.getLastRow() > 1) sh.getRange(2, 7, sh.getLastRow() - 1, 1).getValues().forEach(function (r) { seen[String(r[0])] = 1; });
   // 打診の行：送り先アドレス → [{row, id, company}]
