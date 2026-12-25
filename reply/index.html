@@ -100,6 +100,8 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",
 const $=s=>document.querySelector(s);
 const K=new URLSearchParams(location.search).get("k")||"";
 const STOP=new URLSearchParams(location.search).get("stop")==="1";let stopped=false;
+// メールの「押すだけ」のリンク（&a=accept|question|decline）：その答えを選んだ状態で開き、答える欄まで送る（2026-12-25 回答率）
+const A0=(a=>["accept","question","decline"].includes(a)?a:"")(new URLSearchParams(location.search).get("a")||"");
 let D=null,pick=null,editing=false,err="";
 function track(n,o){try{gtag("event",n,o||{})}catch(e){}}
 async function post(body){const r=await fetch(FORM_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});return r.json()}
@@ -136,8 +138,8 @@ function render(){document.documentElement.lang=L==="zh"?"zh-Hans":L;document.qu
     catch(_){err=t("neterr");btn.disabled=false;btn.textContent=t("send");const e2=f.querySelector(".err");if(e2)e2.textContent=err;else btn.insertAdjacentHTML("beforebegin",`<p class="err" role="alert">${esc(err)}</p>`)}}}
 document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem("katachi-lang",JSON.stringify({lang:L}))}catch(e){}render()});
 (async()=>{render0();if(!/^[A-Za-z0-9]{24}$/.test(K)||!FORM_URL){render();return}
-  try{const j=await post({type:"offer",k:K,lang:L});if(j.ok){D=j;pick=null;track("offer_view",{answered:!!j.state})}else err=j.error==="busy"?t("neterr"):t("bad")}catch(e){err=t("neterr")}
-  render()})();
+  try{const j=await post({type:"offer",k:K,lang:L});if(j.ok){D=j;pick=!j.state&&A0?A0:null;track("offer_view",{answered:!!j.state,via:A0||"page"})}else err=j.error==="busy"?t("neterr"):t("bad")}catch(e){err=t("neterr")}
+  render();if(D&&pick&&!STOP){const a=$("#ans");if(a)a.scrollIntoView({block:"start"})}})();
 function render0(){document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===L))}
 </script>
 

@@ -80,7 +80,7 @@ const run=(routes)=>{const log=[];ctx.UrlFetchApp={fetch:(u,o)=>{log.push({u,o})
   ok('確認画面つきのフォーム: 入力→確認→完了まで進んで「届いた」',r.st==='done',r);
   ok('Cookie（セッション）を持ち回る',log.filter(x=>x.o&&x.o.method==='post').every(x=>/PHPSESSID=s1/.test(x.o.headers.Cookie||'')));
   const body=decodeURIComponent(log[1].o.payload.replace(/\+/g,' '));
-  ok('フォーム用の本文（「お問い合わせフォームから」・打診リンク・配信停止のリンク）',/お問い合わせフォームから/.test(body)&&/reply\/\?k=AAA\n/.test(body)&&/stop=1/.test(body)&&!/メールアドレス宛てに/.test(body),body.slice(-500)); }
+  ok('フォーム用の本文（「お問い合わせフォームから」・打診リンク・配信停止のリンク）',/お問い合わせフォームから/.test(body)&&/reply\/\?k=AAA&a=decline\n/.test(body)&&/stop=1/.test(body)&&!/メールアドレス宛てに/.test(body),body.slice(-500)); }
 { run({'https://a.jp/contact/':()=>res(200,'<form class="wpcf7-form" action="/contact/#wpcf7-f5-p2-o1" method="post"><input type="hidden" name="_wpcf7" value="5"><input type="hidden" name="_wpcf7_unit_tag" value="wpcf7-f5-p2-o1"><p>お名前<input name="your-name" class="wpcf7-validates-as-required" aria-required="true"></p><p>メール<input type="email" name="your-email" aria-required="true"></p><p>内容<textarea name="your-message"></textarea></p><input type="submit" value="送信"></form>'),
     'POST https://a.jp/wp-json/contact-form-7/v1/contact-forms/5/feedback':o=>res(200,JSON.stringify({status:/your-email=desk%40x\.jp/.test(o.payload)?'mail_sent':'validation_failed'}),{'Content-Type':'application/json'})});
   ok('Contact Form 7: 結果（mail_sent）で確かめる',ctx.formDeliverOne_('K1','A','https://a.jp/contact/','https://k/reply/?k=A','').st==='done'); }

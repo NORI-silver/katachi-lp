@@ -24,6 +24,16 @@ const VIEW={ok:true,company:'株式会社サンプル精工',state:null,when:'',
   ok(ans+' 送った内容',r&&r.k===KEY&&r.answer===ans&&(ans!=='accept'||r.when==='2027年1月から')&&(ans!=='decline'||r.reasons[0]==='時期が合わない'),r);
   await p.click('#chg');ok(ans+' 答えを直せる',await p.$('.choice[aria-pressed="true"]')!==null);
   ok(ans+' エラーなし',!errs.length,errs);await c.close()}
+ // メールの「押すだけ」のリンク（&a=decline）：断るを選んだ状態で開き、答える欄が画面に入る（2026-12-25）
+ {const c=await b.newContext({viewport:{width:375,height:740}});await c.addInitScript(()=>localStorage.setItem('katachi-lang',JSON.stringify({lang:'ja'})));
+  await c.route(/script\.google\.com/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(VIEW)}));
+  const p=await c.newPage();await p.goto(base+'reply/?k='+KEY+'&a=decline');await p.waitForSelector('.rs input');
+  ok('a=decline 断るが選ばれて理由が出る',await p.$('.choice[data-a="decline"][aria-pressed="true"]')!==null);
+  await p.waitForTimeout(300);const y=await p.evaluate(()=>document.querySelector('#ans').getBoundingClientRect().top);
+  ok('a=decline 答える欄まで送る',y>=-2&&y<200,y);
+  if(shots)await p.screenshot({path:path.join(shots,'reply_link_decline.png')});
+  await p.goto(base+'reply/?k='+KEY+'&a=bogus');await p.waitForSelector('.choice');ok('知らない a は何も選ばない',await p.$('.choice[aria-pressed="true"]')===null);
+  await c.close()}
  // 英語・鍵が不正
  const c=await b.newContext();await c.addInitScript(()=>localStorage.setItem('katachi-lang',JSON.stringify({lang:'en'})));
  await c.route(/script\.google\.com/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(VIEW)}));

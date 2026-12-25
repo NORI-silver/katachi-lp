@@ -1689,14 +1689,17 @@ function factoryMail_(id, company, link, stop, page, note, via) {
   if (open.length) L.push('', '■ 決まっていない点（ご提案ください）', open.join('、'));
   // 運営者の補足（deliverTo の第3引数。依頼者の文ではなく KATACHI が読み取ったことだと分かるように書く）
   if (note) L.push('', '■ KATACHI からの補足', clip_(note, 600));
-  var sum = clip_(String(q.summary || '').split('\n')[0], 30);
+  var sum = reqTitle_(q);
+  // 回答率を上げる（2026-12-25 Nori「工場からの回答率が悪い」）：開いてすぐ分かる3行・お返事の期限・押すだけの3つのリンクを本文の先頭に置く
   var body = [company + ' ご担当者さま', '',
-    'はじめてご連絡いたします。ものづくりの依頼先を探せるサイト「KATACHI」（' + CONFIG.SITE_URL + '）です。',
+    'はじめてご連絡いたします。ものづくりの依頼先を探せるサイト「KATACHI」（' + CONFIG.SITE_URL + '）の見積窓口です。',
     'KATACHI で貴社を依頼先に選んだ方から見積のご相談をお預かりしましたので、お届けします。', '',
-    '■ 依頼の要点（受付番号 ' + id + '）', L.join('\n'), '',
-    '■ お返事のお願い',
-    'お受けできそうか、下のページで「受ける・質問する・断る」をお選びください（1分ほど・登録は不要です）。',
-    link, via === 'form' ? 'このお問い合わせへのメールでのご返信でもかまいません（' + (String(prop_('MAIL_FROM') || '').trim() || 'KATACHI 見積窓口') + '）。' : 'このメールへの返信でもかまいません。', '',
+    '■ ひと目で（受付番号 ' + id + '）', glance_(q).join('\n'),
+    'お返事の目安: ' + replyBy_(new Date()) + 'ごろまで（「今回は難しい」だけでも、依頼者がほかの会社を探せるので助かります）', '',
+    '■ お返事（押すだけ・1分ほど・登録は不要です）', offerLinks_(link).join('\n'),
+    via === 'form' ? 'このお問い合わせへのメールでのご返信でもかまいません（' + (String(prop_('MAIL_FROM') || '').trim() || 'KATACHI 見積窓口') + '）。' : 'このメールへの返信でもかまいません。', '',
+    '■ 依頼の要点', L.join('\n'), '',
+    '■ ご案内',
     '・依頼者のお名前・メールアドレス・電話番号は、上のページで「受ける」を選んでいただいたときに、' + (via === 'form' ? '貴社のメールアドレス（上のページでご入力いただけます）またはこのお問い合わせへのご返信先へ' : 'このメールアドレスへ') + 'お送りします。',
     '・まだ発注は決まっていません。見積をご覧になってから、依頼者が依頼先を決めます。', '',
     '――――――――――',
@@ -1704,6 +1707,114 @@ function factoryMail_(id, company, link, stop, page, note, via) {
     '今後 KATACHI からの依頼が不要な場合は、こちらからお知らせください。以後はお送りしません。', stop, '',
     '送信者: KATACHI（' + MAIL_FROM_NAME + '）', (senderAddr_() ? '住所: ' + senderAddr_() : ''), '運営者の情報: ' + CONFIG.SITE_URL + 'privacy/#operator', (via === 'form' ? 'お問い合わせ: ' + (String(prop_('MAIL_FROM') || '').trim() || CONFIG.SITE_URL) : 'お問い合わせ: このメールにご返信ください')].join('\n');
   return {subject: '【KATACHI】見積のご相談' + (sum ? '：' + sum : '') + '（受付番号 ' + id + '）', body: body};
+}
+
+// ---------- 工場からの回答率を上げる（2026-12-25 Nori「工場からの回答率が悪いです。改善できますか？」） ----------
+// 12/15〜12/17 に送った11件のうち、返事は1件・打診ページを開いたのは3件。開かれていない・後回しにされているのが多い。
+// 1) 最初のメール：先頭に「ひと目で」の3行・お返事の目安の日・押すだけの3つのリンク（受ける／質問／断る）
+// 2) お返事のお願い（nudge）：メールで送って NUDGE.DAYS 日たっても返事がない会社に、短いメールを1回だけ（平日の9〜18時、年末年始は送らない）
+// 3) 期限：NUDGE.CLOSE_DAYS 日たっても返事がないときは、依頼者に「返事がない会社」と知らせ、ほかの会社に頼めると伝える（1回だけ）
+// 止めるとき：スクリプトのプロパティ NUDGE_SEND=off（MAIL_SEND=off でも止まる）
+var NUDGE = {DAYS: 4, CLOSE_DAYS: 10, AFTER: 4, MAX_AGE: 30, PER_RUN: 15, REPLY_DAYS: 7};
+// お願いを送ってからの日数（履歴の「お返事のお願いを送信 MM-dd」から。年は今年、先の日付なら去年）
+function nudgeAge_(hist, now) {
+  var m = String(hist || '').match(/お返事のお願いを送信 (\d\d)-(\d\d)/); if (!m) return -1;
+  var y = +Utilities.formatDate(now, 'Asia/Tokyo', 'yyyy'), d = new Date(y, m[1] - 1, +m[2]);
+  if (d.getTime() > now.getTime() + 864e5) d = new Date(y - 1, m[1] - 1, +m[2]);
+  return (now.getTime() - d.getTime()) / 864e5;
+}
+function replyBy_(d) { return jstMd_(new Date(d.getTime() + NUDGE.REPLY_DAYS * 864e5)); }
+function jstMd_(d) { var j = new Date(d.getTime() + 9 * 36e5); return (j.getUTCMonth() + 1) + '月' + j.getUTCDate() + '日'; }
+function offerLinks_(link) {
+  return ['・お受けできそう → ' + link + '&a=accept', '・質問がある → ' + link + '&a=question', '・今回は難しい（理由を選ぶだけ） → ' + link + '&a=decline'];
+}
+// 件名と「ひと目で」の「作るもの」：選んで伝えた文の「◯◯を作りたい。」を先に、なければ概要の1行目
+function reqTitle_(q) {
+  var lines = String(q.summary || '').split('\n').map(function (x) { return x.replace(/^【[^】]*】/, '').trim(); }).filter(String);
+  var w = null; lines.some(function (x) { var m = x.match(/^(.{2,40}?)を作りたい/); if (m) { w = m[1]; return true; } return false; });
+  return clip_(w || lines[0] || '', 30);
+}
+function glance_(q) {
+  var L = ['・作るもの: ' + (reqTitle_(q) || '（下の要点をご覧ください）')];
+  if (q.qty) L.push('・数量: ' + clip_(q.qty, 60));
+  if (q.due) L.push('・希望の時期: ' + clip_(q.due, 60));
+  return L;
+}
+function nudgeOn_() { return mailOn_() && prop_('NUDGE_SEND') !== 'off'; }
+// 送ってよい時間か（平日の9〜18時。12/28〜1/4 は送らない）
+function nudgeHour_(d) {
+  var h = +Utilities.formatDate(d, 'Asia/Tokyo', 'H'), w = +Utilities.formatDate(d, 'Asia/Tokyo', 'u'), md = Utilities.formatDate(d, 'Asia/Tokyo', 'MMdd');
+  if (md >= '1228' || md <= '0104') return false;
+  return w <= 5 && h >= 9 && h < 18;
+}
+function nudgeMail_(id, company, link, stop, sentAt) {
+  var q = offerSummary_(id), sum = reqTitle_(q);
+  var body = [company + ' ご担当者さま', '',
+    'KATACHI 見積窓口です。' + jstMd_(sentAt) + 'にお送りした見積のご相談（受付番号 ' + id + '）について、念のため再度ご連絡いたしました。',
+    'お忙しいところ恐れ入ります。お受けできるかどうかだけでも、' + replyBy_(sentAt) + 'ごろまでにお知らせいただけると助かります。', '',
+    '■ ひと目で', glance_(q).join('\n'), '',
+    '■ お返事（押すだけ・1分ほど・登録は不要です）', offerLinks_(link).join('\n'),
+    'このメールへの返信でもかまいません。「今回は難しい」だけでも、依頼者がほかの会社を探せるので助かります。', '',
+    'このお願いのメールは、この件では今回かぎりです。', '',
+    '――――――――――',
+    '今後 KATACHI からの依頼が不要な場合は、こちらからお知らせください。以後はお送りしません。', stop, '',
+    '送信者: KATACHI（' + MAIL_FROM_NAME + '）', (senderAddr_() ? '住所: ' + senderAddr_() : ''), '運営者の情報: ' + CONFIG.SITE_URL + 'privacy/#operator', 'お問い合わせ: このメールにご返信ください'].join('\n');
+  return {subject: '【KATACHI】お返事のお願い：見積のご相談' + (sum ? '：' + sum : '') + '（受付番号 ' + id + '）', body: body};
+}
+var NUDGE_TEXT = {
+  ja: {subj: '【KATACHI】まだ返事のない会社があります（{id}）', hi: 'KATACHI をご利用いただきありがとうございます。',
+    lead: '受付 {id} の見積の依頼について、次の会社からは {d} 日たっても返事がありません（お返事のお願いも1回お送りしました）。', tail: 'ほかの会社にも頼むときは、サイトの候補から選んで送り直すか、このメールに返信してお知らせください。担当者が候補をご提案します。あとから返事が届いたときは、またお知らせします。'},
+  en: {subj: '[KATACHI] Some companies have not replied yet ({id})', hi: 'Thank you for using KATACHI.',
+    lead: 'For your quote request {id}, the following companies have not replied after {d} days (we also sent them one reminder).', tail: 'To ask other companies, choose them from the candidates on the site and send again, or reply to this email and our staff will suggest some. If a reply arrives later, we will let you know.'},
+  zh: {subj: '【KATACHI】有公司尚未回复（{id}）', hi: '感谢您使用 KATACHI。',
+    lead: '关于受理编号 {id} 的报价委托，以下公司 {d} 天后仍未回复（我们也已发送过一次提醒）。', tail: '如想委托其他公司，请在网站的候选中选择后重新发送，或回复本邮件，工作人员会为您推荐。之后如有回复，我们会再通知您。'}
+};
+// deliverPending の中で動く。送った数・知らせた数を返す
+function factoryNudge_(t0, budget) {
+  var log = {nudged: 0, closed: 0};
+  var sh = sendTab_(), n = sh.getLastRow() - 1;
+  if (n < 1) return log;
+  var rows = sh.getRange(2, 1, n, SEND_HEAD.length).getValues(), map = mailMap_(), now = new Date(), copy = [], late = {};
+  rows.forEach(function (r) {
+    if (Date.now() - t0 > budget) return;
+    if (r[3] !== DLV.SENT || !(r[6] instanceof Date)) return;
+    var age = (now.getTime() - r[6].getTime()) / 864e5, kk = (String(r[7] || '').split('k=')[1] || '').slice(0, 24);
+    if (age < NUDGE.DAYS || age > NUDGE.MAX_AGE || !kk) return;
+    var f = offerFind_(kk); if (!f) return;
+    var st = String(f.v[4] || '未回答'), hist = String(f.v[12] || '');
+    if (st !== '未回答' || /メールで返信|配信停止/.test(hist)) return;
+    var name = String(r[1]), m = map[name];
+    if (mailStopped_(m)) return;
+    if (hist.indexOf('お返事のお願いを送信') < 0) {
+      if (log.nudged >= NUDGE.PER_RUN || !nudgeOn_() || !nudgeHour_(now) || !/@/.test(String(r[2]))) return;
+      if (MailApp.getRemainingDailyQuota() <= MAIL_CFG.RESERVE || !limit_('md', MAIL_CFG.DAILY)) return;
+      var mail = nudgeMail_(String(r[0]), name, OFFER_URL + kk, CONFIG.SITE_URL + 'reply/?k=' + kk + '&stop=1', r[6]);
+      try {
+        factorySend_(String(r[2]), mail.subject, mail.body);
+        offerNote_(kk, 'お返事のお願いを送信 ' + Utilities.formatDate(now, 'Asia/Tokyo', 'MM-dd HH:mm') + '（' + r[2] + '）');
+        log.nudged++; copy.push('・' + r[0] + ' ' + name + ' <' + r[2] + '>');
+      } catch (err) { console.error(err); }
+      return;
+    }
+    if (age >= NUDGE.CLOSE_DAYS && nudgeAge_(hist, now) >= NUDGE.AFTER && hist.indexOf('返事なしを依頼者に知らせた') < 0) (late[String(r[0])] = late[String(r[0])] || []).push({k: kk, name: name});
+  });
+  Object.keys(late).forEach(function (id) {
+    var q = reqRow_(id); if (!q) return;
+    var email = String(q.r[4] || '').trim(), T = NUDGE_TEXT[q.r[3]] || NUDGE_TEXT.ja, names = late[id].map(function (x) { return x.name; });
+    var r = function (t) { return String(t).replace(/\{id\}/g, id).replace(/\{d\}/g, NUDGE.CLOSE_DAYS); };
+    try {
+      if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) MailApp.sendEmail({to: email, name: CONFIG.SERVICE_NAME, subject: r(T.subj), body: [T.hi, '', r(T.lead), names.map(function (x) { return '・' + x; }).join('\n'), '', T.tail, '', CONFIG.SITE_URL].join('\n')});
+      late[id].forEach(function (x) { offerNote_(x.k, '返事なしを依頼者に知らせた ' + Utilities.formatDate(now, 'Asia/Tokyo', 'MM-dd HH:mm')); });
+      log.closed++; copy.push('（期限）' + id + '：返事なし ' + names.join('、') + ' → 依頼者に知らせた');
+    } catch (err) { console.error(err); }
+  });
+  if (copy.length) {
+    try {
+      MailApp.sendEmail({to: CONFIG.ADMIN_EMAIL || Session.getEffectiveUser().getEmail(), subject: '[KATACHI] 返事のない工場へのお願い・依頼者への知らせ（' + copy.length + '件）',
+        body: '返事のない工場に「お返事のお願い」を1回送り、期限を過ぎた依頼は依頼者に知らせました（控え）。止めるときはスクリプトのプロパティ NUDGE_SEND=off。\n\n' + copy.join('\n') + '\n\n記録（「工場への打診」タブの履歴）: ' + sh.getParent().getUrl()});
+    } catch (err) { console.error(err); }
+  }
+  return log;
 }
 
 // 工場へのメールの差出人（Nori 2026-11-15「katachi.factoryのメールつくったよ、これ使って」）。
@@ -1898,6 +2009,8 @@ function deliverPending() {
     Object.keys(keys).forEach(function (k) { if (Date.now() - t0 < 200000 && mailOn_()) { try { mailDeliver_(k); } catch (err) { console.error(err); } } });
     // 2b. 問い合わせフォームから届ける
     try { log.form = formDeliver_(t0, 270000); } catch (err) { console.error(err); }
+    // 2c. 返事のない会社に「お返事のお願い」を1回、期限を過ぎたら依頼者に知らせる（2026-12-25）
+    try { log.nudge = factoryNudge_(t0, 300000); } catch (err) { console.error(err); }
     // 3. 状態が変わった会社を依頼者に知らせる（受付のときに知らせた「このあと届ける」の続き）
     var ch = {};
     dlvRows_(function (r) { return !!r[0]; }).forEach(function (x) {
