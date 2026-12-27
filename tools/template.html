@@ -1433,6 +1433,57 @@ body::before{background:#fff}
   .gdel li .gdch,.gdel li .gdph{grid-column:2}
   .gdt{padding-top:2px}.gck{margin-top:2px}
 }
+/* ---------- 探しやすさ（2026-12-27 Nori「エアビアンドビーのUIUXがよいからとりいれて」）----------
+   型だけ取り入れる（ロゴ・写真・色は写さない）：カテゴリの線のアイコン、上に残るカテゴリの帯、スマホの絞り込みは下から出る画面＋「◯社を表示」、
+   会社の保存（♡・この端末だけ）と「保存した会社」「最近見た会社」、会社の詳しい情報の下に残るボタン。色は白黒、青はボタンと選択中だけのまま */
+.ic{display:inline-flex;flex:none;width:20px;height:20px;color:var(--fg2)}.ic svg{width:100%;height:100%}
+.pkcat b{display:flex;gap:8px;align-items:flex-start}.pkcat b .ic{margin-top:1px}
+.pkcat[aria-pressed="true"] .ic{color:var(--ice)}
+.fcat .ic{width:26px;height:26px;margin-bottom:4px}
+.fcstick{background:var(--page,#fff)}
+.fctabs a{display:inline-flex;align-items:center;gap:6px}.fctabs a .ic{width:16px;height:16px}
+.fctabs a[aria-selected="true"] .ic{color:var(--ice)}
+@media (max-width:760px){
+  .fcstick{position:sticky;top:var(--navh,60px);z-index:20;margin:0 calc(-1*var(--s4));padding:0 var(--s4);border-bottom:1px solid var(--line)}
+  .fctabs{gap:var(--s4)!important;margin-top:var(--s2)!important}
+  .fctabs a{flex-direction:column;gap:4px;border:0!important;border-radius:0!important;background:none!important;padding:6px 2px 8px!important;font-size:11.5px!important;border-bottom:2px solid transparent!important;color:var(--mute)!important;white-space:nowrap}
+  .fctabs a .ic{width:22px;height:22px;color:var(--mute)}
+  .fctabs a[aria-selected="true"]{border-bottom-color:var(--fg)!important;color:var(--fg)!important}
+  .fctabs a[aria-selected="true"] .ic{color:var(--fg)}
+}
+.fcbar{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) 0}
+.fcfb{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border:1px solid var(--line2);border-radius:var(--r-pill);background:#fff;font-size:13.5px;font-weight:600;color:var(--fg)}
+.fcfb .n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:var(--r-pill);background:var(--fg);color:#fff;font-size:11.5px}
+.fcbar .fccnt{font-size:13px;color:var(--mute);white-space:nowrap}.fcfb{white-space:nowrap;flex:none}.fcbar select{margin-left:auto;flex:0 1 auto;min-width:0;max-width:44%;min-height:38px;font-size:13px;border:1px solid var(--line2);border-radius:var(--r-pill);padding:0 10px;background:#fff}
+.fsh .fcrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:var(--s3) 0;border-top:1px solid var(--line)}
+.fsh .fcrow .fcl{flex-basis:100%;font-weight:700;font-size:14px;margin-bottom:2px}
+.fsh .axrow label{display:grid;gap:6px;font-weight:700;font-size:14px}.fsh .axrow select{min-height:44px;font-size:15px}
+.fshf{position:sticky;bottom:calc(-1*(var(--s8) + env(safe-area-inset-bottom,0px)));display:flex;align-items:center;gap:var(--s3);margin:0 calc(-1*var(--s5)) calc(-1*(var(--s8) + env(safe-area-inset-bottom,0px)));padding:var(--s3) var(--s5) calc(var(--s3) + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid var(--line)}
+.fshf .btn.pri{margin-left:auto}
+.sheet .pfact{position:sticky;bottom:calc(-1*(var(--s8) + env(safe-area-inset-bottom,0px)));align-items:center;margin:0 calc(-1*var(--s5)) calc(-1*(var(--s8) + env(safe-area-inset-bottom,0px)));padding:var(--s3) var(--s5) calc(var(--s3) + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid var(--line)}
+.sheet .pfact .heart{margin-right:auto}
+.heart{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;min-width:36px;height:36px;margin-left:auto;padding:0 8px;border:0;border-radius:var(--r-pill);background:none;color:var(--fg2);font-size:13px;cursor:pointer}
+.heart svg{width:20px;height:20px;fill:rgba(255,255,255,.6);stroke:currentColor;stroke-width:1.8;transition:transform .15s}
+.heart:hover{background:var(--hover)}.heart[aria-pressed="true"] svg{fill:var(--fg);stroke:var(--fg)}
+.heart:active svg{transform:scale(.85)}
+.heart.lab{border:1px solid var(--line2);height:44px;padding:0 14px}
+.opt .on1 .heart{align-self:center;height:30px;min-width:30px}
+.svnav{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 10px;margin-right:6px;border-radius:var(--r-pill);color:var(--fg);text-decoration:none;font-size:13px}
+.svnav:hover{background:var(--hover)}.svnav svg{width:18px;height:18px;fill:var(--fg)}.svnav[hidden]{display:none}
+@media (max-width:420px){.svnav{position:relative;width:34px;padding:0;margin-right:2px;justify-content:center}.svnav b{position:absolute;top:1px;right:0;min-width:15px;height:15px;padding:0 3px;border-radius:99px;background:var(--fg);color:#fff;font-size:10px;line-height:15px;text-align:center}}
+@media (max-width:360px){.nav .langs button{min-width:0;padding:0 7px}body:has(#svNav:not([hidden])) .nav .brand b{display:none}}
+.toast{position:fixed;z-index:90;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(88px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:var(--s3);max-width:calc(100% - 32px);padding:12px 16px;border-radius:var(--r);background:var(--fg);color:#fff;font-size:13.5px;box-shadow:0 12px 32px -12px rgba(0,0,0,.4);animation:up .2s ease-out}
+.toast a{color:#fff;font-weight:700;white-space:nowrap}
+.svpg .svh{font-size:18px;margin:var(--s8) 0 var(--s3)}
+.svseen{list-style:none;margin:0;padding:0;display:grid;gap:var(--s2)}
+.svseen li{display:flex;align-items:center;gap:var(--s3);padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+.svseen li>span{flex:1;min-width:0;display:grid;gap:2px}.svseen small{color:var(--mute);font-size:12.5px}
+.svseen .heart{margin-left:0}
+.fsh .axchip{display:inline-flex;align-items:center;gap:6px;min-height:36px}
+.sheet .pfact{flex-wrap:nowrap}.sheet .pfact .btn{flex:none;white-space:nowrap}
+@media (max-width:480px){.sheet .pfact .heart span{display:none}.sheet .pfact .heart.lab{width:44px;padding:0}.sheet .pfact .btn{padding:0 14px;font-size:14px}}
+.gco{position:relative}.gco .gname{padding-right:40px}.gco .gname .heart{position:absolute;top:10px;right:10px;margin:0}
+.opt{position:relative}.opt .on1{padding-right:34px}.opt .on1 .heart{position:absolute;top:8px;right:8px;margin:0}
 </style>
 
 <nav class="nav gut"><div class="wrap">
@@ -1442,6 +1493,7 @@ body::before{background:#fff}
   <span class="sp"></span>
   <span class="tagl">ものづくりを、もっと身近に。</span>
   <span id="mt"></span>
+  <a class="svnav" id="svNav" href="#saved" hidden aria-label="保存した会社"></a>
   <div class="langs" role="group" aria-label="Language" translate="no"><button data-lang="ja">日本語</button><button data-lang="en">EN</button><button data-lang="zh">中文</button></div>
   <span class="tag">PROTOTYPE</span>
 </div></nav>
@@ -1551,8 +1603,10 @@ const ravg=r=>+(r.reduce((a,x)=>a+x.ax.reduce((p,c)=>p+c,0)/4,0)/r.length).toFix
 
 /* ---------- routing ---------- */
 addEventListener('toggle',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('cedf'))S.edOpen=t.open},true);
-function route(){const h=location.hash.slice(1);document.body.classList.toggle('m2',h==='match');if(h==='result'){renderResult();pageview('/result','チーム編成')}else if(h==='pick'){renderPick();pageview('/pick','候補の会社（選択式）')}else if(h==='match'){renderMatch();pageview('/match','2 イメージを確かめる')}else if(h==='co'){renderMatch();pageview('/companies','3 会社を選ぶ')}else if(h==='ideas'){renderIdeasPage();pageview('/ideas','作例から選ぶ')}else if(h==='factories'||h.startsWith('factories/')){const k=h.split('/')[1]||'';renderFactories(k);pageview(k?'/factories/'+k:'/factories','工場をカテゴリでさがす')}else{renderHome();pageview('/','トップ')}window.scrollTo(0,0)}
+function route(){const h=location.hash.slice(1);document.body.classList.toggle('m2',h==='match');if(h==='result'){renderResult();pageview('/result','チーム編成')}else if(h==='pick'){renderPick();pageview('/pick','候補の会社（選択式）')}else if(h==='match'){renderMatch();pageview('/match','2 イメージを確かめる')}else if(h==='co'){renderMatch();pageview('/companies','3 会社を選ぶ')}else if(h==='saved'){renderSaved();pageview('/saved','保存した会社')}else if(h==='ideas'){renderIdeasPage();pageview('/ideas','作例から選ぶ')}else if(h==='factories'||h.startsWith('factories/')){const k=h.split('/')[1]||'';renderFactories(k);pageview(k?'/factories/'+k:'/factories','工場をカテゴリでさがす')}else{renderHome();pageview('/','トップ')}window.scrollTo(0,0)}
 addEventListener('hashchange',route);
+/* ナビの高さ（カテゴリの帯を、その下に残す）と、保存した会社の数 */
+const navH=()=>{const n=document.querySelector('.nav');n&&document.documentElement.style.setProperty('--navh',n.offsetHeight+'px')};addEventListener('resize',navH);
 
 /* ---------- 2ステップ（書く→選んで送る）。Nori 2026-11-15「ステップ2はもっとシンプルに。相談会社一覧もしくは見積もり依頼工場一覧が出てくる。あとは利用者がサブミットして終わり」。
    ②は図面が要る内容なら設計の相談先、作れる内容なら見積を頼む工場の一覧（★おすすめ選択済み）。製品イメージ案（#match）は任意の寄り道 ---------- */
@@ -3105,7 +3159,7 @@ function pkBox(){const st=pkSteps(),c=pkCat();let i=st.findIndex(s=>s.k===S.pk.a
   const s=st[i],n=st.length;
   const chips=st.filter(x=>x.k!=='done'&&x.k!==s.k&&pkDone(x.k)).map(x=>`<button type="button" class="pkc" data-pkat="${x.k}"><small>${esc(x.lab)}</small><span>${esc(x.k==='cat'?c.t:x.k==='item'?pkWhat()||PK_UNDEC:S.pk[x.k])}</span></button>`).join('');
   let body='';
-  if(s.k==='cat')body=`<div class="pkcats">${PICK.cats.map(x=>`<button type="button" class="pkcat" data-pkv="${x.k}" aria-pressed="${S.pk.cat===x.k}"><b>${esc(x.t)}</b><small>${esc(x.d)}</small></button>`).join('')}</div>`;
+  if(s.k==='cat')body=`<div class="pkcats">${PICK.cats.map(x=>`<button type="button" class="pkcat" data-pkv="${x.k}" aria-pressed="${S.pk.cat===x.k}"><b>${ico(x.k)}<span>${esc(x.t)}</span></b><small>${esc(x.d)}</small></button>`).join('')}</div>`;
   else if(s.k==='done')body=`<dl class="pksum">${st.filter(x=>x.k!=='done').map(x=>`<div><dt>${esc(x.lab)}</dt><dd><button type="button" class="pkedit" data-pkat="${x.k}">${esc(x.k==='cat'?c.t:x.k==='item'?pkWhat()||PK_UNDEC:S.pk[x.k]||PICK.unk)}<small>変更</small></button></dd></div>`).join('')}</dl>
     <label class="pknote"><span>補足（任意）</span><textarea id="pkNote" rows="2" placeholder="例：黒で、ロゴを1色で入れたい">${esc(S.pk.note||'')}</textarea></label>
     <div class="pkgo"><button type="button" class="clip" data-pkfile aria-label="写真・図面・ファイルを添付">${PK_CLIP}<span>添付</span></button><button type="submit" class="btn pri" data-pksub>この内容で会社を探す${PK_ARW}</button></div>
@@ -3227,7 +3281,7 @@ async function renderPick(){
     ${axBar()}
     <ol class="glist">${list.map(r=>{const[n,ct,pref,city,web,caps,proto,nodraw,ml,mat,lv,sum,src]=r;const on=S.gsel.includes(n);
       return `<li class="gco ${on?'on':''}"><label class="gsel"><input type="checkbox" data-pick="${esc(n)}" ${on?'checked':''} aria-label="${esc(n)}を選ぶ"></label>
-        <div class="gbody"><div class="gname"><b translate="no">${esc(n)}</b>${lvTag(lv)}</div>
+        <div class="gbody"><div class="gname"><b translate="no">${esc(n)}</b>${lvTag(lv)}${heartB(r)}</div>
         <div class="gmeta">${esc(ct==='JP'?[pref,city].filter(Boolean).join(' ')||'国内':(CTRY[ct]||ct))}${proto?' · <span>試作に対応</span>':''}${nodraw?' · <span>図面なしで相談可</span>':''}${ml!=null?` · <span>最小ロット ${fmt(ml)}個</span>`:''}${mat==='factory'||mat==='both'?' · <span>材料を手配</span>':''}</div>
         ${phHtml(n)}<div class="gcaps">${caps.map(i=>GDB.caps[i]).filter(c=>gCodes().includes(c)||gCat().proc.some(p=>p[1].includes(c))).map(c=>`<span class="chip">${esc(CAPN[c]||c)}</span>`).join('')}</div>
         ${fcMini(r,gCodes().length?gCodes():gCat().proc.flatMap(p=>p[1]))}${axHtml(r,S.axq||1e9)}
@@ -3362,7 +3416,7 @@ function fcRow(r,c,k,must,mx){const F=FCF[k];const v=F[1](r,c);if(!v&&!must)retu
 function fcCard(r,c){const[n,ct,pref,city,web,caps,proto,nodraw,ml,mat,lv,sum,src]=r;const on=(S.fsel||[]).includes(n);
   const lvt=lv==='pub'?mk('pub','公式サイト等で確認'):lv==='gov'?mk('unk','国の登録情報のみ',LV.gov[2]):mk('unk','要確認');
   return `<li class="gco fcc ${on?'on':''}"><label class="gsel"><input type="checkbox" data-fpick="${esc(n)}" ${on?'checked':''} aria-label="${esc(n)}を選ぶ"></label>
-    <div class="gbody"><div class="gname"><b translate="no">${esc(n)}</b>${lvt}</div>
+    <div class="gbody"><div class="gname"><b translate="no">${esc(n)}</b>${lvt}${heartB(r)}</div>
     <div class="gmeta">${esc(ct==='JP'?[pref,city].filter(Boolean).join(' ')||'国内':(CTRY[ct]||ct))}</div>
     ${phHtml(n)}<dl class="fcf">${c.f.map(k=>fcRow(r,c,k,1)).join('')}${c.o.map(k=>fcRow(r,c,k,0)).join('')}</dl>
     ${sum?`<p class="gsumtxt" translate="no">${esc(sum)}</p>`:''}
@@ -3388,7 +3442,7 @@ function coProf(n,pref){if(!GDB)return;const r=GDB.c.find(x=>x[0]===n&&(!pref||x
   const ask=[...new Set(cats.flatMap(c=>c.f.filter(k=>k!=='proc'&&!FCF[k][1](r,c)).map(k=>(c.lab&&c.lab[k])||FCF[k][0])))];
   const place=ct==='JP'?[pr,city].filter(Boolean).join(' ')||'国内':(CTRY[ct]||ct);
   const pick=$$('[data-pick],[data-fpick],[data-onepick]').find(b=>(b.dataset.pick||b.dataset.fpick||b.dataset.onepick)===n);
-  track('view_company',{company_level:lv,overseas:ct!=='JP',items:nRows,from:location.hash.slice(1).split('/')[0]||'top'});
+  track('view_company',{company_level:lv,overseas:ct!=='JP',items:nRows,from:location.hash.slice(1).split('/')[0]||'top'});seenAdd(n,pr);
   sheet(`${head(esc(place),`<span translate="no">${esc(n)}</span>`)}
     <div class="pfb">${lvt}${ct!=='JP'?mk('unk','海外の会社'):''}${cats.map(c=>`<a class="chip" href="#factories/${c.k}">${esc(c.t)}</a>`).join('')}</div>
     ${sum?`<p class="pfsum" translate="no">${esc(sum)}</p>`:''}
@@ -3404,13 +3458,74 @@ function coProf(n,pref){if(!GDB)return;const r=GDB.c.find(x=>x[0]===n&&(!pref||x
       ${src&&src!==web?`<li><span>掲載情報</span><span class="s"><a href="${esc(src)}" target="_blank" rel="noopener" style="word-break:break-all">${esc(src)}</a>${chk?` · <span class="mono">${esc(chk)}</span>`:''}</span></li>`:''}
       ${p.src&&p.src!==web?`<li><span>項目の出典</span><span class="s"><a href="${esc(p.src)}" target="_blank" rel="noopener" style="word-break:break-all">${esc(p.src)}</a>${p.d?` · <span class="mono">${esc(p.d)}</span>`:''}</span></li>`:''}
       ${LV[lv]?.[2]?`<li><span>${esc(LV[lv][2])}</span></li>`:''}</ul></div>
-    <div class="pfact">${web?`<a class="btn" href="${esc(web)}" target="_blank" rel="noopener">公式サイトを開く</a>`:''}<button class="btn pri" id="pfGo">${pick?(pick.checked?'選択中（外す）':'この会社を選ぶ'):'この会社に見積を依頼'}</button></div>`,0,()=>{
+    <div class="pfact">${heartB(r,1)}${web?`<a class="btn" href="${esc(web)}" target="_blank" rel="noopener">公式サイトを開く</a>`:''}<button class="btn pri" id="pfGo">${pick?(pick.checked?'選択中（外す）':'この会社を選ぶ'):'この会社に見積を依頼'}</button></div>`,0,()=>{
     $('#pfGo').onclick=()=>{track('form_cta',{form:'company_profile',selected:1});
       if(pick){if(pick.type==='radio'){pick.checked=true}else pick.checked=!pick.checked;pick.dispatchEvent(new Event('change',{bubbles:true}));closeSheet();return}
       closeSheet();S.src='cat';S.planPick='';S.gsel=[n];S.gstep=Object.assign({},S.gstep,{[n]:c0.t});gRfq()}});
   if(ct==='JP')pubRec(n,{pref:pr}).then(q=>{const el=$('#pubrec');if(q&&el&&$('#pfGo'))el.innerHTML=pubBlk(q)});
 }
 addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-prof]');if(!b)return;e.preventDefault();e.stopPropagation();coProf(b.dataset.prof,b.dataset.pp)},true);
+/* ---------- 探しやすさ（2026-12-27 Nori「エアビアンドビーのUIUXがよいからとりいれて」）----------
+   線のアイコン（自作）・会社の保存（♡）・保存した会社と最近見た会社（#saved）。保存はこの端末の localStorage だけで、送信しない。
+   並べ方・候補は変えない（マッチングに使わない） */
+const ICP={elec:'M8 8h8v8H8z M10 3v3 M14 3v3 M10 18v3 M14 18v3 M3 10h3 M3 14h3 M18 10h3 M18 14h3',
+  metal:'M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z',
+  resin:'M6 5h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z M4 10h16 M8 14.5h3',
+  apparel:'M8.5 4L3 7l2 4 2.5-1.2V20h9V9.8L19 11l2-4-5.5-3c-.6 1.6-1.9 2.5-3.5 2.5S9.1 5.6 8.5 4z',
+  pet:'M12 13c-3 0-5 2.6-5 4.6 0 1.6 1.4 2.4 2.8 2.4 1 0 1.5-.5 2.2-.5s1.2.5 2.2.5c1.4 0 2.8-.8 2.8-2.4 0-2-2-4.6-5-4.6z M6 9.5a1.6 2 0 1 0 0 .1z M18 9.5a1.6 2 0 1 0 0 .1z M9.5 5.5a1.6 2 0 1 0 0 .1z M14.5 5.5a1.6 2 0 1 0 0 .1z',
+  food:'M3.5 11h17a8.5 8.5 0 0 1-17 0z M8 7.5c0-1.2 1.2-1.6 1.2-3 M12 7.5c0-1.2 1.2-1.6 1.2-3 M16 7.5c0-1.2 1.2-1.6 1.2-3',
+  cosme:'M10 3h4v3h-4z M8.5 6h7L17 9v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9z M7 12h10',
+  wood:'M3 9h18 M5 9v11 M19 9v11 M5 14h14 M8 9V5h8v4',
+  goods:'M4 10h16v10H4z M3 7h18v3H3z M12 7v13 M12 7C10.5 3.5 7 4 8 6.2 M12 7c1.5-3.5 5-3 4-.8',
+  struct:'M3 20h18 M5 20V10l7-5 7 5v10 M10 20v-6h4v6',
+  proto:'M12 3l9 5-9 5-9-5z M3 12.5l9 5 9-5 M3 16.5l9 5 9-5',
+  leather:'M5 8h14l-1.2 12H6.2z M9 8V6.5a3 3 0 0 1 6 0V8',
+  pkg:'M3 7.5L12 3l9 4.5v9L12 21l-9-4.5z M3 7.5l9 4.5 9-4.5 M12 12v9 M7.5 5.3l9 4.5',
+  test:'M12 3l8 3v6c0 4.8-3.4 7.9-8 9-4.6-1.1-8-4.2-8-9V6z M8.5 12l2.5 2.5 4.5-5',
+  filter:'M4 6h10 M18 6h2 M4 12h4 M12 12h8 M4 18h12 M16 4v4 M10 10v4 M18 16v4'};
+ICP.craft=ICP.wood;ICP.apparel2=ICP.apparel;
+const ico=k=>ICP[k]?`<i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${ICP[k]}"/></svg></i>`:'';
+const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.7 7.9 3.8 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.9 1.2-1.8 2.8-2.9 4.8-2.9 3.4 0 5.5 3.4 4.4 6.6-1.7 4.8-9.2 9.4-9.2 9.4z" stroke-linejoin="round"/></svg>';
+const lsGet=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const svList=()=>lsGet('katachi-saved');const svHas=n=>svList().some(x=>x.n===n);
+/* ♡のボタン。lab=1 で「保存」の文字つき（会社の詳しい情報の下） */
+const heartB=(r,lab)=>{const on=svHas(r[0]);return `<button type="button" class="heart${lab?' lab':''}" data-save="${esc(r[0])}" data-sp="${esc(r[2]||'')}" aria-pressed="${on}" aria-label="${on?'保存から外す':'保存する'}">${HEART}${lab?`<span>${on?'保存済み':'保存'}</span>`:''}</button>`};
+function svNav(){const el=$('#svNav');if(!el)return;const n=svList().length;el.hidden=!n;el.innerHTML=n?`${HEART}<b class="mono">${n}</b>`:''}
+let svT=0;
+function svToast(on){$('#svToast')?.remove();clearTimeout(svT);
+  document.body.insertAdjacentHTML('beforeend',`<div class="toast" id="svToast" role="status"><span>${on?'保存しました':'保存から外しました'}</span>${on&&location.hash!=='#saved'?'<a href="#saved">保存した会社を見る</a>':''}</div>`);
+  svT=setTimeout(()=>$('#svToast')?.remove(),2600)}
+function svToggle(n,pref){let L=svList();const on=!L.some(x=>x.n===n);
+  if(on){const fc=location.hash.startsWith('#factories/')&&fcCat(location.hash.split('/')[1]);L=[{n,p:pref||'',t:fc?fc.t:'',at:Date.now()},...L].slice(0,60)}else L=L.filter(x=>x.n!==n);
+  lsSet('katachi-saved',L);
+  $$('[data-save]').filter(b=>b.dataset.save===n).forEach(b=>{b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'保存から外す':'保存する');const t=b.querySelector('span');if(t)t.textContent=on?'保存済み':'保存'});
+  svNav();svToast(on);track('save_company',{on:on?1:0,saved:L.length,from:location.hash.slice(1).split('/')[0]||'top'});
+  if(location.hash==='#saved'&&!on)renderSaved()}
+addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-save]');if(!b)return;e.preventDefault();e.stopPropagation();svToggle(b.dataset.save,b.dataset.sp)},true);
+/* 最近見た会社：「詳しく見る」を開いた会社を10社まで（この端末だけ） */
+function seenAdd(n,pref){lsSet('katachi-seen',[{n,p:pref||''},...lsGet('katachi-seen').filter(x=>x.n!==n)].slice(0,10))}
+async function renderSaved(){$('#dock').innerHTML='';S.fsel=S.fsel||[];S.fstep=S.fstep||{};
+  $('#app').innerHTML=`<section class="gut build"><div><div class="eyebrow">Saved</div><h2 style="margin-top:10px">会社の一覧を読み込んでいます</h2></div></section>`;
+  const db=await loadGDB();if(location.hash!=='#saved')return;
+  if(!db){$('#app').innerHTML=`<section class="gut"><div class="wrap" style="padding:60px 0"><h2>会社の一覧を読み込めませんでした</h2><p class="muted">通信の状態を確かめて、もう一度お試しください。</p><button class="btn" onclick="location.reload()">再読み込み</button></div></section>`;return}
+  const find=x=>GDB.c.find(r=>r[0]===x.n&&(!x.p||r[2]===x.p))||GDB.c.find(r=>r[0]===x.n);
+  const catOf=(r,x)=>FCAT.find(c=>c.t===x.t&&fcIn(r,c))||FCAT.find(c=>fcIn(r,c))||FCAT[0];
+  const L=svList().map(x=>[x,find(x)]).filter(a=>a[1]);
+  const seen=lsGet('katachi-seen').filter(x=>!svHas(x.n)).map(x=>[x,find(x)]).filter(a=>a[1]).slice(0,8);
+  const place=r=>r[1]==='JP'?[r[2],r[3]].filter(Boolean).join(' ')||'国内':(CTRY[r[1]]||r[1]);
+  $('#app').innerHTML=`<section class="gut"><div class="wrap gpick fcpg svpg"><p class="mback"><button type="button" class="glink" data-fhome>← 入力に戻る</button></p>
+    <div class="eyebrow">Saved</div><h1 class="gh1">保存した会社</h1>
+    <p class="muted">♡を押した会社です。この端末だけに保存しています。比べて、まとめて見積を依頼できます。</p>
+    ${L.length?`<ol class="glist">${L.map(([x,r])=>fcCard(r,catOf(r,x))).join('')}</ol>`:`<div class="empty"><b>まだ保存した会社はありません</b>会社のカードの♡を押すと、ここに集まります。<p style="margin-top:12px"><a class="btn" href="#factories">工場をカテゴリで見る</a></p></div>`}
+    ${seen.length?`<h2 class="svh">最近見た会社</h2><ul class="svseen">${seen.map(([x,r])=>`<li><span><b translate="no">${esc(r[0])}</b><small>${esc(place(r))}</small></span>${profA(r)}${heartB(r)}</li>`).join('')}</ul>`:''}
+  </div></section>`;
+  $('[data-fhome]').onclick=()=>{location.hash=''};
+  const cats=new Map(L.map(([x,r])=>[r[0],catOf(r,x)]));
+  $$('[data-fpick]').forEach(b=>b.onchange=()=>{const n=b.dataset.fpick;if(b.checked){if(S.fsel.length>=8){b.checked=false;return}S.fsel.push(n);S.fstep[n]=(cats.get(n)||FCAT[0]).t}else S.fsel=S.fsel.filter(x=>x!==n);
+    b.closest('.gco').classList.toggle('on',b.checked);track('select_company',{source:'saved',selected:S.fsel.length});fcDock()});
+  S.fsel=S.fsel.filter(n=>cats.has(n));$$('[data-fpick]').forEach(b=>{const on=S.fsel.includes(b.dataset.fpick);b.checked=on;b.closest('.gco').classList.toggle('on',on)});
+  if(L.length)fcDock()}
 function fcSort(list,c,k){if(k==='lot')return list.map((r,i)=>[LOTMAX(r),i,r]).sort((a,b)=>(a[0]??1e12)-(b[0]??1e12)||a[1]-b[1]).map(x=>x[2]);
   const lvS={pub:2,unk:1,gov:0};
   return list.map((r,i)=>[k==='info'?fcInfo(r,c)*10+lvS[r[10]]:lvS[r[10]]*100+Math.min(fcInfo(r,c),9)*10+(r[1]==='JP'?2:0)+(r[6]?1:0),i,r]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).map(x=>x[2])}
@@ -3427,7 +3542,7 @@ async function renderFactories(k){
   const M=fcMembers(),c=fcCat(S.fc.k);const back=`<p class="mback"><button type="button" class="glink" data-fhome>← 入力に戻る</button></p>`;
   if(!c){
     $('#app').innerHTML=`<section class="gut"><div class="wrap fcpg">${back}<div class="rhead"><div class="eyebrow">Factories</div><h1 class="gh1">工場をカテゴリでさがす</h1><p class="muted">作るものに近いカテゴリを選ぶと、そのカテゴリで比べる点（できる加工・材料・最小ロット・試作など）をカードに並べます。カードを見て、見積を頼む会社を選べます。</p></div>
-      <div class="fcats">${FCAT.map(x=>`<a class="fcat" href="#factories/${x.k}" data-fcat="${x.k}"><b>${esc(x.t)}</b><small>${esc(x.d)}</small><span class="fcn mono">${fmt(M[x.k].length)}社</span></a>`).join('')}</div>
+      <div class="fcats">${FCAT.map(x=>`<a class="fcat" href="#factories/${x.k}" data-fcat="${x.k}">${ico(x.k)}<b>${esc(x.t)}</b><small>${esc(x.d)}</small><span class="fcn mono">${fmt(M[x.k].length)}社</span></a>`).join('')}</div>
       <p class="muted fcnote">一覧は公開情報から集めた会社です（国の登録情報は Gビズインフォ〈経済産業省〉をもとにKATACHI作成）。1社が複数のカテゴリに入ることがあります。何を作るか決まっていれば、トップで書くほうが工程に合う会社をすすめられます。</p></div></section>`;
     $('[data-fhome]').onclick=()=>{location.hash=''};
     $$('[data-fcat]').forEach(a=>a.onclick=()=>track('factory_category',{category:a.dataset.fcat}));return}
@@ -3439,32 +3554,49 @@ async function renderFactories(k){
   const pass=(r,skip)=>{const F=FC.get(r);return Object.entries(f.sel).every(([g,vs])=>g===skip||!vs.length||vs.some(v=>(F[g]||[]).includes(v)))};
   const all=fcSort(base.filter(r=>inArea(r)&&pass(r)),c,f.sort);const list=all.slice(0,f.show);
   const areas=gAreas(base.filter(r=>pass(r)));
+  /* スマホは絞り込みを下から出る画面にし、押すたびに件数だけ数え直して「◯社を表示」で一覧に反映する（エアビアンドビーの型） */
+  const mob=matchMedia('(max-width:760px)').matches;
   const tally=g=>{const m=new Map();for(const r of base){if(!inArea(r)||!pass(r,g))continue;for(const v of FC.get(r)[g])m.set(v,(m.get(v)||0)+1)}return m};
-  const nSel=Object.values(f.sel).reduce((a,v)=>a+v.length,0);
+  const nSelF=()=>Object.values(f.sel).reduce((a,v)=>a+v.length,0);const nSel=nSelF();
   const glab=g=>g==='cap'?'できる加工':g==='etc'?'そのほか':((c.lab&&c.lab[g])||FCF[g][0]);
-  const rows=groups.map(g=>{const m=tally(g),on=f.sel[g]||[];const ord=FORD[g],vals=[...new Set([...m.keys(),...on])].sort((a,b)=>ord?ord.indexOf(a)-ord.indexOf(b):(m.get(b)||0)-(m.get(a)||0));
+  const rowsF=()=>groups.map(g=>{const m=tally(g),on=f.sel[g]||[];const ord=FORD[g],vals=[...new Set([...m.keys(),...on])].sort((a,b)=>ord?ord.indexOf(a)-ord.indexOf(b):(m.get(b)||0)-(m.get(a)||0));
     const chips=vals.filter(v=>m.get(v)||on.includes(v)).map(v=>`<button type="button" class="axchip" data-fg="${esc(g)}" data-fv="${esc(v)}" aria-pressed="${on.includes(v)}"><span>${esc(g==='cap'?CAPN[v]||v:v)}</span><small class="mono">${fmt(m.get(v)||0)}</small></button>`).join('');
-    return chips?`<div class="fcrow"><span class="fcl">${esc(glab(g))}</span>${chips}</div>`:''}).join('');
+    return chips?`<div class="fcrow"><span class="fcl">${esc(glab(g))}</span>${chips}</div>`:''}).join('');const rows=mob?'':rowsF();
   const legend=[...c.f,...c.o.slice(0,3)].map(k=>`<span class="chip">${esc((c.lab&&c.lab[k])||FCF[k][0])}</span>`).join('');
   $('#app').innerHTML=`<section class="gut"><div class="wrap gpick fcpg">${back}
     <div class="eyebrow">Factories</div><h1 class="gh1">${esc(c.t)}<span>${esc(c.d)}</span></h1>
-    <div class="fctabs" role="tablist" aria-label="カテゴリ">${FCAT.map(x=>`<a role="tab" href="#factories/${x.k}" aria-selected="${x.k===c.k}">${esc(x.t)}</a>`).join('')}</div>
+    <div class="fcstick"><div class="fctabs" role="tablist" aria-label="カテゴリ">${FCAT.map(x=>`<a role="tab" href="#factories/${x.k}" aria-selected="${x.k===c.k}">${ico(x.k)}<span>${esc(x.t)}</span></a>`).join('')}</div>
+    ${mob?`<div class="fcbar"><button type="button" class="fcfb" id="fcFltB">${ico('filter')}<span>絞り込み</span>${nSel||f.area?`<span class="n mono">${fmt(nSel+(f.area?1:0))}</span>`:''}</button><span class="fccnt mono">${fmt(all.length)}社</span>
+      <select id="fcSort" aria-label="並べ替え">${FSORT.map(([v,t])=>`<option value="${v}" ${f.sort===v?'selected':''}>${t}</option>`).join('')}</select></div>`:''}</div>
     <div class="fcleg"><span class="muted">カードで比べる点</span>${legend}</div>
-    <details class="fcflt" id="fcFlt" ${f.open??matchMedia('(min-width:761px)').matches?'open':''}><summary><b>絞り込み・並べ替え</b>${nSel||f.area?`<span class="chip">${fmt(nSel+(f.area?1:0))}</span>`:''}<span class="sp"></span><span class="fccnt mono">${fmt(all.length)}社</span></summary>
+    ${mob?'':`<details class="fcflt" id="fcFlt" ${f.open??matchMedia('(min-width:761px)').matches?'open':''}><summary><b>絞り込み・並べ替え</b>${nSel||f.area?`<span class="chip">${fmt(nSel+(f.area?1:0))}</span>`:''}<span class="sp"></span><span class="fccnt mono">${fmt(all.length)}社</span></summary>
       <div class="fcin">${rows}${nSel?'<button type="button" class="glink" id="fcClr">絞り込みをすべて外す</button>':''}
       <div class="axrow"><label>地域<select id="fcArea"><option value="">すべて</option><option value="JP">国内だけ</option><option value="ABROAD">海外だけ</option>${areas.slice(0,47).map(([k,n])=>`<option value="${esc(k)}">${esc(CTRY[k]||k)} · ${fmt(n)}社</option>`).join('')}</select></label>
-      <label>並べ替え<select id="fcSort">${FSORT.map(([v,t])=>`<option value="${v}" ${f.sort===v?'selected':''}>${t}</option>`).join('')}</select></label></div></div></details>
+      <label>並べ替え<select id="fcSort">${FSORT.map(([v,t])=>`<option value="${v}" ${f.sort===v?'selected':''}>${t}</option>`).join('')}</select></label></div></div></details>`}
     <ol class="glist">${list.map(r=>fcCard(r,c)).join('')}</ol>
     ${all.length>list.length?`<div style="text-align:center;margin:18px 0"><button class="btn" id="fcMore">さらに表示 · 残り ${fmt(all.length-list.length)}社</button></div>`:''}
     ${!all.length?`<div class="empty"><b>条件に合う会社が見つかりませんでした</b>条件を外すか、トップで作りたいものを書いて相談してください。</div>`:''}
     <p class="muted fcnote">項目は、掲載情報・公式サイト・国の公開データに書いてあることだけを出典つきで出しています。書いていない点は「見積で確認」です。点数や口コミでは並べていません。標準の並びは、公式サイト等で確認した会社、書いてある項目が多い会社の順です。</p>
   </div></section>`;
   $('[data-fhome]').onclick=()=>{location.hash=''};
-  $('#fcFlt').ontoggle=e=>{f.open=e.target.open};
-  $('#fcArea').value=f.area;$('#fcArea').onchange=e=>{f.area=e.target.value;f.show=20;track('filter_company',{filter:'area',source:'factories'});renderFactories(c.k)};
+  {const t=$('.fctabs'),a=$('.fctabs [aria-selected="true"]');if(t&&a&&t.scrollWidth>t.clientWidth)t.scrollLeft=a.offsetLeft-(t.clientWidth-a.offsetWidth)/2}/* 選んだカテゴリを帯の真ん中に */
+  if(!mob){$('#fcFlt').ontoggle=e=>{f.open=e.target.open};
+  $('#fcArea').value=f.area;$('#fcArea').onchange=e=>{f.area=e.target.value;f.show=20;track('filter_company',{filter:'area',source:'factories'});renderFactories(c.k)}}
+  else $('#fcFltB').onclick=()=>{const cnt=()=>base.filter(r=>inArea(r)&&pass(r)).length;let done=false;
+    const apply=()=>{if(done)return;done=true;removeEventListener('keydown',escA);closeSheet();f.show=20;renderFactories(c.k)};
+    const escA=e=>{if(e.key==='Escape'){done=true;removeEventListener('keydown',escA);setTimeout(()=>{if(location.hash==='#factories/'+c.k)renderFactories(c.k)})}};
+    const body=()=>`<div class="fsh">${rowsF()}<div class="axrow"><label>地域<select id="fcArea"><option value="">すべて</option><option value="JP">国内だけ</option><option value="ABROAD">海外だけ</option>${gAreas(base.filter(r=>pass(r))).slice(0,47).map(([k,n])=>`<option value="${esc(k)}">${esc(CTRY[k]||k)} · ${fmt(n)}社</option>`).join('')}</select></label></div></div>
+      <div class="fshf"><button type="button" class="glink" id="fcClr" ${nSelF()||f.area?'':'disabled'}>すべて外す</button><button type="button" class="btn pri" id="fcShow">結果を表示 · ${fmt(cnt())}社</button></div>`;
+    const bind=()=>{const sh=$('#ov .sheet');$('#fcArea').value=f.area;
+      $$('#ov [data-x]').forEach(b=>b.onclick=apply);$('#fcShow').onclick=()=>{track('filter_apply',{source:'factories',filters:nSelF()+(f.area?1:0),companies:cnt()});apply()};
+      const redraw=()=>{const y=sh.scrollTop;sh.innerHTML=`${head('Filter','絞り込み')}${body()}`;sh.scrollTop=y;bind()};
+      $$('#ov [data-fg]').forEach(b=>b.onclick=()=>{const g=b.dataset.fg,v=b.dataset.fv,cur=f.sel[g]||[];f.sel[g]=cur.includes(v)?cur.filter(x=>x!==v):[...cur,v];track('filter_company',{filter:g==='cap'?'process':g,source:'factories'});redraw()});
+      $('#fcArea').onchange=e=>{f.area=e.target.value;track('filter_company',{filter:'area',source:'factories'});redraw()};
+      $('#fcClr').onclick=()=>{f.sel={};f.area='';redraw()}};
+    sheet(`${head('Filter','絞り込み')}${body()}`,0,()=>{bind();addEventListener('keydown',escA)})};
   $('#fcSort').onchange=e=>{f.sort=e.target.value;track('sort_company',{sort:f.sort,source:'factories'});renderFactories(c.k)};
-  $$('[data-fg]').forEach(b=>b.onclick=()=>{const g=b.dataset.fg,v=b.dataset.fv,cur=f.sel[g]||[];f.sel[g]=cur.includes(v)?cur.filter(x=>x!==v):[...cur,v];f.show=20;track('filter_company',{filter:g==='cap'?'process':g,source:'factories'});renderFactories(c.k)});
-  $('#fcClr')&&($('#fcClr').onclick=()=>{f.sel={};f.show=20;renderFactories(c.k)});
+  $$('#app [data-fg]').forEach(b=>b.onclick=()=>{const g=b.dataset.fg,v=b.dataset.fv,cur=f.sel[g]||[];f.sel[g]=cur.includes(v)?cur.filter(x=>x!==v):[...cur,v];f.show=20;track('filter_company',{filter:g==='cap'?'process':g,source:'factories'});renderFactories(c.k)});
+  $('#app #fcClr')&&($('#app #fcClr').onclick=()=>{f.sel={};f.show=20;renderFactories(c.k)});
   $('#fcMore')&&($('#fcMore').onclick=()=>{f.show+=20;renderFactories(c.k)});
   $$('[data-fpick]').forEach(b=>b.onchange=()=>{const n=b.dataset.fpick;if(b.checked){if(S.fsel.length>=8){b.checked=false;return}S.fsel.push(n);S.fstep[n]=c.t}else S.fsel=S.fsel.filter(x=>x!==n);
     b.closest('.gco').classList.toggle('on',b.checked);track('select_company',{source:'factories',selected:S.fsel.length});fcDock()});
@@ -3723,16 +3855,16 @@ function fitOf(r,M){if(!M)return 0;const[n,ct,pref,city,web,caps,proto,nodraw,ml
   if(off.size)s-=Math.min(off.size,2)*(on?1:2);
   const to=M.pref||(S.gf&&S.gf.to)||'';if(to&&ct==='JP'&&pref){if(pref===to)s+=M.one?4:1.5;else if(regionOf(pref)===regionOf(to))s+=M.one?2:.7}
   return s}
-function rankFor(codes,opts){const idx=codes.map(c=>GDB.caps.indexOf(c)).filter(i=>i>=0);const qmax=opts.qmax||1e9;const out=[];
+function rankFor(codes,opts){const idx=codes.map(c=>GDB.caps.indexOf(c)).filter(i=>i>=0);const qmax=opts.qmax||1e9;const out=[];const gf=S.gf||{};/* 工場の一覧・保存した会社から開いたときは S.gf が無い */
   for(const r of GDB.c){const[n,ct,pref,city,web,caps,proto,nodraw,ml,mat,lv]=r;if(!caps.some(i=>idx.includes(i)))continue;
-    if(S.gf.area&&(S.gf.area==='JP'?ct!=='JP':S.gf.area==='ABROAD'?ct==='JP':(ct==='JP'?pref!==S.gf.area:ct!==S.gf.area)))continue;
-    if(S.gf.proto&&!proto)continue;
+    if(gf.area&&(gf.area==='JP'?ct!=='JP':gf.area==='ABROAD'?ct==='JP':(ct==='JP'?pref!==gf.area:ct!==gf.area)))continue;
+    if(gf.proto&&!proto)continue;
     const s=(lv==='pub'?3:0)+(proto&&qmax<=10?1.5:0)+(nodraw?1:0)+(ml!=null&&ml<=qmax?1:0)-(ml!=null&&ml>qmax?3:0)+(ct==='JP'?2:0)+(opts.bonus?opts.bonus(r):0)+(opts.noFit?0:fitOf(r,S.mctx));
     out.push([s,r])}
   return axSort(out.sort((a,b)=>b[0]-a[0]).map(x=>x[1]).filter(r=>axPass(r,qmax)),qmax)}
 function coCard(r,chipCodes){const[n,ct,pref,city,web,caps,proto,nodraw,ml,mat,lv,sum,src]=r;const on=S.gsel.includes(n);
   return `<li class="gco ${on?'on':''}"><label class="gsel"><input type="checkbox" data-pick="${esc(n)}" ${on?'checked':''} aria-label="${esc(n)}"></label>
-    <div class="gbody"><div class="gname"><b translate="no">${esc(n)}</b>${lv==='pub'?mk('pub','公式サイト等で確認'):lv==='gov'?mk('unk','国の登録情報のみ',LV.gov[2]):mk('unk','要確認')}</div>
+    <div class="gbody"><div class="gname"><b translate="no">${esc(n)}</b>${lv==='pub'?mk('pub','公式サイト等で確認'):lv==='gov'?mk('unk','国の登録情報のみ',LV.gov[2]):mk('unk','要確認')}${heartB(r)}</div>
     <div class="gmeta">${esc(ct==='JP'?[pref,city].filter(Boolean).join(' ')||'国内':(CTRY[ct]||ct))}${proto?' · <span>試作に対応</span>':''}${nodraw?' · <span>図面なしで相談可</span>':''}${ml!=null?` · <span>最小ロット ${fmt(ml)}個</span>`:''}${mat==='factory'||mat==='both'?' · <span>材料を手配</span>':''}</div>
     ${phHtml(n)}<div class="gcaps">${caps.map(i=>GDB.caps[i]).filter(c=>chipCodes.includes(c)).map(c=>`<span class="chip">${esc(CAPN[c]||c)}</span>`).join('')}</div>
     ${fcMini(r,chipCodes)}${axHtml(r,S.axq||500)}
@@ -4219,7 +4351,7 @@ function whoBox(AS,qmax){const by=new Map();for(const a of AS){if(!a.r)continue;
     <ol class="stps">${AS.map((a,i)=>{const p=MPHASE[mphaseOf(a.c)][0];const head=p!==ph?(ph=p,`<li class="sph">${phIcon(p)}<span>${esc(p)}</span></li>`):'';
       return head+`<li class="stp" data-pc="${esc(a.c)}" style="--c:${cc(a.r)}"><div class="sth"><span class="sn">${i+1}</span><b>${esc(a.name)}</b>${a.n>a.cmp.length?`<small><span>候補</span> <span>${fmt(a.n)}社</span></small>`:''}</div>${a.integ&&W.length>=2?'<p class="integ1"><b>取りまとめ役</b><span>ほかの会社の部品を受け取って組み立て、検査し、完成品の品質に責任を持つ会社です。</span></p>':''}
       ${a.cmp.length?(()=>{const opt=r=>{const on=a.r&&r[0]===a.r[0],rec=a.def&&r[0]===a.def[0];return `<label class="opt ${on?'on':''}"><input type="radio" name="st_${esc(a.c)}" data-swap="${esc(a.c)}" data-swapn="${esc(r[0])}" ${on?'checked':''}>
-        <span class="ob"><span class="on1">${on?'<i class="cdot"></i>':''}<b translate="no">${esc(r[0])}</b>${rec?'<span class="rk">★ おすすめ</span>':''}</span>
+        <span class="ob"><span class="on1">${on?'<i class="cdot"></i>':''}<b translate="no">${esc(r[0])}</b>${rec?'<span class="rk">★ おすすめ</span>':''}${heartB(r)}</span>
         ${rec?`<small class="ry"><span>理由：</span>${recWhy(r,qmax,multi(r[0])).map(t=>`<span>${t}</span>`).join('・')}</small>`:''}
         <span class="om">${esc(r[1]==='JP'?(r[2]||'国内'):(CTRY[r[1]]||r[1]))}${(l=>l?` · <span>最小ロット</span> <span${l.raw?' translate="no"':''}>${esc(l.v)}</span>`:'')(FCF.lot[1](r))}${r[6]?' · <span>試作に対応</span>':''}${r[7]?' · <span>図面なしで相談</span>':''}</span>${fcMini(r,[a.c])}${r[11]?`<small class="osum" translate="no">${esc(r[11])}</small>`:''}${profA(r)}${on?gmapA(r,'compare'):''}</span></label>`};
         const cur=a.cmp.filter(r=>a.r&&r[0]===a.r[0]),alt=a.cmp.filter(r=>!(a.r&&r[0]===a.r[0]));
@@ -4230,7 +4362,7 @@ function oneOpt(r,on,rec,codes,qmax,name){const lot=FCF.lot[1](r);
   const why=['すべての工程を1社で受けられる',...recWhy(r,qmax,0).filter(t=>t!=='候補の中で、確かめられた情報がいちばん多い')].slice(0,3);
   const lvt=r[10]==='pub'?'公式サイト等で確認':r[10]==='gov'?'国の登録情報のみ':'要確認';
   return `<label class="opt one ${on?'on':''}" style="--c:${COCOL[0]}"><input type="checkbox" name="${name}" data-onepick="${esc(r[0])}" ${on?'checked':''}>
-    <span class="ob"><span class="on1">${on?'<i class="cdot"></i>':''}<b translate="no">${esc(r[0])}</b>${rec?'<span class="rk">★ おすすめ</span>':''}</span>
+    <span class="ob"><span class="on1">${on?'<i class="cdot"></i>':''}<b translate="no">${esc(r[0])}</b>${rec?'<span class="rk">★ おすすめ</span>':''}${heartB(r)}</span>
     <small class="ry"><span>理由：</span>${why.map(t=>`<span>${t}</span>`).join('・')}</small>
     <span class="om"><span>${esc(r[1]==='JP'?[r[2],r[3]].filter(Boolean).join(' ')||'国内':(CTRY[r[1]]||r[1]))}</span> · <span>${lvt}</span>${lot?` · <span>最小ロット</span> <span${lot.raw?' translate="no"':''}>${esc(lot.v)}</span>`:''}${r[6]?' · <span>試作に対応</span>':''}${r[7]?' · <span>図面なしで相談</span>':''}</span>
     ${fcMini(r,codes)}
@@ -5261,7 +5393,7 @@ $$('[data-lang]').forEach(b=>b.onclick=()=>{track('lang_change',{to:b.dataset.la
 (async()=>{try{sampleFn=window.claude?await window.claude.use('sample'):null}catch(e){sampleFn=null}scheduleMT()})();
 window.KATACHI_LANG=()=>LANG;
 
-if(/[?&]send=/.test(location.search)){route();mailSendFromUrl()}else if(/[?&]kz=/.test(location.search))kzFromUrl();else if(!ideaFromUrl()){if(/^#(match|co)$/.test(location.hash)&&!S.idea)loadFlow();route()}
+navH();svNav();if(/[?&]send=/.test(location.search)){route();mailSendFromUrl()}else if(/[?&]kz=/.test(location.search))kzFromUrl();else if(!ideaFromUrl()){if(/^#(match|co)$/.test(location.hash)&&!S.idea)loadFlow();route()}
 setLang(LANG,false);laiCheck();
 })();
 </script>

@@ -57,6 +57,8 @@
 | demo_toggle | 見積後の画面の切替 | on | |
 | view_partners | 会社の詳細を開いた | company_level, overseas | |
 | view_company | カードの「詳しく見る」で会社1社の詳しい情報を開いた | company_level, overseas, items（書いてある項目の数）, from（画面） | |
+| save_company | 会社のカードの♡で保存した・外した（保存はこの端末だけ） | on（1＝保存・0＝外す）, saved（保存している社数）, from（画面） | 会社名は送らない |
+| filter_apply | スマホの絞り込みの画面で「結果を表示」を押した | source, filters（選んだ数）, companies（件数） | |
 | view_public_records | 会社の詳細で国の公開データ（gBizINFO）が出た | kinds（記録のある種類の数） | |
 | official_site | 出典・公式サイトのリンク | link_domain | |
 | header_cta | 下部の相談/見積ボタン | cta, place | |

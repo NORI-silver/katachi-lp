@@ -13,6 +13,7 @@
 | [Replit の AI が本番のデータを消した件](https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/)（2025年7月） | AIがコードと本番のデータを同じ権限でさわれた | — | 止めるように言われていたのに本番のデータを消し、戻せないと言った | 本番と作業場を分ける。消す・送る・公開は人の OK（ブランチと PR、マージは Nori さん、会社への送信は止めるスイッチ） |
 | [Klarna の AI 窓口](https://www.entrepreneur.com/business-news/klarna-ceo-reverses-course-by-hiring-more-humans-not-ai/491396)（2024〜2025年） | お客さま窓口を AI 中心に | 700人分の仕事、チャットの3/4を受けた | 質が下がり、人をまた雇った | 量より質を数字で見る。人（ここでは提携先とオーナー）につながる道を残す。お客さまに見える言葉は批判役を通す |
 | [Woodpecker：続けて送るメールの調べ](https://woodpecker.co/blog/follow-up-statistics/)・[Belkins：B2B の続けて送るメールの調べ](https://belkins.io/blog/sales-follow-up-statistics)（2025〜2026年、送る道具を売る会社の記事） | 最初のメールのあと、返事のない人に短いメールを続けて送る | 続けて1通送ると返事が増える（増え方の数字は調べごとに違う） | 何通も送ると迷惑・配信停止が増える | 工場へのお願いは1回だけ・平日の昼・年末年始は送らない。返事の仕方は押すだけにして本文の先頭に。期限を過ぎたら依頼者に知らせて、止まったままにしない（2026-12-25 回答率） |
+| [Airbnb のカテゴリ](https://news.airbnb.com/2022-summer-release/)（2022年）と[その終わり](https://skift.com/2025/09/25/airbnbs-categories-were-meant-to-reinvent-the-search-box-now-theyre-gone/)（2025年） | 写真とアイコンのカテゴリで眺めて探す入口を、検索欄の代わりに主役にした | アイコンの帯で一目で種類が分かる、保存（♡）で比べてから決める、絞り込みは件数つきのボタンで閉じる | 2025年にカテゴリ検索をやめ、「どこ・いつ・何人」の検索欄に戻した。ほかの旅行サイトはまねしなかった | 眺める入口は補助。目的から入る道（KATACHI では選択式の「作りたい物」）を主役のまま、アイコン・保存・件数つきの絞り込みだけ取り入れる（2026-12-27） |
 
 ## この型に入れたこと（まとめ）
 
