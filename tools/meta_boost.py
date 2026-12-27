@@ -19,10 +19,23 @@ META = {
     "cosmetics-oem-license": (
         "化粧品OEMの許可と表示｜製造販売元・発売元の違いと委託先の変更",
         "化粧品をOEMで売るときに要る許可を、製造販売業・製造業・発売元の違いからやさしく解説。容器に書くこと、委託先や担当者が替わるときに確かめること、販路ごとの注意、言える効能の範囲までまとめました。"),
-    # タレ/ソース/餃子/ジャム oem 小ロット（計60回、クリック0）
+    # 2026-12-27：題にタレ・ソース・餃子・ジャムを入れたら、その語でこの総合記事が20〜40位に出て、
+    # くわしい調味料・冷凍食品・お菓子の記事と取り合いになった。総合記事は入口に戻し、品目の語は各記事へ。
     "food-oem-small-lot": (
-        "食品OEMを小ロットで｜タレ・ソース・餃子・ジャムの頼み方",
-        "タレ・ソース・ジャム・餃子などの食品を小ロットのOEMで作りたい個人・お店向けに、最小ロットを左右するもの（仕込み量・容器・保存方法・許可）、少なく始める工夫、進め方と表示、見積で確かめることをまとめました。"),
+        "食品OEMを小ロットで頼む方法｜最小ロット・許可・進め方",
+        "食品を小ロットのOEMで作りたい個人・お店向けの入口の記事。最小ロットを左右するもの（仕込み量・容器・保存方法・許可）、少なく始める工夫、進め方と表示に加え、調味料・お菓子・冷凍食品・レトルトなど品目ごとの記事へ案内します。"),
+    # 2026-12-27：タレ・ソース・ドレッシング・ふりかけ oem（計40回ほど、15〜20位）の受け皿を題でもはっきりさせる
+    "seasoning-oem": (
+        "調味料OEMを小ロットで｜タレ・ソース・ドレッシング・ジャム",
+        "タレ・ソース・ドレッシング・ジャム・ふりかけ・スパイスを小ロットのOEMで作りたいお店・個人向けに、公開されている最小ロットの例、常温で売るためのpHと殺菌、瓶・ボトル・パウチの選び方、表示で書くこと、よくある失敗をまとめました。"),
+    # 2026-12-27：餃子 oem 小ロット 11回が総合の食品記事（36位）に出ていた
+    "frozen-food-oem": (
+        "冷凍食品・餃子のOEMを小ロットで｜許可・保存温度・表示",
+        "餃子・惣菜などの冷凍食品をOEMで小ロットから作りたい個人・お店向けに、工場に要る許可の範囲、−15℃の保存基準、冷凍食品ならではの表示、少ない数で始める方法、見積で確かめることをまとめました。"),
+    # 2026-12-27：フェイスパック oem 10・フェイスパック 製造 9（題に「フェイスパック」が無かった）
+    "face-mask-oem": (
+        "フェイスマスク・フェイスパックのOEMを小ロットで｜作り方",
+        "フェイスマスク（シートマスク・フェイスパック）をOEMで小ロットから作りたいサロン・個人向けに、シート・美容液・個包装の決め方、化粧品で言える効果の範囲、個包装と箱で決まる最小ロット、よくある失敗と見積で確かめることをまとめました。"),
     # お菓子 oem 小ロット 22・焼き菓子 oem 4・クッキー odm（53位）
     "sweets-oem-small-lot": (
         "お菓子OEMを小ロットで頼む｜焼き菓子・クッキーの条件と許可",
@@ -183,6 +196,68 @@ LINKS = (("goods-small-lot", "zakka-oem"), ("store-original-goods", "zakka-oem")
          ("pet-goods-oem", "dog-clothes-oem"), ("apparel-oem-small-lot", "underwear-oem"), ("swimwear-oem-small-lot", "underwear-oem"))
 
 
+UPDATED9 = "2026-12-27"
+
+# 2026-12-27：総合の食品記事が品目の語（タレ・ソース・お菓子・餃子）で20〜40位に出て、くわしい記事と取り合っていた。
+# 総合記事の品目の章は「品目ごとの記事」の表にまとめ、くわしい記事へ品目の名前でリンクする。
+FOOD_HUB = ("品目ごとの記事：何を作るかで決まること",
+    "<p>食品は品目で、工場に要る許可・保存の温度・容器・最小ロットが変わります。作る物が決まっていれば、品目の記事から読みます。</p>"
+    '<div class="tbl"><table><tr><th>作る物</th><th>先に決めること</th></tr>'
+    "<tr><td>" + L("seasoning-oem", "タレ・ソース・ドレッシング・ジャムのOEM") + "</td><td>常温か冷蔵か（pHと殺菌）、瓶・ボトル・パウチ</td></tr>"
+    "<tr><td>" + L("sweets-oem-small-lot", "お菓子のOEM（焼き菓子・クッキー）") + "</td><td>菓子製造業の許可、水分と日持ち</td></tr>"
+    "<tr><td>" + L("frozen-food-oem", "餃子・惣菜など冷凍食品のOEM") + "</td><td>冷凍食品製造業、−15℃以下の保管と配送</td></tr>"
+    "<tr><td>" + L("retort-curry-oem", "レトルトカレー・レトルト食品のOEM") + "</td><td>既製パウチを使うか、殺菌の条件</td></tr>"
+    "<tr><td>" + L("canned-food-oem", "缶詰・瓶詰のOEM") + "</td><td>缶か瓶か、標準の容器を使えるか</td></tr>"
+    "<tr><td>" + L("jelly-oem", "ゼリーのOEM") + "</td><td>常温か冷蔵か、既製カップか専用包材か</td></tr>"
+    "<tr><td>" + L("bread-oem", "パンのOEM") + "・" + L("ice-cream-oem", "アイスのOEM") + "</td><td>日持ちの短さと冷凍での配送</td></tr>"
+    "<tr><td>" + L("ramen-oem", "ラーメン・麺のOEM") + "</td><td>生麺・乾麺・冷凍麺、スープを付けるか</td></tr>"
+    "<tr><td>" + L("tea-oem", "お茶のOEM") + "・" + L("drink-oem", "ドリンクのOEM") + "・" + L("coffee-oem", "コーヒーのOEM") + "</td><td>茶葉・ティーバッグか、清涼飲料水の許可と容器</td></tr>"
+    "<tr><td>" + L("restaurant-product-oem", "お店の味を商品にする") + "</td><td>レシピを持ち込むか、工場の配合を使うか</td></tr>"
+    "</table></div>"
+    '<p>許可の区分は' + L("food-oem-license", "食品OEMの許可と表示") + '、地域で探すなら<a href="/factory/food-oem/">食品OEMの会社を地域から探す</a>へ。</p>')
+FOOD_DROP = ("タレ・ソース・ドレッシングを小ロットで作るには",)
+FOOD_DROP_FAQ = ("お店のタレやドレッシングを小ロットで商品にできますか？",)
+
+# 同じ分野のくわしい記事どうしをつなぐ（くわしい記事への内部リンクが4〜8本しかなく、総合記事に47本集まっていた）
+CLUSTERS = {
+    "食品・飲み物": ["seasoning-oem", "sweets-oem-small-lot", "frozen-food-oem", "retort-curry-oem", "canned-food-oem", "jelly-oem",
+                 "bread-oem", "ice-cream-oem", "ramen-oem", "restaurant-product-oem", "tea-oem", "drink-oem", "coffee-oem",
+                 "aojiru-oem", "protein-oem", "pet-food-oem", "food-oem-small-lot", "food-oem-license"],
+    "化粧品・日用品": ["face-mask-oem", "hair-oil-oem", "hand-cream-oem", "skincare-oem", "lotion-oem", "shampoo-oem", "bath-salt-oem",
+                 "soap-oem", "perfume-oem", "nail-oem", "toothpaste-oem", "detergent-oem", "aroma-candle-oem",
+                 "cosmetics-oem-small-lot", "cosmetics-oem-license", "maker-seller-label", "salon-original-cosmetics"],
+    "服・バッグ": ["tshirt-oem", "hoodie-oem", "shirt-oem", "socks-oem", "towel-oem", "underwear-oem", "swimwear-oem-small-lot",
+              "sportswear-oem", "knit-oem", "uniform-custom", "dog-clothes-oem", "bag-oem", "cap-oem", "shoes-oem-small-lot",
+              "leather-goods-oem", "apparel-oem-small-lot"],
+    "グッズ・雑貨": ["zakka-oem", "stationery-oem", "ceramics-oem", "plush-toy-small-lot", "novelty-small-lot", "furniture-oem",
+               "sunglasses-oem", "accessory-oem", "souvenir-oem", "outdoor-goods-oem", "pet-goods-oem", "goods-small-lot",
+               "store-original-goods"],
+    "加工・試作": ["laser-cutting-request", "sheet-metal-quote", "sheet-metal-prototype", "cnc-machining-small-lot",
+              "injection-molding-small-lot", "resin-prototype", "vacuum-casting", "3d-print-cost", "3d-print-request",
+              "metal-3d-print", "pcb-prototype", "iot-development", "meviy-guide", "dmm-make-guide", "emidas-guide",
+              "prototype-service-comparison", "prototype-cost"],
+}
+
+
+def short(h1):
+    return h1.split("：")[0].split("｜")[0]
+
+
+def apply9(by):
+    a = by["food-oem-small-lot"]
+    secs = [s for s in a["sections"] if s[0] not in FOOD_DROP]
+    i = next(n for n, s in enumerate(secs) if s[0].startswith("品目別の見積例"))
+    secs[i] = FOOD_HUB
+    a["sections"] = secs
+    a["faq"] = [f for f in a.get("faq", []) if f[0] not in FOOD_DROP_FAQ]
+    for slug in ("food-oem-small-lot", "seasoning-oem", "frozen-food-oem", "face-mask-oem"):
+        by[slug]["updated"] = UPDATED9
+    for name, slugs in CLUSTERS.items():
+        have = [x for x in slugs if x in by]
+        for s in have:
+            by[s]["cluster"] = (name, [(x, short(by[x]["h1"])) for x in have if x != s])
+
+
 def apply(articles):
     by = {a["slug"]: a for a in articles}
     for slug, (t, d) in META.items():
@@ -200,3 +275,4 @@ def apply(articles):
             rel = list(by[slug].get("related", []))
             if new not in rel:
                 by[slug]["related"] = [new] + rel
+    apply9(by)
