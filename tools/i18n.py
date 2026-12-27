@@ -1551,3 +1551,21 @@ T['同じ内容を、同じ工程を受けられる会社にもまとめて送�
 T['この会社も一緒に問い合わせる'] = ('Also ask this company', '也一起询问这家公司')
 T['届け先と同じ県'] = ('Same prefecture as delivery', '与收货地同一都道府县')
 T['個〜'] = (' pcs+', '个起')
+
+# 探しやすさ（2026-12-27、エアビアンドビーの型：保存・最近見た会社・絞り込みの画面）
+T.update({
+'保存した会社': ('Saved companies', '已收藏的公司'),
+'保存から外す': ('Remove from saved', '取消收藏'),
+'保存する': ('Save', '收藏'),
+'保存済み': ('Saved', '已收藏'),
+'保存': ('Save', '收藏'),
+'保存しました': ('Saved', '已收藏'),
+'保存から外しました': ('Removed from saved', '已取消收藏'),
+'保存した会社を見る': ('View saved', '查看收藏'),
+'♡を押した会社です。この端末だけに保存しています。比べて、まとめて見積を依頼できます。': ('Companies you tapped ♡ on. They are stored on this device only. Compare them and request quotes from several at once.', '这里是你点了♡的公司，只保存在这台设备上。可以比较后一起询价。'),
+'まだ保存した会社はありません': ('No saved companies yet', '还没有收藏的公司'),
+'会社のカードの♡を押すと、ここに集まります。': ('Tap ♡ on a company card to collect it here.', '点公司卡片上的♡，就会收集到这里。'),
+'最近見た会社': ('Recently viewed', '最近浏览的公司'),
+'すべて外す': ('Clear all', '全部清除'),
+'結果を表示': ('Show results', '显示结果'),
+})
