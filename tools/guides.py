@@ -586,3 +586,7 @@ _quote_intent(ARTICLES)
 # 表示があるのにクリックの少ない記事の title・description と、検索語に答える章（tools/meta_boost.py、Nori 2026-12-15「タイトル説明文の強化」）
 _mspec = _ilu.spec_from_file_location("meta_boost", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "meta_boost.py"))
 _mb = _ilu.module_from_spec(_mspec); _mspec.loader.exec_module(_mb); _mb.apply(ARTICLES)
+
+# 品目の記事に、その品目を書いている実在の会社を企業DBから並べる（tools/item_companies.py、Nori 2026-12-27「SEO対策して。順位が低すぎる」）
+_ispec = _ilu.spec_from_file_location("item_companies", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "item_companies.py"))
+_ic = _ilu.module_from_spec(_ispec); _ispec.loader.exec_module(_ic); _ic.apply(ARTICLES, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), ".."))
