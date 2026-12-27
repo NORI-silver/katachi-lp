@@ -111,6 +111,10 @@ def article(a):
     if a.get("related"):
         by = {x["slug"]: x for x in ARTICLES}
         rel += "<h2>関連するガイド</h2><ul>" + "".join(f'<li><a href="/guide/{s}/">{by[s]["h1"]}</a></li>' for s in a["related"] if s in by) + "</ul>"
+    if a.get("cluster"):
+        nm, xs = a["cluster"]
+        rel += (f'<h2 class="sub">{nm}のほかの記事</h2><style>.clus{{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}}.clus a{{display:inline-block;padding:5px 12px;border:1px solid #dde3ee;border-radius:999px;font-size:14px;line-height:1.5;text-decoration:none;background:#fff}}</style><p class="clus">'
+                + "".join(f'<a href="/guide/{s}/">{t}</a>' for s, t in xs) + "</p>")
     cat, fig = V.topic(a["slug"])
     body = (f'<p class="crumb"><a href="/">KATACHI</a> › <a href="/guide/">ガイド</a></p><h1>{a["h1"]}</h1>'
             f'<p class="upd">更新日：{a["updated"].replace("-", "/")}</p>{V.hero(cat, fig, a["main"])}<div class="lead">{a["lead"]}</div>'
