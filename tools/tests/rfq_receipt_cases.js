@@ -10,7 +10,9 @@ try{
   await context.route(/googletagmanager|google-analytics/,route=>route.abort());
   await context.route(/script\.google\.com/,async route=>{
     const o=JSON.parse(route.request().postData()||'{}');calls.push(o);
-    const body=o.type==='rfq'?(scenario==='ambiguous'?{ok:false,error:'unavailable'}:{ok:true,id:'K261207-AB12'}):o.type==='file'?{ok:false,error:'size'}:{ok:true,on:false,names:[]};
+    const co=(o.team||[]).map(t=>t.company);
+    // 受付はすぐ番号を返し（届け先はまだ「これから」）、続く rfqafter で工場に送った結果を返す（2026-12-27）
+    const body=o.type==='rfq'?(scenario==='ambiguous'?{ok:false,error:'unavailable'}:{ok:true,id:'K261207-AB12',after:'tok123',dlv:{sent:[],pending:co,blocked:[]}}):o.type==='rfqafter'?{ok:true,id:o.id,dlv:{sent:['速い工業テスト'],pending:[],blocked:[]}}:o.type==='file'?{ok:false,error:'size'}:{ok:true,on:false,names:[]};
     if(o.type==='rfq')await new Promise(r=>setTimeout(r,200));
     await route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
   });
@@ -57,6 +59,11 @@ try{
     assert.match(await p.locator('#rfqReceiptTitle').innerText(),/ありがとうございます/);
     assert.match(await p.locator('.qreceipt').innerText(),/受付番号 K261207-AB12/);
     assert.equal(await p.locator('#rf').count(),0);
+    // 添付を送り終えてから rfqafter を1回（受付番号と合言葉）。返ってきたら届き具合を書き換える
+    await p.locator('.qreceipt .dlvbox').filter({hasText:'速い工業テスト'}).waitFor({timeout:5000});
+    const ra=calls.filter(x=>x.type==='rfqafter');assert.equal(ra.length,1);assert.equal(ra[0].id,'K261207-AB12');assert.equal(ra[0].t,'tok123');
+    const ia=calls.findIndex(x=>x.type==='rfqafter'),lf=calls.map(x=>x.type).lastIndexOf('file');assert.ok(lf<ia);
+    assert.match(await p.locator('.qreceipt .dlvbox').innerText(),/メールで届けた会社/);
     if(scenario==='attachment-failed')assert.match(await p.locator('.qreceipt').innerText(),/ファイルは送れませんでした/);
     else await p.screenshot({path:where+'/kat-receipt.png'});
     await p.click('#rfqReceiptHome');assert.equal(await p.locator('#ov .sheet').count(),0);

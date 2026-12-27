@@ -5026,7 +5026,7 @@ async function postRfq(payload){
     const res=await fetch(FORM_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),signal:ac.signal});
     if(!res.ok)return {};
     const j=await res.json();
-    if(j&&j.ok===true&&/^K\d{6}-[A-Z0-9]{4}$/.test(j.id||''))return {id:j.id,dlv:j.dlv||null};
+    if(j&&j.ok===true&&/^K\d{6}-[A-Z0-9]{4}$/.test(j.id||''))return {id:j.id,dlv:j.dlv||null,after:j.after||''};
     if(j&&j.ok===false&&['email','type'].includes(j.error))return {bad:j.error};
     return {};
   }catch(e){return {}}finally{clearTimeout(tm)}
@@ -5036,6 +5036,11 @@ async function sendRfq(payload,tries=3){
   for(let a=0;a<tries;a++){if(a)await new Promise(r=>setTimeout(r,a===1?2000:6000));const r=await postRfq(payload);if(r.id||r.bad)return r}
   return {};
 }
+/* 受付は依頼を記録したらすぐ受付番号を返す（2026-12-27 Nori「工場への依頼のサブミットがめっちゃ時間かかる」）。
+   工場へのメール・確認メールは、受付番号を受け取ったあとにこの呼び出しで送る（待たない。ページを閉じても受付の引き金が約2分後に送る）。返ってきたら受付の画面の届き具合を書き換える */
+function rfqAfter(rc,companies){if(!rc||!rc.id||!rc.after||!FORM_URL)return;
+  fetch(FORM_URL,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'rfqafter',id:rc.id,t:rc.after})})
+    .then(r=>r.json()).then(j=>{if(!j||!j.ok||!j.dlv)return;const b=$('.qreceipt .dlvbox');if(!b)return;const h=dlvBox(j.dlv,companies);if(h)b.outerHTML=h}).catch(()=>{})}
 const OUTBOX='katachi-outbox';
 const outboxGet=()=>{try{return JSON.parse(localStorage.getItem(OUTBOX)||'[]')}catch(e){return []}};
 const outboxPut=a=>{try{a.length?localStorage.setItem(OUTBOX,JSON.stringify(a.slice(-10))):localStorage.removeItem(OUTBOX)}catch(e){}};
@@ -5043,7 +5048,7 @@ const outboxPut=a=>{try{a.length?localStorage.setItem(OUTBOX,JSON.stringify(a.sl
 function outboxAdd(payload){const p=Object.assign({},payload);delete p.upload;if(!p.rk)p.rk=rkey();const a=outboxGet().filter(x=>x.p.rk!==p.rk);a.push({p,t:Date.now()});outboxPut(a);track('outbox_add',{type:p.type})}
 let outboxBusy=false;
 async function outboxFlush(){if(outboxBusy||!FORM_URL||/claude(usercontent)?\.(ai|com)$/.test(location.hostname))return;const a=outboxGet();if(!a.length)return;outboxBusy=true;
-  try{for(const x of a){const r=await postRfq(x.p);if(r.id||r.bad){outboxPut(outboxGet().filter(y=>y.p.rk!==x.p.rk));if(r.id){track('outbox_sent',{type:x.p.type});outboxToast(r.id)}}}}finally{outboxBusy=false}}
+  try{for(const x of a){const r=await postRfq(x.p);if(r.id||r.bad){outboxPut(outboxGet().filter(y=>y.p.rk!==x.p.rk));if(r.id){track('outbox_sent',{type:x.p.type});outboxToast(r.id);rfqAfter(r,0)}}}}finally{outboxBusy=false}}
 function outboxToast(id){const d=document.createElement('div');d.className='obtoast';d.setAttribute('role','status');
   d.innerHTML=`<span>前に送れなかった依頼を受け付けました。確認メールをご確認ください。</span> <b>受付番号</b> <span class="mono" translate="no">${esc(id)}</span><button type="button" class="glink" aria-label="閉じる">×</button>`;
   d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d);setTimeout(()=>d.remove(),20000)}
@@ -5245,7 +5250,9 @@ function rfq(names){
     track('generate_lead',{type:'rfq',sent:ok,requester:$('#f-who').selectedIndex?'individual':'company',companies:names.length,quantity:S.qty,files:S.files.length,material:$('#f-mat').selectedIndex,optional_filled:rfqVals(r,qty).length,optional_total:all.length,nda:$('#f-nda').selectedIndex,overseas_ok:$('#f-abr').selectedIndex===0});
     const ml=mailPick(abroadOk)||[];if(ok&&ml.length)track('mail_request',{companies:ml.length,of:names.length});
     const upr=ok&&upKey?await uploadWithUI(upKey,ups,{confirmed:true}).catch(()=>({okN:0,bad:ups.list.map(f=>f.name)})):null;
-    showRfqReceipt(receipt,design,ok?upNote(upr,ups):'',new Set(submitted.map(t=>t.company)).size);
+    const nCo=new Set(submitted.map(t=>t.company)).size;
+    showRfqReceipt(receipt,design,ok?upNote(upr,ups):'',nCo);
+    if(ok)rfqAfter(receipt,nCo);/* 添付を送り終えてから（同じ時に送ると受付が混む） */
   };
 }
 function dlvList(names){return `<ul class="dlvl">${names.map(n=>`<li translate="no">${esc(n)}</li>`).join('')}</ul>`}

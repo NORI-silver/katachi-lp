@@ -235,6 +235,30 @@ ok('配信停止の会社は mailable の stop に出る（サイトで「届け
   const c=ctx.doPost({postData:{contents:JSON.stringify(Object.assign({},body,{rk:'zzzDEF123456789012'}))}});
   ok('別の依頼は別の受付番号',c.ok&&c.id!==a.id&&main2.rows.length===3);
   ctx.sheet_=keepS; }
+// ---- 受付はすぐ返し、送信はあとで（2026-12-27 Nori「工場への依頼のサブミットがめっちゃ時間かかる」） ----
+{ const main3=sheet([ctx.HEAD]);main3.appendRow=r=>main3.rows.push(r);
+  const keepS=ctx.sheet_;ctx.sheet_=()=>main3;
+  const fresh=new (vm.runInContext('Date',ctx))();
+  tabs['工場のメール'].rows.push(['速い工業','東京都','https://fast.jp/','info@fast.jp','https://fast.jp/','送れる',fresh,'','','']);
+  const trig=[];ctx.ScriptApp={getProjectTriggers:()=>trig,deleteTrigger:t=>trig.splice(trig.indexOf(t),1),newTrigger:h=>({timeBased:()=>({after:ms=>({create:()=>{const t={getHandlerFunction:()=>h,ms};trig.push(t);return t}})})})};
+  const body={type:'rfq',rk:'fastDEF1234567890',lang:'ja',fields:[{id:'f-mail',value:'q@x.jp'},{id:'f-sum',value:'金具を20個'}],team:[{step:'板金',company:'速い工業',country:'JP'}]};
+  const n0=sent.length,a=ctx.doPost({postData:{contents:JSON.stringify(body)}});
+  ok('受付: 受付番号をすぐ返す（工場・運営者・依頼者へのメールはまだ送らない）',a.ok&&a.after&&sent.length===n0&&a.dlv.pending.includes('速い工業')&&!a.dlv.sent.length,{a,s:sent.slice(n0)});
+  ok('受付: ページが閉じられたときのために、約2分後の引き金を1つ',trig.filter(t=>t.getHandlerFunction()==='rfqAfterRun').length===1);
+  ok('rfqafter: 合言葉が違えば送らない',ctx.rfqAfter_({id:a.id,t:'wrong'}).done===true&&sent.length===n0);
+  const r=ctx.rfqAfter_({id:a.id,t:a.after}),got=sent.slice(n0);
+  ok('rfqafter: 工場へメール・運営者に知らせ・依頼者に確認メール（届いた会社つき）を送り、届き具合を返す',r.ok&&r.dlv.sent.includes('速い工業')&&got.some(m=>m.to==='info@fast.jp')&&got.some(m=>m.to==='q@x.jp'&&/速い工業/.test(m.body+(m.htmlBody||'')))&&got.some(m=>m.to==='admin@x'&&/新しい/.test(m.subject)),{r,to:got.map(m=>m.to)});
+  const n1=sent.length,r2=ctx.rfqAfter_({id:a.id,t:a.after});
+  ok('rfqafter: 2回目は送らず、届き具合だけ返す',r2.done&&r2.dlv.sent.includes('速い工業')&&sent.length===n1);
+  ok('引き金: 送った依頼はもう送らない',ctx.rfqAfterRun()===0&&sent.length===n1&&!trig.length);
+  // サイトから呼ばれなかった（ページを閉じた）：引き金が送る
+  for(const k in cache)if(/^mc/.test(k))delete cache[k];
+  const b=ctx.doPost({postData:{contents:JSON.stringify(Object.assign({},body,{rk:'slowDEF1234567890'}))}});
+  const q=JSON.parse(props.AFTER_Q);q.forEach(x=>{x.t-=5*60e3});props.AFTER_Q=JSON.stringify(q);
+  const n2=sent.length;ctx.rfqAfterRun();const got2=sent.slice(n2);
+  ok('引き金: サイトから呼ばれなかった依頼を送る（工場・依頼者・運営者）',got2.some(m=>m.to==='info@fast.jp')&&got2.some(m=>m.to==='q@x.jp')&&got2.some(m=>m.to==='admin@x')&&JSON.parse(props.AFTER_Q).length===0,got2.map(m=>m.to));
+  ok('rfqafter: 引き金が送ったあとに呼ばれても送らない',ctx.rfqAfter_({id:b.id,t:b.after}).done&&sent.length===n2+got2.length);
+  ctx.sheet_=keepS; }
 // ---- 連絡手段まとめ ----
 { const H=ctx.MAIL_HEAD,row=(n,st,f,it,k,c)=>[n,'東京都','https://'+n+'.jp/','','',st,'2026-11-15','',f,'',it,'',k,c];
   const mt=sheet([H,row('a','送れる','あり','会社名、お名前、数量・ロット','両方','金属切削'),row('b','送れる','なし','','メールのみ','金属切削'),row('c','見つからない','あり','お名前、自由記述','フォームのみ','化粧品'),
