@@ -67,6 +67,7 @@ function doPost(e) {
     if (p.type === 'offerreply') return json_(offerReply_(p));
     if (p.type === 'mailable') return json_(mailable_(p));
     if (p.type === 'rfqsend') return json_(rfqSend_(p));
+    if (p.type === 'rfqafter') return json_(rfqAfter_(p));
     if (!limit_()) return json_({ok: false, error: 'busy'});
     if (p.type !== 'rfq' && p.type !== 'consult') return json_({ok: false, error: 'type'});
     var f = {};
@@ -95,9 +96,18 @@ function doPost(e) {
     // メールのわかる会社には KATACHI からすぐ送り、ほかは「連絡先の調べ直し」「担当者がフォーム等で届ける」として「メール送信」タブに残す（dlvPlan_）。
     var dv = null, note = '';
     if (p.type === 'rfq' && (p.team || []).length) {
-      try { dv = dlvPlan_(id, p.team, email, {mailOff: !!p.mail_off, pii: p.pii_form}); } catch (err) { console.error(err); note = '■ 届け方の準備でエラー: ' + String(err).slice(0, 200) + '。deliverTo(\'' + id + '\', [\'会社名\']) で届けてください。'; }
+      // 2026-12-27 Nori「工場への依頼のサブミットがめっちゃ時間かかる」：ここでは送り先を「メール送信」タブに入れるだけにして、すぐ受付番号を返す。
+      // 工場へのメール・運営者への知らせ・依頼者の確認メールは、サイトがすぐ続けて呼ぶ type:'rfqafter'（rfqAfter_）で送る。呼ばれなくても引き金（rfqAfterRun）と deliverPending が送る
+      try { dv = dlvPlan_(id, p.team, email, {mailOff: !!p.mail_off, pii: p.pii_form, defer: true}); } catch (err) { console.error(err); note = '■ 届け方の準備でエラー: ' + String(err).slice(0, 200) + '。deliverTo(\'' + id + '\', [\'会社名\']) で届けてください。'; }
     }
-    if (dv) { note = dlvAdminNote_(id, dv); out.dlv = {sent: dv.sent, pending: dv.pending, blocked: dv.blocked}; if (rk) rkSave_(rk, out); }
+    if (dv) {
+      out.dlv = {sent: dv.sent, pending: dv.pending, blocked: dv.blocked};
+      try { out.after = afterQueue_(id, dv.key, email, p, f); } catch (err) { console.error(err); }
+      if (out.after) { if (rk) rkSave_(rk, out); return json_(out); }
+      // 預けられなかったときは、ここで今までどおり送る
+      try { mailDeliver_(dv.key); dlvLinks_(dv.key); dv = dlvStatus_(dv.key); out.dlv = {sent: dv.sent, pending: dv.pending, blocked: dv.blocked}; } catch (err) { console.error(err); }
+      note = dlvAdminNote_(id, dv); if (rk) rkSave_(rk, out);
+    }
     else if (p.type === 'rfq' && !note) note = '送り先が選ばれていません。送り先を決めて deliverTo(\'' + id + '\', [\'会社名\']) を実行してください（依頼者には担当者が選んで届けると伝えています）。';
     try { notifyAdmin_(id, row, sh, note); } catch (err) { console.error(err); }
     try { replyUser_(id, email, p, f, dv ? {names: dv.sent, pend: dv.pending, block: dv.blocked} : null); } catch (err) { console.error(err); }
@@ -1602,9 +1612,98 @@ function dlvPlan_(id, team, email, o) {
   if (!rows.length) return dlvStatus_(key);
   var sh = sendTab_();
   sh.getRange(sh.getLastRow() + 1, 1, rows.length, SEND_HEAD.length).setValues(rows.map(function (r) { return r.map(safe_); }));
+  if (o.defer) return dlvStatus_(key);  // 送るのはあと（rfqAfter_）
   if (nWait) { try { mailDeliver_(key); } catch (err) { console.error(err); } }
   dlvLinks_(key);
   return dlvStatus_(key);
+}
+
+// ---------- 受付のあとの送信（2026-12-27 Nori「工場への依頼のサブミットがめっちゃ時間かかる。はやくできないの」） ----------
+// 受付（doPost）は依頼を記録して送り先を「メール送信」タブに入れたら、すぐ受付番号を返す。時間のかかる送信はここでまとめて行う：
+//   工場へのメール（mailDeliver_）→ 手で届ける会社の打診リンク → 運営者への知らせ → 依頼者の確認メール（届いた会社・まだの会社を分けて）
+// 呼ばれ方は3つで、どれか1つが1回だけ送る（預け先から取り出せた1つだけが送る）：
+//   1. サイトが受付番号を受け取ってすぐ type:'rfqafter'（受付番号と合言葉）を送る
+//   2. 引き金 rfqAfterRun（受付から約2分後。サイトのページが閉じられたとき）
+//   3. deliverPending（1時間ごと）
+var AFTER_Q = 'AFTER_Q', AFTER_WAIT = 90 * 1000;
+function afterList_() { try { return JSON.parse(prop_(AFTER_Q) || '[]'); } catch (err) { return []; } }
+function afterQueue_(id, key, email, p, f) {
+  var tok = Utilities.getUuid().replace(/-/g, '').slice(0, 20);
+  var job = {id: id, key: key, email: email, t: Date.now(), p: {type: p.type, lang: p.lang, idea: String(p.idea || '').slice(0, 4000), upload: p.upload ? {count: p.upload.count} : null,
+    team: (p.team || []).slice(0, 20).map(function (t) { return {step: t.step, company: t.company, country: t.country}; })}, f: {'f-sum': f['f-sum'] || '', 'f-qty': f['f-qty'] || '', 'f-due': f['f-due'] || ''}};
+  CacheService.getScriptCache().put('aj_' + id, JSON.stringify(job), 21600);
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(8000)) return '';
+  try { var q = afterList_().slice(-200); q.push({id: id, tok: tok, t: job.t}); PropertiesService.getScriptProperties().setProperty(AFTER_Q, JSON.stringify(q)); } finally { lock.releaseLock(); }
+  try { afterKick_(); } catch (err) { console.error(err); }
+  return tok;
+}
+// ページが閉じられても送れるように、約2分後の引き金を1つだけ用意する
+function afterKick_() {
+  var c = CacheService.getScriptCache();
+  if (c.get('aj_trig')) return;
+  c.put('aj_trig', '1', 600);
+  ScriptApp.newTrigger('rfqAfterRun').timeBased().after(2 * 60 * 1000).create();
+}
+// 預け先から取り出す（取り出せた呼び出しだけが送る）。tok を渡したときは合言葉が合うものだけ
+function afterTake_(id, tok) {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) return null;
+  try {
+    var q = afterList_(), hit = null;
+    q = q.filter(function (x) { if (!hit && x.id === id && (tok == null || x.tok === tok)) { hit = x; return false; } return true; });
+    if (hit) PropertiesService.getScriptProperties().setProperty(AFTER_Q, JSON.stringify(q));
+    return hit;
+  } finally { lock.releaseLock(); }
+}
+function rfqAfter_(p) {
+  if (!limit_('ra', 1000)) return {ok: false, error: 'busy'};
+  var id = String(p.id || ''), tok = String(p.t || '');
+  if (!/^[A-Za-z0-9:\-]{4,40}$/.test(id) || !tok) return {ok: false, error: 'key'};  // 本当の確かめは合言葉（tok）
+  var hit = afterTake_(id, tok);
+  if (!hit) {  // もう送った（引き金が先に送った・二重に呼ばれた）：いまの届き具合だけ返す
+    var s0 = dlvSum_(dlvRows_(function (r) { return String(r[0]) === id; }));
+    return {ok: true, id: id, done: true, dlv: {sent: s0.sent, pending: s0.pending, blocked: s0.blocked}};
+  }
+  var dv = afterRun_(hit);
+  return {ok: true, id: id, dlv: dv ? {sent: dv.sent, pending: dv.pending, blocked: dv.blocked} : null};
+}
+function afterRun_(hit) {
+  var job = null; try { job = JSON.parse(CacheService.getScriptCache().get('aj_' + hit.id) || 'null'); } catch (err) { console.error(err); }
+  var q = reqRow_(hit.id); if (!q) return null;
+  var r = q.r;
+  if (!job) {  // キャッシュが消えた：受付の行から組み直す
+    var key = (dlvRows_(function (x) { return String(x[0]) === hit.id; })[0] || {r: []}).r[4];
+    job = {id: hit.id, key: String(key || ''), email: String(r[4] || ''), p: {type: 'rfq', lang: String(r[3] || 'ja'), idea: String(r[8] || ''),
+      team: String(r[12] || '').split('\n').filter(String).map(function (l) { var i = l.indexOf(': '); return {step: i > 0 ? l.slice(0, i) : '', company: i > 0 ? l.slice(i + 2) : l}; })}, f: {'f-sum': String(r[9] || ''), 'f-qty': String(r[10] || ''), 'f-due': String(r[11] || '')}};
+  }
+  var dv = null, note = '';
+  try {
+    if (job.key) { try { mailDeliver_(job.key); } catch (err) { console.error(err); } dlvLinks_(job.key); dv = dlvStatus_(job.key); }
+  } catch (err) { console.error(err); }
+  if (dv) note = dlvAdminNote_(hit.id, dv);
+  else note = '■ 届け方の準備でエラー。deliverTo(\'' + hit.id + '\', [\'会社名\']) で届けてください。';
+  try { notifyAdmin_(hit.id, r, q.sh, note); } catch (err) { console.error(err); }
+  try { replyUser_(hit.id, job.email, job.p, job.f, dv ? {names: dv.sent, pend: dv.pending, block: dv.blocked} : null); } catch (err) { console.error(err); }
+  try { CacheService.getScriptCache().remove('aj_' + hit.id); } catch (err) { console.error(err); }
+  return dv;
+}
+// 預けたまま（サイトから呼ばれなかった）依頼を、受付から AFTER_WAIT たったものだけ送る（引き金 rfqAfterRun と deliverPending から）
+function afterPending_(t0) {
+  var now = Date.now(), n = 0;
+  afterList_().filter(function (x) { return now - x.t >= AFTER_WAIT; }).forEach(function (x) {
+    if (Date.now() - t0 > 240000) return;
+    var hit = afterTake_(x.id, null);
+    if (hit) { try { afterRun_(hit); n++; } catch (err) { console.error(err); } }
+  });
+  return n;
+}
+function rfqAfterRun() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'rfqAfterRun') ScriptApp.deleteTrigger(t); });
+  try { CacheService.getScriptCache().remove('aj_trig'); } catch (err) { console.error(err); }
+  var n = afterPending_(Date.now());
+  if (afterList_().length) afterKick_();  // まだ早くて送らなかった依頼があれば、もう一度
+  return n;
 }
 
 // 手で届ける会社に打診リンクを用意する（工場はリンクのページで「受ける・質問・断る」を選べる）
@@ -1984,6 +2083,8 @@ function deliverPending() {
   var run = runGuard_('deliverPending', 330); if (!run) return null;
   var t0 = Date.now(), log = {rechecked: 0, sent: 0, told: 0};
   try {
+    // 00. 受付のあとの送信がまだの依頼（サイトからも引き金からも送られなかった）
+    try { log.after = afterPending_(t0); } catch (err) { console.error(err); }
     // 0. 前の形の「送れない：…」（2026-12-23 より前）でアドレスのある行は、あとで送るに戻す
     dlvRows_(function (r) { return /^送れない：/.test(String(r[3])) && /@/.test(String(r[2])); }).forEach(function (x) { var s0 = sendTab_(); s0.getRange(x.i, 4).setValue(DLV.LATER); s0.getRange(x.i, 10).setValue(safe_('前の形で止まっていた（' + x.r[3] + '）→ あとで送る')); });
     var all = dlvRows_(function (r) { return !!r[0]; });
@@ -2005,7 +2106,8 @@ function deliverPending() {
       }
     }
     // 2. 送信待ちの会社に送る（受付のときに送れなかった・調べ直してメールがわかった）
-    var keys = {}; dlvRows_(function (r) { return MAIL_WAIT.indexOf(r[3]) >= 0 && r[3] !== '依頼者の確認待ち'; }).forEach(function (x) { keys[String(x.r[4])] = 1; });
+    var fresh = {}; afterList_().forEach(function (x) { fresh[x.id] = 1; });  // 受付したばかりの依頼は rfqAfter_ が送る（確認メールを二重にしない）
+    var keys = {}; dlvRows_(function (r) { return MAIL_WAIT.indexOf(r[3]) >= 0 && r[3] !== '依頼者の確認待ち' && !fresh[String(r[0])]; }).forEach(function (x) { keys[String(x.r[4])] = 1; });
     Object.keys(keys).forEach(function (k) { if (Date.now() - t0 < 200000 && mailOn_()) { try { mailDeliver_(k); } catch (err) { console.error(err); } } });
     // 2b. 問い合わせフォームから届ける
     try { log.form = formDeliver_(t0, 270000); } catch (err) { console.error(err); }
