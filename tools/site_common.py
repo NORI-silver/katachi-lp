@@ -26,7 +26,7 @@ def page(OUT, path, title, desc, body, noindex=False, head='', full_title=False)
 <style>{CSS}</style>{head}</head><body>
 <header><a href="/">{LOGO}KATACHI</a></header>
 <main>{body}</main>
-<footer><a href="/">トップ</a><a href="/guide/">ガイド</a><a href="/idea/">作例</a><a href="/factory/">工場をさがす</a><a href="/scope/">取り扱わない分野</a><a href="/terms/">利用規約</a><a href="/privacy/">プライバシーポリシー</a><a href="/privacy/#operator">運営者情報</a><a href="/partner/">工場・開発企業の方へ</a><span>© 2026 KATACHI</span></footer>
+<footer><a href="/">トップ</a><a href="/guide/">ガイド</a><a href="/idea/">作例</a><a href="/factory/">工場をさがす</a><a href="/scope/">取り扱わない分野</a><a href="/terms/">利用規約</a><a href="/privacy/">プライバシーポリシー</a><a href="/privacy/#operator">運営者情報</a><a href="/partner/">工場・開発企業の方へ</a><div class="fitems" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 14px"><b>品目から探す：</b><a href="/guide/food-oem-small-lot/">食品OEM</a><a href="/guide/seasoning-oem/">タレ・調味料OEM</a><a href="/guide/sweets-oem-small-lot/">お菓子OEM</a><a href="/guide/jelly-oem/">ゼリーOEM</a><a href="/guide/retort-curry-oem/">レトルトカレーOEM</a><a href="/guide/frozen-food-oem/">冷凍食品・餃子OEM</a><a href="/guide/tea-oem/">お茶OEM</a><a href="/guide/cosmetics-oem-small-lot/">化粧品OEM</a><a href="/guide/face-mask-oem/">フェイスマスクOEM</a><a href="/guide/hair-oil-oem/">ヘアオイルOEM</a><a href="/guide/hand-cream-oem/">ハンドクリームOEM</a><a href="/guide/bath-salt-oem/">入浴剤OEM</a><a href="/guide/bag-oem/">バッグOEM</a><a href="/guide/apparel-oem-small-lot/">アパレルOEM</a><a href="/guide/ceramics-oem/">陶磁器・食器OEM</a><a href="/guide/novelty-small-lot/">ノベルティ</a><a href="/guide/laser-cutting-request/">レーザー加工の依頼</a><a href="/guide/3d-print-request/">3Dプリントの依頼</a></div><span>© 2026 KATACHI</span></footer>
 <script>{TRACK}</script>
 </body></html>
 '''
