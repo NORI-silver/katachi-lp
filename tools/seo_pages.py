@@ -286,6 +286,8 @@ if __name__ == "__main__":
     compare_tool.build(OUT)
     import requests as requests_page
     requests_page.build(OUT)
+    import selectable
+    selectable.build(OUT)
     fp = factory()
     sitemap(fp)
     llms(fp)

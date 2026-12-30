@@ -213,6 +213,26 @@ ok('配信停止の会社は mailable の stop に出る（サイトで「届け
   ok('工場の断りを依頼者に知らせる',sent.slice(n4).some(m=>m.to==='a@example.com'&&/お受けできない/.test(m.body)&&/時期が合わない/.test(m.body)));
 }
 
+// ---- 設計の相談先・完成品メーカー（companies.json に無い会社）も公式サイトを引ける（2026-12-30、受付 K261227 で5社とも「公式サイトが分からない」） ----
+{ const DT=vm.runInContext('Date',ctx),today=new DT(),mt=tabs['工場のメール'].rows;
+  const res=(code,txt)=>({getResponseCode:()=>code,getAllHeaders:()=>({}),getHeaders:()=>({}),getContentText:()=>txt});
+  const keepU=ctx.UrlFetchApp,keepF=ctx.mailFetch_;
+  ctx.UrlFetchApp={fetch:u=>/companies\.json/.test(u)?res(200,JSON.stringify({caps:[],c:[['工場A','JP','東京都','','https://a-kojo.jp/',[]]]})):/sel\.json/.test(u)?res(200,JSON.stringify({c:[['株式会社設計工房','JP','東京都','墨田区','https://sekkei.jp/',[]],['工場A','JP','x','','https://wrong.jp/',[]]]})):res(404,'')};
+  const d=ctx.siteCompanies_();
+  ok('受付の会社一覧: companies.json に sel.json の会社を足す（同じ名前は companies.json を優先）',d.c.length===2&&d.c[1][0]==='株式会社設計工房'&&d.c[0][4]==='https://a-kojo.jp/',d.c);
+  // 前に「公式サイトが分からない」で見つからないにした会社（今日の日付）でも、次の依頼では調べ直す
+  mt.push(['株式会社設計工房','','','','','見つからない',today,'公式サイトが分からない（調べ直し）','','','','','どちらも見つからない','その他']);
+  const p=ctx.dlvPlan_('K9',[{company:'株式会社設計工房',country:'JP'}],'s@x.jp',{admin:true});
+  ok('公式サイトが分からなかった会社は日付によらず調べ直す',JSON.stringify(p.recheck)==='["株式会社設計工房"]',p);
+  ctx.mailFetch_=urls=>urls.map(u=>/sekkei\.jp\/?$/.test(u)?'<a href="mailto:info@sekkei.jp">mail</a>':null);
+  ctx.ScriptApp={getProjectTriggers:()=>[]};
+  const n0=sent.length;ctx.deliverPending();ctx.mailFetch_=keepF;
+  ok('sel.json の公式サイトを読んで、メールで届ける',ctx.dlvSum_(ctx.dlvRows_(r=>r[0]==='K9')).sent.includes('株式会社設計工房')&&sent.slice(n0).some(m=>m.to==='info@sekkei.jp'),ctx.dlvRows_(r=>r[0]==='K9').map(x=>x.r.slice(1,4)));
+  // 公式サイトがどこにも無い会社は、調べ直したら届けられない（繰り返し読まない）
+  ctx.UrlFetchApp={fetch:u=>/companies\.json/.test(u)?res(200,JSON.stringify({caps:[],c:[['官報だけ工業','JP','東京都','','',[]]]})):res(404,'')};
+  ctx.dlvPlan_('K10',[{company:'官報だけ工業',country:'JP'}],'s@x.jp',{admin:true});ctx.deliverPending();
+  ok('公式サイトがどこにも無い→届けられない（sel.json が無くても動く）',ctx.dlvSum_(ctx.dlvRows_(r=>r[0]==='K10')).noway.includes('官報だけ工業'),ctx.dlvRows_(r=>r[0]==='K10').map(x=>x.r.slice(1,4)));
+  ctx.UrlFetchApp=keepU; }
 // ---- 依頼者の電話番号・住所（フォームで必須の会社に送るときだけ使う。2026-12-23 の版に同意した依頼だけ） ----
 { ctx.dlvPlan_('K7',[{company:'Z社',country:'JP'}],'z@x.jp',{pii:{v:'2026-12-23',tel:'090-3333-4444',addr:'東京都港区1-1'}});
   const r7=ctx.dlvRows_(r=>r[0]==='K7')[0].r;
