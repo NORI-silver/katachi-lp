@@ -41,7 +41,7 @@ TYPES = [
    'db_need': r'受託|請負|オーダー|特注|別注|一品|1品|一点|1点|試作|要望|お客様|顧客|依頼|図面(なし|がなくても|が無くても|不要)|手書き|スケッチ|OEM|ODM|相談|設計製作|設計・製作',
    'db_not': r'プラント|半導体製造装置|自動車部品|発電|変電|鉄骨|橋梁|建築|土木|医薬品|医療機器',
    'rows': [
-     row('株式会社フジムラ製作所', '埼玉県', '川口市', None, 'unk', '個人向けのフルオーダー金属製品「デジタルストラクチャー」。図面がなくても手書きのラフや写真から、同社の設計者が図面を作り1点から製作（レーザー切断・曲げ・溶接・塗装）。相談はLINE・専用フォーム',
+     row('株式会社フジムラ製作所', '埼玉県', '川口市', 'https://www.fujimurass.com/', 'unk', '個人向けのフルオーダー金属製品「デジタルストラクチャー」。図面がなくても手書きのラフや写真から、同社の設計者が図面を作り1点から製作（レーザー切断・曲げ・溶接・塗装）。相談はLINE・専用フォーム',
          'https://monoist.itmedia.co.jp/mn/spv/2512/24/news005.html', {'ind': 1, 'proc': ['manufacturing.sheet_metal', 'crafts.metal_goods']}),
      row('株式会社浜野製作所', '東京都', '墨田区', 'https://hamano-products.co.jp/', 'pub', '3次元CADでの機械設計・製作、構想段階から試作・量産までの筐体設計・製造。精密板金・切削・金型プレス。スタートアップや新規事業のものづくりを多く支援',
          'https://hamano-products.co.jp/', {'proc': ['manufacturing.sheet_metal', 'manufacturing.cnc', 'mechanical', 'manufacturing.assembly']}),
@@ -72,7 +72,7 @@ TYPES = [
          'https://mono.ipros.com/product/detail/2000813350'),
      row('株式会社フォルム', None, None, 'https://form.co.jp/', 'pub', '調査・企画、デザイン、CADでの設計（試作用の図面・金型に使える製品図面）、試作、金型・量産のサポートまで',
          'https://mono.ipros.com/product/detail/2000538616', {'scope': 'design'}),
-     row('株式会社テクノラボ', None, None, None, 'unk', 'プラスチック筐体の設計・試作・金型・量産。IoT機器のスタートアップ向けに、メカ・デザインの開発費を定価表で示す受託開発（2019年の発表）',
+     row('株式会社テクノラボ', '神奈川県', '横浜市', 'https://www.techno-labo.com/', 'unk', 'プラスチック筐体の設計・試作・金型・量産。IoT機器のスタートアップ向けに、メカ・デザインの開発費を定価表で示す受託開発（2019年の発表）',
          'https://monoist.itmedia.co.jp/mn/articles/1908/29/news028.html'),
    ]},
   {'k': 'elec', 'scope': 'make', 'name': '電子機器の開発を受ける会社', 'short': '電子機器の開発会社',
@@ -80,11 +80,10 @@ TYPES = [
    'gets': '回路図・基板データ・ソフト・筐体の図面',
    'db_caps': ['electronics.pcb_design'], 'db_need': r'設計|開発',
    'rows': [
-     row('株式会社倭技術研究所', None, None, None, 'pub', '電子回路設計・マイコンのファームウェア・筐体とパネルの設計から、部品調達・試作・小ロット製造・検査まで。仕様が固まる前の「初回相談・仕様整理」から受ける',
-         'https://pr.mono.ipros.com/yamatogi/product/detail/2001226170/'),
+     # 株式会社倭技術研究所は 2026-12-10 に自己破産を申請（信濃毎日新聞 2026-12-11）。依頼を送らないよう外した
      row('株式会社Braveridge', '福岡県', '福岡市', 'https://www.braveridge.com/', 'pub', 'IoT機器の企画・開発・製造をワンストップで支援（OEM・ODM・EMS）。自社の糸島工場',
          'https://www.braveridge.com/'),
-     row('大和エレテック．株式会社', '奈良県', '生駒郡三郷町', None, 'pub', '電子機器の開発受託・実装・組立。開発設計から製造までの1工程からでも受ける',
+     row('大和エレテック．株式会社', '奈良県', '生駒郡三郷町', 'https://www.daiwa-eletec.co.jp/', 'pub', '電子機器の開発受託・実装・組立。開発設計から製造までの1工程からでも受ける',
          'https://www.ipros.com/company/detail/2064267/'),
      row('株式会社アレクソン', None, None, 'https://www.alexon.co.jp/', 'pub', '電子回路・プリント基板・組込みマイコン・筐体・アプリの受託開発。企画〜設計〜製造のワンストップでODM/OEM、試作から量産まで',
          'https://pr.mono.ipros.com/alexon/product/detail/2000542712/'),

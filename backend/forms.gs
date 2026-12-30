@@ -1458,7 +1458,7 @@ function collectMail() {
   var run = runGuard_('collectMail', 360); if (!run) return;
   try {
     var t0 = Date.now(), props = PropertiesService.getScriptProperties();
-    var data = JSON.parse(UrlFetchApp.fetch(CONFIG.SITE_URL + 'data/companies.json').getContentText());
+    var data = siteCompanies_();
     var list = (data.c || []).filter(function (r) { return (r[1] || 'JP') === 'JP' && /^https?:\/\//i.test(String(r[4] || '')); });
     var byName = {}; list.forEach(function (r) { if (!byName[r[0]]) byName[r[0]] = r; });
     var sh = mailTab_(), have = {}, redo = [];
@@ -1540,7 +1540,7 @@ function mailMap_() {
   if (n < 1) return out;
   sh.getRange(2, 1, n, 11).getValues().forEach(function (r, i) {
     var k = String(r[0]);
-    if (k && !out[k]) out[k] = {row: i + 2, email: String(r[3] || '').trim(), state: String(r[5] || ''), page: String(r[4] || ''), date: r[6], form: String(r[8] || '') === 'あり' ? String(r[9] || '') : '', items: String(r[10] || '')};
+    if (k && !out[k]) out[k] = {row: i + 2, email: String(r[3] || '').trim(), state: String(r[5] || ''), page: String(r[4] || ''), site: String(r[2] || ''), date: r[6], form: String(r[8] || '') === 'あり' ? String(r[9] || '') : '', items: String(r[10] || '')};
   });
   return out;
 }
@@ -1584,7 +1584,8 @@ function dlvClass_(name, country, m, o) {
   if (m && m.state === '営業お断りの表示') return {st: DLV.NOWAY, why: '営業お断りの表示があるため送らない'};
   if (m && /手で止める/.test(m.state)) return {st: DLV.NOWAY, why: '運営者が止めている（' + m.state + '）'};
   if (m && m.form) return formOn_() ? {st: DLV.FORM, why: 'フォーム: ' + m.form} : {st: DLV.HAND, why: 'フォーム: ' + m.form + '（FORM_SEND=off のため担当者が届ける）'};
-  if (!o.noRecheck && (!m || (/読めない|見つからない/.test(m.state) && dlvAge_(m.date) >= DLV_RECHECK_DAYS))) return {st: DLV.RECHECK, why: m ? '前の確認: ' + m.state : '連絡先をまだ調べていない'};
+  // 公式サイトが分からなかった会社は日付によらず調べ直す（サイト側で公式サイトが足されていれば読める。読まずに済むので軽い）
+  if (!o.noRecheck && (!m || (/読めない|見つからない/.test(m.state) && (dlvAge_(m.date) >= DLV_RECHECK_DAYS || (m.state === '見つからない' && !/^https?:\/\//i.test(m.site)))))) return {st: DLV.RECHECK, why: m ? '前の確認: ' + m.state : '連絡先をまだ調べていない'};
   return {st: DLV.NOWAY, why: '公開のメール・問い合わせフォームが見つからない'};
 }
 
@@ -2092,7 +2093,7 @@ function deliverPending() {
     // 1. 連絡先を調べ直す（1回に8社まで）
     var names = []; all.forEach(function (x) { if (x.r[3] === DLV.RECHECK && names.indexOf(String(x.r[1])) < 0) names.push(String(x.r[1])); });
     if (names.length) {
-      var data = null; try { data = JSON.parse(UrlFetchApp.fetch(CONFIG.SITE_URL + 'data/companies.json').getContentText()); } catch (err) { console.error(err); }
+      var data = null; try { data = siteCompanies_(); } catch (err) { console.error(err); }
       if (data) {
         names.slice(0, 8).forEach(function (nm) { if (Date.now() - t0 < 200000) { mailRecheck_(data, nm); log.rechecked++; } });
         var map = mailMap_(), sh = sendTab_();
@@ -2138,6 +2139,20 @@ function deliverPending() {
     }
   } finally { run.done(); }
   return log;
+}
+
+// サイトで選べる会社の一覧（data/companies.json）に、設計の相談先・完成品メーカーの手で集めた会社（data/sel.json）を足す。
+// sel.json が無い・読めないときは companies.json だけ（2026-12-30：設計の相談先が companies.json に無く「公式サイトが分からない」で届かなかった）
+function siteCompanies_() {
+  var data = JSON.parse(UrlFetchApp.fetch(CONFIG.SITE_URL + 'data/companies.json').getContentText());
+  try {
+    var res = UrlFetchApp.fetch(CONFIG.SITE_URL + 'data/sel.json', {muteHttpExceptions: true});
+    if (res.getResponseCode() === 200) {
+      var have = {}; (data.c || []).forEach(function (r) { have[r[0]] = 1; });
+      data.c = (data.c || []).concat((JSON.parse(res.getContentText()).c || []).filter(function (r) { return r && r[0] && !have[r[0]]; }));
+    }
+  } catch (err) { console.error(err); }
+  return data;
 }
 
 // 1社の公式サイトを読み直し、「工場のメール」タブを書き直す（読む前に日付を入れ、時間切れで止まっても同じ会社を繰り返し読まない）
