@@ -24,13 +24,13 @@ for x in csv.DictReader(open(src, encoding='utf-8-sig')):
         t = t.rstrip('★')
         if t in name2code: caps.append(codes.index(name2code[t]))
     gov = x['確認レベル'] == 'gbizinfo'
-    # 説明文から工程を読み直す（capwords.py。Nori 2026-11-15「マッチング精度が命」）。
+    # 説明文から工程を読み直す（capwords.py。運営者 2026-11-15「マッチング精度が命」）。
     # 国の登録情報だけの会社は、工程を説明文だけから付けているので、言葉の誤り（「ジャパン」→食品など）を直した読み方で付け直す。
     # ほかの会社は、集めた先の分類に、説明文から読める工程を足す（「バッジのOEM」が衣料だけになっていた、など）
     words = [codes.index(c) for c in infer_caps(x['社名'] + ' ' + x['概要']) if c in codes]
     caps = words if gov else caps + [i for i in words if i not in caps]
     if not caps: continue
-    # 国の登録情報（gBizINFO）だけの会社は、工程がわかる会社だけ入れる（「製造・加工」の分類だけの会社は候補にしない。Nori 2026-11-13）
+    # 国の登録情報（gBizINFO）だけの会社は、工程がわかる会社だけ入れる（「製造・加工」の分類だけの会社は候補にしない。運営者 2026-11-13）
     if gov and all(codes[i] == 'manufacturing' for i in caps): continue
     lv = LV.index(x['確認レベル']) if x['確認レベル'] in LV else 3
     ml = x['最小ロット']
@@ -69,9 +69,9 @@ EXTRA_KW = {
  'sensing.environment': ['湿度','空気','におい','匂い','CO2'],
  'software.mobile_app': ['通知','アプリ連携'],
 }
-# 弱い言葉は外す（「オリジナルデザインの靴下」が工業デザイン・筐体設計の工程にならないように。Nori 2026-11-15）
+# 弱い言葉は外す（「オリジナルデザインの靴下」が工業デザイン・筐体設計の工程にならないように。運営者 2026-11-15）
 DROP_KW = {'mechanical.enclosure_design': ['デザイン'], 'mechanical.industrial_design': ['デザイン'],
-           # 缶バッジ・ヨガマットは雑貨（化粧品・ノベルティの会社が多い工程）ではなく、バッジ・ゴムの会社が作る（Nori 2026-11-15 自由文）
+           # 缶バッジ・ヨガマットは雑貨（化粧品・ノベルティの会社が多い工程）ではなく、バッジ・ゴムの会社が作る（運営者 2026-11-15 自由文）
            'cosmetics.household': ['缶バッジ', 'ヨガマット']}
 EXTRA_KW['mechanical.industrial_design'] = ['プロダクトデザイン', '工業デザイン', 'デザインから', 'デザインを依頼', 'デザインも頼']
 kws = [[x for x in list(k) + [x for x in EXTRA_KW.get(c, []) if x not in k] if x not in DROP_KW.get(c, [])] for c, p, n, st, k in CAPABILITIES]

@@ -37,7 +37,7 @@ const cases=[
     const pass=r.got===exp&&(!has||r.all.includes(has));if(pass)ok++;rows.push([pass?'○':'×',name,exp,r.got,r.all.join(' '),r.co,errs.join(' | ')]);
     console.log(`${pass?'○':'×'} ${name}: 期待=${exp} 結果=${r.got} [${r.all.join(' ')}] ${r.co}${errs.length?' ERR '+errs.join(' | '):''}`);if(!pass||process.env.V)console.log('   ',JSON.stringify(r.dbg));
     await c.close()}
-  /* トップの「アイデアから」で書いて「はじめる」を押すと、②に設計の相談先か、見積を頼む工場の一覧が出る（Nori 2026-11-15「相談会社一覧 もしくは 見積もり依頼工場一覧が出てくる」） */
+  /* トップの「アイデアから」で書いて「はじめる」を押すと、②に設計の相談先か、見積を頼む工場の一覧が出る（運営者 2026-11-15「相談会社一覧 もしくは 見積もり依頼工場一覧が出てくる」） */
   const top=[['ボタン：スロープ','家庭用プールに犬が入れるスロープを1台作りたい。大型犬2頭が乗る','fab'],['ボタン：クッキー（設計の箱は出さず、ひとこと）','オリジナルのクッキーを1000個つくりたい','none'],['ボタン：犬の車椅子（メーカーが設計から）','老犬の車椅子を1台作りたい','none']];
   for(const [name,text,exp] of top){const c=await b.newContext({viewport:{width:390,height:844}});
     await c.addInitScript(()=>(localStorage.setItem('katachi-lang',JSON.stringify({lang:'ja'})),sessionStorage.setItem('katachi-inp','free')));

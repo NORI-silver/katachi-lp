@@ -80,7 +80,7 @@ const sent=[];ctx.MailApp={getRemainingDailyQuota:()=>90,sendEmail:o=>sent.push(
 const av=ctx.mailable_({names:['株式会社テスト縫製','B工業','D社']});
 ok('mailable: 送れる会社の名前だけ（アドレスは返さない）',av.on&&JSON.stringify(av.names)==='["株式会社テスト縫製"]'&&!JSON.stringify(av).includes('@'),av);
 delete props.MAIL_SENDER_ADDR;
-ok('送信者の住所（MAIL_SENDER_ADDR）が無くても送る（Nori 2026-12-14「住所なしでメールを送る」）、本文に「住所:」の行は出さない',ctx.mailable_({names:['株式会社テスト縫製']}).on===true&&!/住所:/.test(ctx.factoryMail_('K1','株式会社テスト縫製','https://x/reply/?k=a','https://x/stop','').body));
+ok('送信者の住所（MAIL_SENDER_ADDR）が無くても送る（運営者 2026-12-14「住所なしでメールを送る」）、本文に「住所:」の行は出さない',ctx.mailable_({names:['株式会社テスト縫製']}).on===true&&!/住所:/.test(ctx.factoryMail_('K1','株式会社テスト縫製','https://x/reply/?k=a','https://x/stop','').body));
 props.MAIL_SEND='off';
 { const d=ctx.dlvPlan_('K9',[{company:'株式会社テスト縫製',country:'JP'}],'z@x.jp');
   ok('MAIL_SEND=off のあいだはメールで送らず、捨てずに「あとで送る」に残す',ctx.mailable_({names:['株式会社テスト縫製']}).on===false&&!d.sent.length&&d.later[0]==='株式会社テスト縫製'&&!sent.length,d);
@@ -142,7 +142,7 @@ const r3=ctx.mailDeliver_(p2.key);
 ok('送る前に止めた会社には送らない（届けられないに回す）',r3.ok&&!r3.sent.length&&r3.skipped[0]==='C製作所'&&!sent.some(m=>m.to==='info@c.jp')&&ctx.dlvStatus_(p2.key).noway[0]==='C製作所',r3);
 ok('配信停止の会社は mailable の stop に出る（サイトで「届けられない」と見せる）',JSON.stringify(ctx.mailable_({names:['株式会社テスト縫製','C製作所']}).stop)==='["株式会社テスト縫製"]');
 
-// ---- 申し込みを必ず届ける（2026-12-23 Nori「申し込みが受け付けられない状態を撲滅」） ----
+// ---- 申し込みを必ず届ける（2026-12-23 運営者「申し込みが受け付けられない状態を撲滅」） ----
 { const DT=vm.runInContext('Date',ctx),old=new DT(Date.now()-40*864e5),fresh=new DT();
   const mt=tabs['工場のメール'].rows;
   mt.push(['E製作所','東京都','https://e.jp/','','','見つからない',old,'','あり','https://e.jp/form/']);
@@ -255,7 +255,7 @@ ok('配信停止の会社は mailable の stop に出る（サイトで「届け
   const c=ctx.doPost({postData:{contents:JSON.stringify(Object.assign({},body,{rk:'zzzDEF123456789012'}))}});
   ok('別の依頼は別の受付番号',c.ok&&c.id!==a.id&&main2.rows.length===3);
   ctx.sheet_=keepS; }
-// ---- 受付はすぐ返し、送信はあとで（2026-12-27 Nori「工場への依頼のサブミットがめっちゃ時間かかる」） ----
+// ---- 受付はすぐ返し、送信はあとで（2026-12-27 運営者「工場への依頼のサブミットがめっちゃ時間かかる」） ----
 { const main3=sheet([ctx.HEAD]);main3.appendRow=r=>main3.rows.push(r);
   const keepS=ctx.sheet_;ctx.sheet_=()=>main3;
   const fresh=new (vm.runInContext('Date',ctx))();

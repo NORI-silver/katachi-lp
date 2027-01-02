@@ -1,6 +1,6 @@
 // サイト（index.html の画面の JS）の読み取り・並べ方を、そのままAPI用に取り出す（デプロイ前に `node api/build.mjs`）。
 // サイトとAPIで同じ会社が★・上位に来るよう、コードは写さずに毎回ここで抜き出す
-// （Nori 2026-11-15「マッチング精度が命」、MCPの上位3社がサイトの★と違った件）。
+// （運営者 2026-11-15「マッチング精度が命」、MCPの上位3社がサイトの★と違った件）。
 // 取り出す元は index.html（tools/template.html に製品・会社の一覧などを入れた生成物。`tools/README.md` の手順で作る）。
 import {readFileSync, writeFileSync, mkdirSync, rmSync} from 'node:fs';
 import {dirname, join} from 'node:path';

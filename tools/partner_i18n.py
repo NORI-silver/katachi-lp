@@ -331,7 +331,7 @@ P.update({
     "送信できませんでした。時間をおいてもう一度お試しください。": ("Could not send. Please try again later.", "发送失败，请稍后再试。"),
 })
 
-# 2026-11-13 写真・証明書をフォームで受け付ける（Nori「フォーム入力時に。あとでも提出できる」）
+# 2026-11-13 写真・証明書をフォームで受け付ける（運営者「フォーム入力時に。あとでも提出できる」）
 P.update({
     "あとからでも提出できます。受付のメールに返信して送ってください。": ("You can also send these later by replying to our confirmation email.", "也可以之后提交，请回复受理邮件发送。"),
     "ファイルを送っています。この画面を閉じずにお待ちください。": ("Uploading files. Please keep this page open.", "正在发送文件，请勿关闭此页面。"),

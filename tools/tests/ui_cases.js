@@ -6,7 +6,7 @@ const [base='http://localhost:8765/',shots]=process.argv.slice(2);
 (async()=>{const b=await chromium.launch();let ng=0;const ok=(n,c,x)=>{console.log((c?'OK ':'NG ')+n+(c?'':' '+JSON.stringify(x)));if(!c)ng++};
   const ctx=async(w,h,lang)=>{const c=await b.newContext({viewport:{width:w,height:h}});await c.addInitScript(l=>localStorage.setItem('katachi-lang',JSON.stringify({lang:l})),lang);return c};
   const hs=p=>p.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
-  /* 0. トップは選択式が主役（Nori 2026-12-01「基本選択式にして。自由記述はベータとしてタブ切り替えで」）：
+  /* 0. トップは選択式が主役（運営者 2026-12-01「基本選択式にして。自由記述はベータとしてタブ切り替えで」）：
      押すだけで 種類→作る物→数量…→確認 と進み、選び直せて、送ると②（#co）へ。選んだ内容は文章で書くタブに引き継ぐ */
   {const c=await ctx(375,667,'ja');await c.route(/script\.google\.com|googletagmanager/,r=>r.fulfill({status:200,body:'{}'}));const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(base);
     const t0=await p.evaluate(()=>({pk:!!document.querySelector('#pk'),tabs:[...document.querySelectorAll('[data-inp]')].map(b=>b.dataset.inp+':'+b.getAttribute('aria-selected')),beta:!!document.querySelector('[data-inp="free"] .beta'),
@@ -70,7 +70,7 @@ const [base='http://localhost:8765/',shots]=process.argv.slice(2);
     // 2. 書いて進む → 整理した条件と会社
     await p.fill('#idea','店のロゴを入れたトートバッグを綿で100個作りたい');await p.click('#cmp button.pri');
     await p.waitForSelector('.stepnow',{timeout:30000});await p.waitForTimeout(300);
-    // 2a. 会社の候補の前に、未定の点を1問ずつ聞く（Nori 2026-11-15「必要なことはちゃんと入力するように」）
+    // 2a. 会社の候補の前に、未定の点を1問ずつ聞く（運営者 2026-11-15「必要なことはちゃんと入力するように」）
     const q0=await p.evaluate(()=>({hash:location.hash,step:document.querySelector('.stepbar li.on')?.textContent,cq:!!document.querySelector('#mCq'),n:document.querySelector('#mCq .cqn b')?.textContent,
       h:document.querySelector('#cqH')?.textContent,unk:!!document.querySelector('#mCq [data-cqu]'),dock:!!document.querySelector('#gRfq'),list:!!document.querySelector('.cqhold[hidden]'),
       ex:[...document.querySelectorAll('#mCond .cdv')].some(x=>/^例[:：]/.test(x.textContent))}));
