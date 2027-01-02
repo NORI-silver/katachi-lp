@@ -4,7 +4,7 @@
 コーヒー OEM 140（中）・ドリップバッグ OEM 40・コーヒー OEM 小ロット 50、ペットフード OEM 110（低）・ドッグフード OEM 50、
 洗剤 OEM 110（低）・洗剤 OEM 小ロット 40。
 上位はイプロスの商品ページ・通販・業者の一覧で、頼む人向けの解説が手薄（2026-12-03 に検索して確認）。
-書き方は AGENTS.md の「SEO」。数字は出典のあるものだけ（Nori 2026-12-03「もっとやれ」）。
+書き方は AGENTS.md の「SEO」。数字は出典のあるものだけ（運営者 2026-12-03「もっとやれ」）。
 """
 
 CKB_SOCKS = ('THE CKB「靴下OEM小ロット生産でオリジナルブランドを始めよう」（2025年12月更新）', 'https://www.theckb.com/archive/starting-an-original-brand-with-sock-oem-small-lot-production/')

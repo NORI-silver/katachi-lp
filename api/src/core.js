@@ -152,7 +152,7 @@ export function searchCompanies({process: proc, product, q, area, prototype, no_
     const p = text(product, 'product', 200);
     policy(p);
     prod = pdbMatch(p);
-    // 製品名・依頼の文章は、サイトの③と同じ読み方で工程と★の会社を出す（Nori 2026-11-15「MCPの候補がサイトの★と一致しない」）
+    // 製品名・依頼の文章は、サイトの③と同じ読み方で工程と★の会社を出す（運営者 2026-11-15「MCPの候補がサイトの★と一致しない」）
     site = siteMatch(p, qty);
     const codes = site.A.fallback ? [] : site.A.codes;
     idx = idx.concat(codesFor(codes.length ? codes : prod ? prod.proc : []));

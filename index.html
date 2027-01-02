@@ -834,7 +834,7 @@ details.grp>.in{display:grid;gap:12px;padding:0 14px 14px}
 #wz.done .wzq,#wz.done .wznav,#wz.done .wzh{display:none}
 .wzsum{display:grid;gap:8px}.wzsum h4{margin:0;font-size:17px}.wzsum dl{margin:0;display:grid;gap:6px}.wzsum dl > div{display:grid;grid-template-columns:7.5em 1fr auto;gap:8px;align-items:start;font-size:13.5px;padding:8px 0;border-bottom:1px solid var(--line)}.wzsum dt{color:var(--mute)}.gflash{outline:3px solid var(--ice)!important;outline-offset:4px;border-radius:12px;animation:gfl 1.1s ease-in-out 2}@keyframes gfl{50%{outline-color:transparent}}
 .wzsum dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:6.5em;overflow:hidden}
-/* ②イメージを確かめる：最初に見るのは図と質問だけ（Nori 2026-11-14「幼児でも使えるレベル」）。数字・説明・直す道具は畳む */
+/* ②イメージを確かめる：最初に見るのは図と質問だけ（運営者 2026-11-14「幼児でも使えるレベル」）。数字・説明・直す道具は畳む */
 body.m2 .gcount,body.m2 .gchips .chip,body.m2 .fstrip .fstt .muted,body.m2 .cfoot,body.m2 .gonext,body.m2 #mFspec .fshd p,body.m2 #mFspec .chd p{display:none}
 body.m2 .gh1{font-size:18px;line-height:1.5}
 .cedf>summary{font-weight:600}
@@ -847,7 +847,7 @@ body.m2 .gh1{font-size:18px;line-height:1.5}
 .wzatt .mbox p,.wzatt .mbox small,.wzatt .mbox details,.wzatt .mbox .muted,.wzatt .mdraft small,.wzatt .ready > .muted{display:none!important}
 .wzatl{margin:0;padding-left:1.2em;font-size:13.5px;display:grid;gap:4px}
 .cmat{display:grid;gap:6px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg2)}.cmat h4{margin:0;font-size:14px}.cmatt{margin:0;font-size:13px}.cmat ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}.cmat li{display:grid;gap:2px;font-size:12.5px}.cmat .mg{color:#1a7f37}.cmat .mb{color:#9a6700}.cmat summary{font-size:12.5px;color:var(--ice);cursor:pointer}.cmat details ul{margin-top:6px}.cmat small{font-size:12px;color:var(--mute)}
-/* はじめ方を2つに（Nori 2026-11-14「設計書などがある方とフリーで考え始める方に最初に分岐」） */
+/* はじめ方を2つに（運営者 2026-11-14「設計書などがある方とフリーで考え始める方に最初に分岐」） */
 .start2{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:760px;margin:0 0 12px}
 .start2 button{display:grid;gap:4px;text-align:left;padding:14px 16px;border:1.5px solid var(--line2);border-radius:16px;background:color-mix(in srgb,var(--panel) 94%,transparent);color:var(--fg)}
 .start2 button b{font-size:16px}.start2 button small{font-size:12.5px;color:var(--mute);line-height:1.5}
@@ -1148,7 +1148,7 @@ p,li,dd,small,span{line-break:strict}
 /* フッター（prod.py が足す） */
 .sfoot{border-top:1px solid var(--line);color:var(--mute)}
 /* =====================================================================
-   KATACHI デザインシステム v4（2026-11-15 Nori さんの ChatGPT デザイン案を取り込み）
+   KATACHI デザインシステム v4（2026-11-15 運営者の ChatGPT デザイン案を取り込み）
    薄いグレーの地に白いパネル。番号の丸と線の進み具合。青は主ボタン・選択中・今の段だけ。
    機能（★おすすめ・送り先の切り替え・任意の質問・送信）は変えず、見た目だけをここで決める
    ===================================================================== */
@@ -1385,7 +1385,7 @@ body::before{background:#fff}
 @media (max-width:600px){.cq{padding:var(--s5)}.cq .stepnow{font-size:22px}.cqch{grid-template-columns:minmax(0,1fr)}.cqch button{min-height:48px}}
 /* 作例から選ぶ（#ideas） */
 .ideapg{max-width:1160px;padding:var(--s10) 0 var(--s16)}.ideapg .mback{margin:0 0 var(--s4)}.ideapg .ideas{padding-top:0}
-/* 最初の画面の選択式（2026-12-01 Nori「基本選択式にして」）。1問ずつ大きなボタン、自由記述はベータのタブ */
+/* 最初の画面の選択式（2026-12-01 運営者「基本選択式にして」）。1問ずつ大きなボタン、自由記述はベータのタブ */
 .itabs{display:grid;grid-template-columns:1fr 1fr;background:var(--panel2);border-radius:var(--r);padding:3px;gap:2px;margin:0 0 var(--s5)}
 .itabs button{min-height:var(--tap);border-radius:10px;font-size:var(--t-md);font-weight:600;color:var(--mute);display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .itabs button[aria-selected="true"]{background:#fff;color:var(--fg);font-weight:700;box-shadow:var(--sh-1)}
@@ -1421,7 +1421,7 @@ body::before{background:#fff}
 .hchips{list-style:none;display:flex;flex-wrap:wrap;gap:6px 16px;margin:calc(-1 * var(--s5)) 0 var(--s5);padding:0;font-size:var(--t-sm);font-weight:600;color:var(--fg)}
 .hchips li{display:flex;align-items:center;gap:5px}.hchips li::before{content:"";width:12px;height:7px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(-45deg)}
 @media (max-width:600px){.hchips{margin:var(--s2) 0 var(--s4)}.hchips.np{display:none}}
-/* 最初の画面：図面の有無と、書き方のガイド（2026-11-15 Nori「ない場合のガイドがかなり重要」） */
+/* 最初の画面：図面の有無と、書き方のガイド（2026-11-15 運営者「ない場合のガイドがかなり重要」） */
 .hasdw{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);flex-wrap:wrap;margin:0 0 var(--s6);padding-bottom:var(--s5);border-bottom:1px solid var(--line)}
 .hdq{font-size:var(--t-md);font-weight:700}
 .hdseg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(0,auto);background:var(--panel2);border-radius:var(--r-sm);padding:3px;gap:2px}
@@ -1455,7 +1455,7 @@ body::before{background:#fff}
   .gdel li .gdch,.gdel li .gdph{grid-column:2}
   .gdt{padding-top:2px}.gck{margin-top:2px}
 }
-/* ---------- 探しやすさ（2026-12-27 Nori「エアビアンドビーのUIUXがよいからとりいれて」）----------
+/* ---------- 探しやすさ（2026-12-27 運営者「エアビアンドビーのUIUXがよいからとりいれて」）----------
    型だけ取り入れる（ロゴ・写真・色は写さない）：カテゴリの線のアイコン、上に残るカテゴリの帯、スマホの絞り込みは下から出る画面＋「◯社を表示」、
    会社の保存（♡・この端末だけ）と「保存した会社」「最近見た会社」、会社の詳しい情報の下に残るボタン。色は白黒、青はボタンと選択中だけのまま */
 .ic{display:inline-flex;flex:none;width:20px;height:20px;color:var(--fg2)}.ic svg{width:100%;height:100%}
@@ -1647,7 +1647,7 @@ addEventListener('hashchange',route);
 /* ナビの高さ（カテゴリの帯を、その下に残す）と、保存した会社の数 */
 const navH=()=>{const n=document.querySelector('.nav');n&&document.documentElement.style.setProperty('--navh',n.offsetHeight+'px')};addEventListener('resize',navH);
 
-/* ---------- 2ステップ（書く→選んで送る）。Nori 2026-11-15「ステップ2はもっとシンプルに。相談会社一覧もしくは見積もり依頼工場一覧が出てくる。あとは利用者がサブミットして終わり」。
+/* ---------- 2ステップ（書く→選んで送る）。運営者 2026-11-15「ステップ2はもっとシンプルに。相談会社一覧もしくは見積もり依頼工場一覧が出てくる。あとは利用者がサブミットして終わり」。
    ②は図面が要る内容なら設計の相談先、作れる内容なら見積を頼む工場の一覧（★おすすめ選択済み）。製品イメージ案（#match）は任意の寄り道 ---------- */
 const STEPS=['伝える','会社を選ぶ','確認して送る'];
 function stepBar(n){return `<nav class="stepbar" aria-label="進み具合"><ol>${STEPS.map((t,i)=>{const k=i+1,cls=k<n?'done':k===n?'on':'';const inner=`<i class="sn" aria-hidden="true">${k<n?'✓':k}</i><b>${t}</b>`;
@@ -1660,7 +1660,7 @@ function saveFlow(){try{sessionStorage.setItem(SAVEK,JSON.stringify({idea:S.idea
 function loadFlow(){try{const o=JSON.parse(sessionStorage.getItem(SAVEK)||'null');if(!o||!o.idea||Date.now()-o.t>864e5)return false;
   Object.assign(S,{dsFirst:!!o.dsFirst,idea:o.idea,qty:o.qty||S.qty,chat:o.chat,cvar:o.cvar,folds:o.folds||{},tune:o.tune,lai:o.lai||null,aiAway:o.aiAway,aiDraft:o.aiDraft||'',ckind:o.ckind||null,sx:o.sx||null,src:'text',matched:'text',gsel:[],gstep:{},gmore:{},planPick:'',gf:{area:'',proto:false}});
   if(o.nfiles&&!(S.files||[]).length)S.lostFiles=o.nfiles;return true}catch(e){return false}}
-/* ---------- 自分の依頼（Nori 2026-11-14「過去の依頼のドラフトとか依頼したやつとか保存できるようにしたい」） ----------
+/* ---------- 自分の依頼（運営者 2026-11-14「過去の依頼のドラフトとか依頼したやつとか保存できるようにしたい」） ----------
    書きかけは自動で、送った依頼は送ったときに、この端末（localStorage・IndexedDB）にだけ残す。ログインなし、どこにも送らない。
    トップの「つづきから」に並び、押すと続きの画面に戻る。送った依頼は中身と送り先を見返せて、「これをもとに新しく依頼する」で写して始められる。
    文章で書く流れ（S.src==='text'）だけ。製品の種類によらず同じ形で残す */
@@ -1726,7 +1726,7 @@ function renderHome(){
   const G=S.mode==='guided',DR=S.start==='draw',PK=!G&&!DR&&S.inp==='pick';
   const ARW='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const CLIP='<svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 4.5 5.8 9.2a1.5 1.5 0 0 0 2.1 2.1l5-5a3 3 0 0 0-4.2-4.2l-5 5a4.5 4.5 0 0 0 6.4 6.4l4.2-4.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
-  /* トップの主役は入力欄ひとつ（Nori 2026-11-15 全面リニューアル指示書「最初の画面でユーザーに求める行動は一つ」）。
+  /* トップの主役は入力欄ひとつ（運営者 2026-11-15 全面リニューアル指示書「最初の画面でユーザーに求める行動は一つ」）。
      図面がある人・会話を貼る・既製品をもとに・型が決まっているものは、入力欄の下の「ほかの始め方」にまとめる */
   $('#app').innerHTML=`
   <section class="hero gut"><div class="wrap">
@@ -1825,7 +1825,7 @@ function ideaEst(x){const E=D.est||{};const out=[];
   if(!out.length){const db=(E.db||{})[x.code];
     if(db&&db.n>=3)out.push(`<li><span>最低ロット</span><b class="mono" data-r='${JSON.stringify([db.med,db.med,'pcs'])}'>${rngTxt(db.med,db.med,'pcs')}</b><small>掲載企業の最小ロットの中央値 · ${fmt(db.n)}社</small>${mk('pub','掲載ページ')}</li>`)}
   return out.length?`<ul class="iest">${out.join('')}</ul>`:`<p class="iest none">公開相場なし・見積が必要</p>`}
-/* 作例から選ぶ（#ideas）。トップとは別の画面（Nori 2026-11-15）。押すとその内容で会社を探す */
+/* 作例から選ぶ（#ideas）。トップとは別の画面（運営者 2026-11-15）。押すとその内容で会社を探す */
 function renderIdeasPage(){$('#dock').innerHTML='';
   $('#app').innerHTML=`<section class="gut"><div class="wrap ideapg"><p class="mback"><button type="button" class="glink" data-ihome>← 入力に戻る</button></p><div class="ideas" id="ideas"></div></div></section>`;
   $('[data-ihome]').onclick=()=>{track('step_back',{to:1,from:'ideas'});location.hash=''};renderIdeas()}
@@ -1868,7 +1868,7 @@ function ideaFromUrl(){let q;try{q=new URLSearchParams(location.search)}catch(e)
   if(q.get('edit')==='1'&&!x.ex){location.hash='';renderHome();ideaEdit(x.k,'page');return true}
   S.qty=x.q;S.mode='free';location.hash='';renderHome();if(x.ex){$('#idea').value=D.scen[x.ex].idea;go(null);return true}
   $('#idea').value=x.idea;go(null);return true}
-/* ---------- 最初の画面のガイド（Nori 2026-11-15「必要な情報を直感的に入力できるように」「ない場合のガイドがかなり重要」）----------
+/* ---------- 最初の画面のガイド（運営者 2026-11-15「必要な情報を直感的に入力できるように」「ない場合のガイドがかなり重要」）----------
    会社選びに効く点（作る物・数量・大きさ・材料・用途・電子部品・時期）を、押すだけで入力欄に足せる。
    入力欄の文がそのまま会社選びに使われる（質問やフォームは増やさない）。書いてある点には ✓ が付く。どれも任意 */
 const GUIDE=[
@@ -2232,7 +2232,7 @@ function shapeConcept(s,R){let[w,l,h]=s.dims;const big=R.pet==='L'||(R.kg>=60),s
 /* AIの回答（貼り付けたメモ）は、寸法・素材・条件だけに使う。製品の種類は元の文章（参考品のページを含む）で決める */
 const AIMEMO='【AIと整理した仕様メモ】';
 function splitAi(text){let s=String(text||''),m='';for(let i=s.indexOf('\n\n'+AIMEMO);i>=0;i=s.indexOf('\n\n'+AIMEMO)){const r=s.slice(i+2+AIMEMO.length),j=r.indexOf('\n\n【');m+=(j<0?r:r.slice(0,j))+'\n';s=s.slice(0,i)+(j<0?'':r.slice(j))}return[s,m]}
-/* 何を作るかの中心の言葉（「〜を作りたい」の直前、1文目の終わり）。ここに当たる種類を先に選ぶ（Nori 2026-11-14「質問がコンテクストを汲んでない」：
+/* 何を作るかの中心の言葉（「〜を作りたい」の直前、1文目の終わり）。ここに当たる種類を先に選ぶ（運営者 2026-11-14「質問がコンテクストを汲んでない」：
    「犬がプールに入れるスロープ。健康のために…」が「犬…健康」で首輪のデバイスになった） */
 function headSegs(t){const T=String(t||'').split(/\n\n【/)[0],out=[];
   const m=T.match(/([^。．.!！?？\n]{1,40}?)\s*(?:を|が|は)?\s*(?:[0-9０-９一二三四五六七八九十]+\s*(?:個|台|枚|本|着|セット|点|つ)\s*(?:だけ)?)?\s*(?:作りたい|つくりたい|作ってほしい|作って欲しい|ほしい|欲しい|試作したい|製作したい|開発したい|作れますか|作れる)/);if(m)out.push(m[1].slice(-30));
@@ -2624,7 +2624,7 @@ const fsKey=()=>'katachi-fa-'+sxHash(ideaBase());
 function fsAns(){if(S.faFor!==ideaBase()){S.faFor=ideaBase();try{S.fa=JSON.parse(localStorage.getItem(fsKey())||'{}')}catch(e){S.fa={}}}return S.fa||(S.fa={})}
 window.KATACHI_FS=()=>S.fs;window.KATACHI_RL=()=>S.lastRL;window.KATACHI_DS=()=>S.dsDbg;window.KATACHI_RFQ=n=>rfq(n||[]);window.KATACHI_SX=(v,t)=>sxParse(v,t);  // 回帰テスト（tools/tests）用
 function fsSave(){try{localStorage.setItem(fsKey(),JSON.stringify(S.fa||{}))}catch(e){}}
-/* イメージ図を見ながら直す（Nori 2026-11-14）。図は数値（幅・長さ・高さ・傾き・プールの中・手すり）から描く。
+/* イメージ図を見ながら直す（運営者 2026-11-14）。図は数値（幅・長さ・高さ・傾き・プールの中・手すり）から描く。
    指示の文は、決まった言い方を数値に置き換える（有料AIは使わない）。読み取れない指示は項目を選んでもらうか、形の要望として工場に渡す。
    図で決めた値は仕様書の「大きさ」「図で決めた形」に入り、仕様書の表で直すと図も変わる（どちらから直しても同じ値）。 */
 const shKey=()=>'katachi-sh-'+sxHash(ideaBase());
@@ -2698,7 +2698,7 @@ function edApply(c,set,src){const E=edOf(),f0=figOf(c),log=[];const nm={w:'幅',
   if(log.length){(E.log||(E.log=[])).push({t:log.join('、'),src:src||'',prev});E.log=E.log.slice(-20);edSave()}
   return log}
 function edEx(c){const f=c.fig||{};return f.k==='slope'?[...(f.pool?['プールの中は階段に','プールの中にも続けて']:[]),'幅を80cmに','もっとゆるやかに','外側も階段に','手すりを付けて']:['幅を30cmに','高さを少し低く','全体を2割大きく']}
-/* AI（ChatGPT・Claude・Gemini）と図を直す往復（Nori 2026-11-14）。KATACHIのサーバーやAPIにはお金をかけない。
+/* AI（ChatGPT・Claude・Gemini）と図を直す往復（運営者 2026-11-14）。KATACHIのサーバーやAPIにはお金をかけない。
    行き：いまの数値・部品・要望と座標の決まりを質問文にして、お使いのAIで開く（ChatGPT・Claudeは文入りURL、Geminiは文をコピーして開く）。
    帰り：AIが最後に出す「KATACHIで開く」リンク（?kz=v1;s=…;w=…）を押すと、この端末に残した続き（書いた文章・答え・写真）を開いて、図と仕様書に入れる。
    リンクの中身は数値と短い要望だけ。範囲外・壊れた値は入れずに理由を出す。 */
@@ -2840,7 +2840,7 @@ const FS_OVER=['pet','struct'];
 function fsSpecCats(A,c,t){t=t==null?ideaBase():t;/* 工程 cosmetics.household は「日用品・雑貨OEM」なので、化粧品ではなく雑貨として数える */
   const hh=x=>(x||[]).map(y=>y==='cosmetics.household'?'packaging':y);const pc=hh(c&&c.pdb?c.pdb.proc:[]),ind=c&&c.pdb?c.pdb.ind:'',ac=hh(A&&A.codes),tl=specCore(String(t)).replace(/【[^】]*】/g,' ').toLowerCase();
   const hit=(k,codes)=>codes.findIndex(x=>k.proc.some(p=>x===p||x.startsWith(p+'.')));
-  /* 電子の項目（電源・通信など）は、工程と同じ関門（EL_POS）を通ったときだけ。見出し・否定・将来の節の言葉では聞かない（Nori 2026-11-16 スロープの設計書で電源・通信を聞いていた） */
+  /* 電子の項目（電源・通信など）は、工程と同じ関門（EL_POS）を通ったときだけ。見出し・否定・将来の節の言葉では聞かない（運営者 2026-11-16 スロープの設計書で電源・通信を聞いていた） */
   const elOk=EL_POS.test(tl);
   /* 食品・化粧品の項目も工程と同じく、作る物そのものとして読めたとき（工程・製品DBに出たとき）だけ。「シャンプーのボトルを並べる棚」に容量・容器を聞かない */
   const CONT_CAT=['food','cosme'];
@@ -2894,7 +2894,7 @@ function fsBuild(A){const c=A&&A.concept;if(!c)return null;const base=splitAi(S.
     put('diff',[RF.chg,RF.how].filter(Boolean).join('／'),'原文');put('size',RF.size,'参考品',src);put('mat',RF.mat,'参考品',src)}
   // 品目別の項目：回答のほか、貼り戻したJSONの category_items（項目名が一致するものだけ）
   const cats=fsSpecCats(A,c);if(X&&Array.isArray(X.category_items))for(const ci of X.category_items){const it=cats.flatMap(k=>k.items).find(i=>i.t===ci.item);if(it)put(it.k,ci.value,'原文',ci.quote)}
-  /* 定義表（tools/fspec.py の NEED の rx・rv）で、文章から品目ごとの項目を読む（Nori 2026-11-16「必要情報への翻訳」）。
+  /* 定義表（tools/fspec.py の NEED の rx・rv）で、文章から品目ごとの項目を読む（運営者 2026-11-16「必要情報への翻訳」）。
      「〜は使わない」のような否定は denyStrip で外してから読む（否定そのものが答えの選択肢＝「使わない」などは元の文で読む） */
   {const tn=denyStrip(t),NEG=/使わない|不要|なし|しない|乗らない|乗せない|無地|無処理|無塗装/;
    for(const i of [...FSPEC.common,...cats.flatMap(k=>k.items)]){if(V[i.k])continue;
@@ -2915,7 +2915,7 @@ function fsBuild(A){const c=A&&A.concept;if(!c)return null;const base=splitAi(S.
   const req=items.filter(i=>i.req);const sc2=req.reduce((a,i)=>a+(FSPEC.levels[(V[i.k]||{}).lv]||0),0);const score=req.length?Math.round(sc2/req.length*100):0;
   const docs2=(V.docs||{}).v||'',shape=cats.some(k=>['elec','metal','resin','wood'].includes(k.id))||!cats.length;
   const design=/設計から/.test((V.scope||{}).v||'')||(shape&&!/図面|3Dデータ|現物/.test(docs2));
-  /* 素材・仕上げは、ふつうの人にはわからない（Nori 2026-11-14「やりたいことが実現できる方法でコスパがいい奴がいい。素材のメリット・デメリットがわからない」）。
+  /* 素材・仕上げは、ふつうの人にはわからない（運営者 2026-11-14「やりたいことが実現できる方法でコスパがいい奴がいい。素材のメリット・デメリットがわからない」）。
      文章に書いていなければ聞かずに「おまかせ」にし、工場に良い点・注意点・費用の差つきで案を出してもらう。食品・化粧品の中身（配合・容器）は利用者が決めるので対象外。あとから変えられる */
   if(!cats.some(k=>['food','cosme'].includes(k.id)))for(const id of CORE_OMK){const c=FSPEC.core.find(x=>x.id===id);for(const k of (c&&coreKeys(c,cats.map(x=>x.id)))||[])if(items.some(i=>i.k===k&&i.ch&&i.ch.length&&!(i.cat&&i.need==='must'))&&!fa[k]&&!(V[k]&&V[k].v&&CORE_OKL.includes(V[k].lv)))fa[k]={v:[FSPEC.omakase],auto:1}}
   const core=fsCore({V,items,cats},fa),ready=core.every(x=>x.ok);
@@ -2938,7 +2938,7 @@ function fsCore(F,fa){const ids=F.cats.map(k=>k.id),its=F.items;
     const val=keys.map(k=>F.V[k]&&F.V[k].v&&CORE_OKL.includes(F.V[k].lv)?F.V[k].v:'').filter(Boolean).join('／');
     const need=keys.filter(k=>!okk(k)),ask=(c.all?need:ok?[]:need).map(k=>its.find(i=>i.k===k)).filter(i=>i&&i.q&&i.ch);
     return {id:c.id,t:c.t,ok,val,keys,ask:c.all?ask:ask.slice(0,1),omk:CORE_OMK.includes(c.id)}}).filter(Boolean)}
-/* 工場に届く依頼の要点（Nori 2026-11-16「ユーザが入力した内容を工場に依頼するカタチにまとめるところが弱い」）。
+/* 工場に届く依頼の要点（運営者 2026-11-16「ユーザが入力した内容を工場に依頼するカタチにまとめるところが弱い」）。
    定義表（FSPEC の need）で分ける：決まっていること → 目安（似た製品・たたき台の図）→ ご提案ください（工場が決めてよい・おまかせ）
    → まだ決まっていない点（必須なのに未定）→ 法令 → お聞きしたいこと。「あると良い」項目は、書いていなければ出さない（工場が読む行を減らす） */
 const FS_ORD=['purpose','docs','qs','qf','qc','mat','size','fin','due','dueflex','budget'];
@@ -3165,7 +3165,7 @@ const GDR=['図面・データがある','見本・現物がある','写真・�
 const GDUE=['1か月以内','1〜3か月','3か月以上','決まっていない'];
 const GREG=['海外の工場もよい','国内の工場だけ'];
 const OMAKASE='おまかせ（わからない）',GUNK='わからない・相談したい';
-/* ---------- 最初の画面の選択式（Nori 2026-12-01「基本選択式にして。自由記述はベータとしてタブ切り替えで使える程度にして」）----------
+/* ---------- 最初の画面の選択式（運営者 2026-12-01「基本選択式にして。自由記述はベータとしてタブ切り替えで使える程度にして」）----------
    表は tools/pick.py。押すだけで 種類 → 作る物 → 数量 → 用途 → 材料 → 大きさ → 電子部品 → 時期 を選ぶ（種類ごとに要らない質問は飛ばす）。
    答えは「◯◯を作りたい。」と「数量：…」の行（ガイドと同じ形）の文章にして、文章で書いたときと同じ読み取り・会社の並びに渡す。
    「わからない」は行にせず、②の前の質問（cqBox）で同じことを聞き直さないよう答え（fsAns）に「わからない」として入れる */
@@ -3275,7 +3275,7 @@ function renderGuided(){
 }
 /* 会社の一覧は「選んで探す」を使ったときだけ読み込む（data/companies.json） */
 let GDB=null,gdbP=null;
-/* 利用者が注文できる会社だけを出す（Nori 2026-11-13）。利用者は日本から頼む前提。
+/* 利用者が注文できる会社だけを出す（運営者 2026-11-13）。利用者は日本から頼む前提。
    国内の会社は出す。海外の会社は「日本へ発送できる（＝日本からの注文を受ける）」と確かめた会社（列14の sh）だけ。
    1688・淘宝など中国国内向けの通販サイトの出店者は、日本から直接は注文できないので、確かめられるまで出さない */
 const USER_CT='JP';
@@ -3340,7 +3340,7 @@ async function renderPick(){
   if(typeof window.KATACHI_EST_CARD==='function'){try{$('#gEst').innerHTML=window.KATACHI_EST_CARD(gCodes(),(GQ.find(x=>x[0]===S.g.qty)||[])[2])||''}catch(e){}}
 }
 /* ---------- 工場をカテゴリでさがす（#factories）----------
-   Nori 2026-11-30「katachiの登録されてる工場をカテゴリ別に分けて。ペットと同じように各カテゴリのカードに表示するものを定義して、ユーザがそれを見てどの工場に依頼するかを決められるようにしたい」
+   運営者 2026-11-30「katachiの登録されてる工場をカテゴリ別に分けて。ペットと同じように各カテゴリのカードに表示するものを定義して、ユーザがそれを見てどの工場に依頼するかを決められるようにしたい」
    カテゴリは企業DBの工程コード（caps）で分ける（1社が複数のカテゴリに入ることがある）。
    カードの項目はカテゴリごとの定義表 FCAT：f＝いつも出す項目（書いていなければ「見積で確認」）、o＝書いてあるときだけ出す項目。
    値は掲載情報・公式サイト（tools/profiles.py の pf）・国の公開データに書いてあることだけ。推測で埋めない。点数・星は出さない。
@@ -3371,7 +3371,7 @@ const FCF={
  order:['Webで注文',r=>(r[14]||{}).ord?{v:'Webの見積・注文フォームから頼める',s:'掲載情報'}:null],
  ship:['日本への発送',r=>r[1]!=='JP'&&(r[14]||{}).sh?{v:'日本へ発送できる',s:'掲載情報'}:null],
  scale:['会社の規模',r=>(r[14]||{}).em?{v:'従業員 '+fmt(r[14].em)+'人',s:'国の公開データ'}:null],
- /* 2026-11-30 Nori「それでほんとに十分かな？」→ 依頼先を決めるのに要る点を足す（公式サイトに書いてあるときだけ） */
+ /* 2026-11-30 運営者「それでほんとに十分かな？」→ 依頼先を決めるのに要る点を足す（公式サイトに書いてあるときだけ） */
  price:['料金の目安',r=>pfv(r,'pc')],
  works:['実績・作例',r=>pfv(r,'wk')],
  tol:['精度',r=>pfv(r,'tl')],
@@ -3382,7 +3382,7 @@ const FCF={
  fill:['充填・容器',r=>pfv(r,'fl')],
  oem:['OEM（自社ブランドで作る）',r=>pfv(r,'oe')],
 };
-/* 絞り込み：カードの項目はどれも絞り込みに使える（Nori 2026-11-30「カードで表示する内容は、ユーザがつかうフィルターにも追加してよ」）。
+/* 絞り込み：カードの項目はどれも絞り込みに使える（運営者 2026-11-30「カードで表示する内容は、ユーザがつかうフィルターにも追加してよ」）。
    項目ごとに「その会社に当てはまる選択肢」を返す。同じ項目の中はどれか（OR）、項目どうしは全部（AND） */
 const MATN={metal:'金属',resin:'樹脂',rubber:'ゴム・シリコーン',fabric:'布',leather:'革',wood:'木',paper:'紙',glass:'ガラス・陶磁器',food:'食品の原料',cosme:'化粧品の原料'};
 const CERTS=[['ISO9001',/ISO\s*9001/i],['ISO14001',/ISO\s*14001/i],['ISO13485',/13485/],['IATF16949',/IATF|16949/i],['ISO22000・FSSC',/22000|FSSC/i],['HACCP',/HACCP/i],['GMP・ISO22716',/GMP|22716/i],['技適・電波法',/技適|電波法|TELEC|技術基準適合/i],['PSE',/PSE|電気用品安全法/i],['CE・FCC',/\bCE\b|CE-|FCC/i],['RoHS',/RoHS/i]];
@@ -3464,7 +3464,7 @@ function fcCard(r,c){const[n,ct,pref,city,web,caps,proto,nodraw,ml,mat,lv,sum,sr
 const FC_MINI=['items','mats','size','tol','mold','cert','certsup','lic','fill','oem','price','works','equip','quote','install','ind','elec'];
 function fcMini(r,codes){const c=fcOfCodes(codes)||FCAT.find(x=>fcIn(r,x));if(!c)return'';
   const h=[...c.f,...c.o].filter(k=>FC_MINI.includes(k)).map(k=>fcRow(r,c,k,0,3)).join('');return h?`<dl class="fcf mini">${h}</dl>`:''}
-/* ---------- 会社1社の詳しい情報（Nori 2026-12-03「一つ一つの工場の情報をもっとリッチにして」）----------
+/* ---------- 会社1社の詳しい情報（運営者 2026-12-03「一つ一つの工場の情報をもっとリッチにして」）----------
    どのカードからでも「詳しく見る」で開く。カテゴリのカードは1カテゴリの項目だけだが、ここでは
    その会社について分かっていることを全部（全カテゴリの項目・できる加工すべて・公式サイトの工程・国の公開データ・Googleの口コミ・出典と確認日）並べ、
    その会社のカテゴリで決める点のうち、まだ書いていない点を「見積で確かめる点」として出す。値は FCF と同じ（推測で埋めない）。並べ方は変えない */
@@ -3504,7 +3504,7 @@ function coProf(n,pref){if(!GDB)return;const r=GDB.c.find(x=>x[0]===n&&(!pref||x
   if(ct==='JP')pubRec(n,{pref:pr}).then(q=>{const el=$('#pubrec');if(q&&el&&$('#pfGo'))el.innerHTML=pubBlk(q)});
 }
 addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-prof]');if(!b)return;e.preventDefault();e.stopPropagation();coProf(b.dataset.prof,b.dataset.pp)},true);
-/* ---------- 探しやすさ（2026-12-27 Nori「エアビアンドビーのUIUXがよいからとりいれて」）----------
+/* ---------- 探しやすさ（2026-12-27 運営者「エアビアンドビーのUIUXがよいからとりいれて」）----------
    線のアイコン（自作）・会社の保存（♡）・保存した会社と最近見た会社（#saved）。保存はこの端末の localStorage だけで、送信しない。
    並べ方・候補は変えない（マッチングに使わない） */
 const ICP={elec:'M8 8h8v8H8z M10 3v3 M14 3v3 M10 18v3 M14 18v3 M3 10h3 M3 14h3 M18 10h3 M18 14h3',
@@ -3667,10 +3667,10 @@ function gRfq(){
 }
 
 /* ---------- 文章から工程を読み取る（マッチングエンジンのルール解析 analyze_with_rules と同じ考え方） ---------- */
-/* 長い仕様文は、工程を読む文を絞る（Nori 2026-11-14 マッチング精度）。
+/* 長い仕様文は、工程を読む文を絞る（運営者 2026-11-14 マッチング精度）。
    「将来の機能」「初期は不要」「オプション」の行は今回作るものではないので読まない。
    【見出し】が4つ以上ある長い仕様文は、製品名・構成・外観・寸法・材質・構造・電源・動力・機能の節だけで工程を読む（目的・使う場面の言葉で関係ない工程が出ないように） */
-/* 「使わない・なし・不要」と書いた物は読まない（Nori 2026-11-15「プールのスロープでジャイロとか位置情報っておかしくない？」）。
+/* 「使わない・なし・不要」と書いた物は読まない（運営者 2026-11-15「プールのスロープでジャイロとか位置情報っておかしくない？」）。
    ガイドの「電子部品：使わない」や「電池は不要」「センサーなし」の語で、電子機器の工程・会社が出ていた。どの品目でも同じなので、読む前に否定した語を消す。
    利用者が書いた文（S.idea）はそのまま残し、工程・会社を読むときだけ使う。テスト tools/tests/match_cases.json の deny_ 系 */
 const DENY_V='使わない|使いません|使用しない|使用しません|不使用|未使用|不要|いらない|要らない|いりません|入れない|入れません|付けない|付けません|つけない|つけません|無し|なし|ありません|ない';
@@ -3683,7 +3683,7 @@ function denyStrip(text){
   return String(text||'').split('\n').filter(l=>!DENY_LINE.test(l)).join('\n').replace(list,' ').replace(DENY_IN,' ')
   .replace(/\b(?:no|without)\s+(?:electronics?|electronic parts|batter(?:y|ies)|sensors?|leds?|motors?|power)\b/gi,' ').replace(/(?:不需要|不用|不要|没有|无)(?:电子(?:元件|部件)?|电池|传感器|电机)/g,' ')}
 function specCore(text){let t=denyStrip(text);
-  /* Markdown の見出し（### 1. 設計目的）も【見出し】と同じに扱う。最初の見出しは製品名なので本文に残す（Nori 2026-11-16：設計書の「### 9. 将来の追加（今回は不要）」の水温センサーで電子の工程が出た） */
+  /* Markdown の見出し（### 1. 設計目的）も【見出し】と同じに扱う。最初の見出しは製品名なので本文に残す（運営者 2026-11-16：設計書の「### 9. 将来の追加（今回は不要）」の水温センサーで電子の工程が出た） */
   {let first=true;t=t.split('\n').map(l=>{const m=l.match(/^\s*#{1,6}\s+(.+?)\s*#*\s*$/);if(!m)return l;const h=m[1].replace(/\\(?=[.\-*_#()])/g,'').replace(/[【】]/g,'');if(first){first=false;return h}return '【'+h.slice(0,30)+'】'}).join('\n')}
   t=t.replace(/【[^】]*(将来|オプション|今後|いずれ)[^】]*】[^【]*/g,' ').split(/\n/).filter(l=>!/初期は不要|今回は不要|なくても(よい|いい)|なくてよい|将来(的に)?は|オプションで|あれば(よい|いい|うれしい)/.test(l)).join('\n');
   const H=t.match(/【[^】]{1,30}】/g)||[];if(H.length<4||t.length<1200)return t;
@@ -3694,9 +3694,9 @@ function analyzeText(text){text=specCore(text);
   // 電子機器ではないのに電子系の語を含む言い方（スマホケース等）は、先に取り除いてから読む
   const t=String(text||'').toLowerCase().replace(/スマホ(ケース|スタンド|カバー|ホルダー|リング|ストラップ|置き|立て|ポーチ|ショルダー)|ペット用シャンプー|車のアクセサリー|自転車のパーツ/g,m=>m==='ペット用シャンプー'?'シャンプー':' '+m.replace('スマホ','')+' ').replace(/車(椅子|いす)/g,' 車イス ').replace(/スマート(グラス|ウォッチ|リング|メガネ|眼鏡)/g,(m,k)=>' 装着 デバイス 電子 '+({グラス:'眼鏡',ウォッチ:'腕時計',リング:'指輪'}[k]||'眼鏡')+' ').replace(/ウェアラブル/g,' 装着 デバイス '),C=GDB.caps;
   const leaf=c=>!C.some(o=>o.startsWith(c+'.'));
-  /* 長い言葉が当たった所の中の短い言葉は使わない（Nori 2026-11-15「マッチング精度が命」）。
+  /* 長い言葉が当たった所の中の短い言葉は使わない（運営者 2026-11-15「マッチング精度が命」）。
      「ドリップバッグ」の「バッグ」（革製品）、「靴下」の「靴」、「ジャーキー」の「ジャー」（容器）を読まないように */
-  /* 自由に書いた文も読む（Nori 2026-11-15「フリーで書いたアイデアを工場とマッチングできてない」「しつもんとかしない」）。
+  /* 自由に書いた文も読む（運営者 2026-11-15「フリーで書いたアイデアを工場とマッチングできてない」「しつもんとかしない」）。
      カタカナの言葉はひらがなで書かれても当てる（「かばん」「Tしゃつ」。3文字以上のときだけ） */
   const hira=k=>k.replace(/[ァ-ヶ]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-96));
   const occ=[];C.forEach((c,i)=>{if(!leaf(c))return;for(const k0 of GDB.kw[i]){const k=k0.toLowerCase();if(!k)continue;const kh=hira(k);
@@ -3709,7 +3709,7 @@ function analyzeText(text){text=specCore(text);
   /* 入れる物・載せる物・置く場所は、作る物ではない（「コーヒー豆を入れるキャニスター」「ドリンクホルダー」「パターのカバー」「犬を乗せるカート」） */
   const HOLD=/^[一-龠々ァ-ヶー]{0,2}?(の)?(ホルダー|ケース|スタンド|置き|立て|入れ(?![るたてらまとな])|カバー|ラック|ポーチ|トレー|トレイ|ハンガー|フック|キャニスター|ストッカー)|^[一-龠々ァ-ヶー]{0,2}?を(入れる|入れて|入れられ|入れておけ|しまう|しまえ|しまって|収納|載せ|乗せ|置[くけ]|飾[るれ]|運[ぶべ]|持ち運)|^[一-龠々ァ-ヶー]{0,2}?に(上が|あが|登|のぼ|届)|^[一-龠々ァ-ヶー]{0,2}?を[^。、\n]{1,12}?ための/;
   keep=keep.filter(h=>MATK.test(h[3])||!HOLD.test(t.slice(h[1])));
-  /* ★中身の品（食品・飲み物・化粧品）の関門（Nori 2026-11-16「他のどんなフリーなインプットに対しても同様のことがおこらないようにして」）。
+  /* ★中身の品（食品・飲み物・化粧品）の関門（運営者 2026-11-16「他のどんなフリーなインプットに対しても同様のことがおこらないようにして」）。
      「コーヒーを入れるタンブラー」「シャンプーのボトルを並べる棚」「ケーキ屋さんの箱」「パン屋で売るバッグ」のように、中身の品は作る物の説明に出てくるだけのことが多い。
      ほかに作る物（器・箱・袋・布・木・金属…）が読めているときは、中身の品が「◯◯を作る／◯◯を300個／◯◯のOEM」のように作る物そのものとして書かれているときだけ使う */
   {const CONT=/^(food|cosmetics\.oem$|cosmetics$|packaging\.container$)/;const MAKEV=/作|つく|製造|開発|販売|売り|商品化|OEM|ODM|焙煎|詰め|加工|仕込|レシピ|ほしい|欲しい|\d+\s*(個|袋|本|箱|缶|瓶|枚|kg|g|ml|セット|食|杯|パック)/i;
@@ -3734,7 +3734,7 @@ function analyzeText(text){text=specCore(text);
   /* 「1個だけ」「一点もの」だけで読めた試作（3Dプリント・簡易型）は、布・食品・化粧品・器などの品には付けない */
   if(keep.some(h=>h[2]==='manufacturing.rapid_proto')&&keep.filter(h=>h[2]==='manufacturing.rapid_proto').every(h=>/^(1個だけ|一点もの)$/.test(h[3]))&&keep.some(h=>/^(manufacturing\.textile|apparel|food|cosmetics\.oem|crafts)/.test(h[2])))keep=keep.filter(h=>h[2]!=='manufacturing.rapid_proto');
   let hit=[...new Set(keep.map(h=>h[2]))];
-  /* ★電子部品の関門（Nori 2026-11-16「これもうなんかいもやってるからいい加減やめて」）。
+  /* ★電子部品の関門（運営者 2026-11-16「これもうなんかいもやってるからいい加減やめて」）。
      センサー・GPS・回路・基板などの電子の工程は、電子部品が入るとはっきりわかる言葉（EL_POS）が、否定・将来・オプションを除いた文にあるときだけ使う。
      「設置位置」「犬の姿勢」「温度」「測定」「安全」のような、ふだんの文にも出る言葉だけでは電子機器にしない。どの品でも同じ関門を通す。
      過去の誤り（ガイドの「電子部品：使わない」、文中の「電池は不要」、設計書の「将来の追加」、見出しの言葉）は tools/tests/match_cases.json の el_ 系で確かめる */
@@ -3760,7 +3760,7 @@ function analyzeText(text){text=specCore(text);
     if(/自動|自律|ロボ|センサ|ドローン|自走/.test(t)&&!hit.includes('sensing.algorithm'))hit.push('sensing.algorithm');
     if(/電動|バッテリー|充電|電池|ドローン|ロボ|自走/.test(t)&&!hit.includes('electronics.low_power'))hit.push('electronics.low_power')}
   /* 機械でも、電子部品の証拠の言葉（EL_POS）も、動力の言葉（電動・モーター・ロボ・自動など）もなければ、電子の工程は付けない
-     （「手押しの台車」「機械・装置（電子部品：使わない）」。Nori 2026-12-01 選択式の全品目テストで見つかった） */
+     （「手押しの台車」「機械・装置（電子部品：使わない）」。運営者 2026-12-01 選択式の全品目テストで見つかった） */
   if(mach&&!EL_POS.test(t.replace(/【[^】]*】/g,' '))&&!/電動|モーター|モータ|ロボ|自動|自走|自律|ドローン|エンジン|駆動|アクチュエータ|搬送|コンベア|制御|タイマー|時間になると|時間になったら|てくれる(機械|装置|マシン)/.test(t))hit=hit.filter(c=>!/^(sensing|electronics|software)/.test(c));
   const hw=hit.some(c=>/^(sensing|electronics)/.test(c));
   if(!hw)hit=hit.filter(c=>!['testing.animal_trial','mechanical.wearable_fit','testing.human_trial'].includes(c));
@@ -3769,7 +3769,7 @@ function analyzeText(text){text=specCore(text);
   /* 「落下を防ぐ」「耐久性」のような言葉で読めた環境・耐久試験は、電子機器・機械のときだけ（試験所に頼むのは機器の認証・評価） */
   if(!hw&&!mach&&!keep.some(h=>h[2]==='testing.environmental'&&/防水試験|温湿度/.test(h[3])))hit=hit.filter(c=>c!=='testing.environmental');
   /* 1台・1個だけの物で、「樹脂」「プラスチック」の材料の言葉だけで読めた射出成形は、ほかに作る工程（板金・切削・木工…）があれば外す。
-     金型を作る射出成形は数を作るときの作り方で、1台の物の樹脂の部品は本体を作る工場が手配する（Nori 2026-11-16 設計書の「樹脂の滑り止め」「樹脂キャップ」で眼鏡フレームの会社が出た） */
+     金型を作る射出成形は数を作るときの作り方で、1台の物の樹脂の部品は本体を作る工場が手配する（運営者 2026-11-16 設計書の「樹脂の滑り止め」「樹脂キャップ」で眼鏡フレームの会社が出た） */
   if(hit.includes('manufacturing.injection_molding')&&/(^|[^\d０-９])[1-3１-３一二三]\s*(台|個|点|基|セット|式)(?![\d０-９])|1台だけ|ワンオフ|一点もの|1個だけ/.test(t)
     &&keep.filter(h=>h[2]==='manufacturing.injection_molding').every(h=>/^(樹脂|プラスチック|キャップ|カバー|フタ|ケース)$/.test(h[3]))
     &&hit.some(c=>c!=='manufacturing.injection_molding'&&/^(manufacturing\.(sheet_metal|cnc|textile|welding)|crafts\.)/.test(c)))hit=hit.filter(c=>c!=='manufacturing.injection_molding');
@@ -3780,7 +3780,7 @@ function analyzeText(text){text=specCore(text);
     if(only('manufacturing.injection_molding',/^(ボタン|ファスナー|ジッパー|ホック|スナップ|バックル|コキ|カン|パーツ|部品)$/))hit=hit.filter(c=>c!=='manufacturing.injection_molding');
     if(!hw&&only('manufacturing.assembly',/^(量産|大量生産|組立|組み立て|検品|検査|梱包)$/))hit=hit.filter(c=>c!=='manufacturing.assembly')}
   /* 見出しが4つ以上ある長い仕様文・設計書では、題名の品（スロープ・棚・ベッド…）の形から作る工程を必ず入れ、
-     本文の部品の言葉（脚の先のキャップ、滑り止めのマット、カバー）だけで読めた別の工程は使わない（Nori 2026-11-16 設計書） */
+     本文の部品の言葉（脚の先のキャップ、滑り止めのマット、カバー）だけで読めた別の工程は使わない（運営者 2026-11-16 設計書） */
   if((t.match(/【[^】]{1,30}】/g)||[]).length>=4){const ttl=t.split('\n').find(l=>l.trim())||'';const sh=CGEN.shapes.find(x=>x.caps&&x.caps.length&&rx(x.kw,ttl));
     if(sh){const part=new Set(keep.filter(h=>SHK.test(h[3])&&!ttl.includes(h[3])).map(h=>h[2]));
       hit=hit.filter(c=>!part.has(c)||keep.some(h=>h[2]===c&&!SHK.test(h[3])));for(const c of sh.caps)if(!hit.includes(c))hit.push(c)}}
@@ -3791,9 +3791,9 @@ function analyzeText(text){text=specCore(text);
   if(hit.includes('electronics.wireless')&&!hit.includes('testing.radio_cert'))hit.push('testing.radio_cert');
   if(hit.includes('electronics.low_power')&&!hit.includes('testing.battery_safety'))hit.push('testing.battery_safety');
   // 何も読み取れないときも行き止まりにしない: どの製品でも最初に要る設計・試作・組立の会社を出す
-  /* 工程の言葉がなくても、形の言葉（スロープ・箱・ベッド…、concepts_generic.py の caps）と材料の言葉から工程を読む（Nori 2026-11-14 最初の依頼：プール用スロープが「3Dプリント・EMS」になった） */
+  /* 工程の言葉がなくても、形の言葉（スロープ・箱・ベッド…、concepts_generic.py の caps）と材料の言葉から工程を読む（運営者 2026-11-14 最初の依頼：プール用スロープが「3Dプリント・EMS」になった） */
   /* 「試作」「1個だけ」など、数や段階を言うだけの言葉で読めた試作（3Dプリント・簡易型）しかないときも、形の言葉・品名から作る工程を読む
-     （Nori 2026-11-15：ガイドの「数量：まず試作で1個」を足すと、プールのスロープが3Dプリントの会社だけになった。どの品でも同じ） */
+     （運営者 2026-11-15：ガイドの「数量：まず試作で1個」を足すと、プールのスロープが3Dプリントの会社だけになった。どの品でも同じ） */
   const STAGE=/^(試作|試作品|プロトタイプ|1個だけ|一点もの)$/;
   const weak=!notices.length&&hit.length===1&&hit[0]==='manufacturing.rapid_proto'&&keep.filter(h=>h[2]==='manufacturing.rapid_proto').every(h=>STAGE.test(h[3]));
   let byShape='';if((!hit.length||weak)&&!notices.length){const sh=CGEN.shapes.find(x=>x.caps&&x.caps.length&&rx(x.kw,t));
@@ -3815,7 +3815,7 @@ function textSearch(text){
   if(!terms.length)return[];const out=[];
   for(const r of GDB.c){const h=(r[0]+' '+(r[11]||'')).toLowerCase();let m=0;for(const w of terms)if(h.includes(w.toLowerCase()))m++;if(m)out.push([m+(r[10]==='pub'?.5:0)+(r[1]==='JP'?.3:0),r])}
   return out.sort((a,b)=>b[0]-a[0]).map(x=>x[1]).slice(0,30)}
-/* ---------- 依頼に合う会社を上に出す（Nori 2026-11-14「マッチング機能の精度をあげたい」） ----------
+/* ---------- 依頼に合う会社を上に出す（運営者 2026-11-14「マッチング機能の精度をあげたい」） ----------
    工程コードだけで並べると、同じ工程の数千社がほぼ同点になり、分野違いの会社（化粧品OEMが化粧箱の先頭など）が★になる。
    そこで工程の点に、次の5つを足す。どれも公開情報（社名・説明文・所在地・国の公開データ）だけで決め、画面に点数は出さない。
    1 依頼の中身との近さ：依頼文・製品名の言葉が社名・説明に出てくるか。言葉の珍しさ（IDF）で重みを付ける（「ワッペン」は強く、「加工」はほぼ0）
@@ -3825,9 +3825,9 @@ function textSearch(text){
    5 所在地：文章に都道府県があれば（届け先を選べばそれも）、同じ県・同じ地方を上げる。1台だけ・体や場所に合わせるものは強く */
 const PREF_RX=new RegExp('('+REGION.flatMap(g=>g[1].split(' ')).map(p=>p.replace(/[都府県]$/,'')).filter(p=>p!=='北海道').join('|')+')[都府県]|北海道');
 const RSTOP=/^(オリジナル|自社|ブランド|作成|製作|制作|製造|加工|対応|相談|依頼|小ロット|ロット|試作|量産|販売|商品|製品|お願い|個人|会社|全体|部分|必要|使用|予定|希望|場合|程度|以上|以下|前後|最大|最小|目安|想定|可能|不要|未定|将来|機能|仕様|製品名|用途|数量|予算|納期|時期|サイズ|重量|重さ|材質|素材|写真|図面|参考|資料|自分|ロゴ|入れ|作り|使い|置き|付け)$/;
-/* 入れる物・載せる物・行き先（「コーヒー豆を入れる」「ベッドに上がれる」「スマホ置き」）は、作る物ではないので近さの言葉にしない（Nori 2026-11-15 自由文） */
+/* 入れる物・載せる物・行き先（「コーヒー豆を入れる」「ベッドに上がれる」「スマホ置き」）は、作る物ではないので近さの言葉にしない（運営者 2026-11-15 自由文） */
 const REL_CTX=/[一-龠々ァ-ヶー]+(?=を(入れる|入れて|入れられ|しまう|しまえ|収納|載せ|乗せ|置[くけ]|飾[るれ]|運[ぶべ]|持ち運)|に(上が|あが|登|のぼ|届)|を[^。、\n]{1,12}?ための|の?(ホルダー|置き|立て)(?![ァ-ヶ]))/g;
-/* 会社との近さの言葉には、ガイドで足した数量・大きさ・用途・時期の行と、項目名（「材料：」など）は使わない。否定した語も使わない（Nori 2026-11-15） */
+/* 会社との近さの言葉には、ガイドで足した数量・大きさ・用途・時期の行と、項目名（「材料：」など）は使わない。否定した語も使わない（運営者 2026-11-15） */
 const GD_META=new RegExp('^\\s*('+GUIDE.filter(g=>['qty','size','use','due'].includes(g[0])).map(g=>g[1]).join('|')+')[:：].*$','gm');
 const GD_LAB=new RegExp('^\\s*('+GUIDE.map(g=>g[1]).join('|')+')[:：]','gm');
 function relTerms(text,name,kw){const T=denyStrip(text).replace(GD_META,' ').replace(GD_LAB,' ').normalize('NFKC').replace(REL_CTX,' ').replace(/【[^】]{0,20}】/g,' ').replace(PREF_RX,' ').replace(/[\d０-９]+(個|台|枚|本|着|袋|セット|点|kg|cm|mm|m|頭|人|年|月|日|円)/g,' ');
@@ -3837,7 +3837,7 @@ function relTerms(text,name,kw){const T=denyStrip(text).replace(GD_META,' ').rep
   for(const s of (kw||'').split('|'))if(s.length>=2&&!/[\\()[\]?*+]/.test(s))add(s,1.5);
   for(const s of (T.match(word)||[]))add(s,1);
   const SMALL=/^[ッャュョァィゥェォーぁ-ゖ]/;
-  /* カタカナの切れ端（「ケー」「キー」「ブラン」）は言葉にならないので使わない。止める言葉（「ブランド」）は切れ端も使わない（Nori 2026-11-15） */
+  /* カタカナの切れ端（「ケー」「キー」「ブラン」）は言葉にならないので使わない。止める言葉（「ブランド」）は切れ端も使わない（運営者 2026-11-15） */
   const KT=/[ァ-ヶー]/,KJUNK=(u,s,i,j)=>/^[ァ-ヶー]+$/.test(u)&&(u.length<3||/ー$/.test(u)||u.length<4&&(KT.test(s[i-1]||'')||KT.test(s[j]||'')));
   const RSTOPG=new RegExp(RSTOP.source.replace(/^\^/,'').replace(/\$$/,''),'g');
   return runs.slice(0,60).map(([s,w])=>{const subs=new Set([s]);if(s.length>2&&!RSTOP.test(s))for(const s1 of s.replace(RSTOPG,' ').split(' ').filter(x=>x.length>=2))for(let i=0;i<s1.length;i++)for(let j=i+2;j<=s1.length;j++){const u=s1.slice(i,j);if(!SMALL.test(u)&&!/[ぁ-ゖ]$/.test(u)&&!KJUNK(u,s1,i,j))subs.add(u)}
@@ -3846,7 +3846,7 @@ function relTerms(text,name,kw){const T=denyStrip(text).replace(GD_META,' ').rep
 const KTK=/[ァ-ヶー]/;
 function relHas(h,u){let p=h.indexOf(u);if(p<0)return false;if(!KTK.test(u[0])&&!KTK.test(u[u.length-1]))return true;
   while(p>=0){const e=p+u.length;if(!(KTK.test(u[u.length-1])&&KTK.test(h[e]||''))&&!(u.length<=2&&KTK.test(u[0])&&KTK.test(h[p-1]||'')))return true;p=h.indexOf(u,p+1)}return false}
-/* 会社の文：社名・説明に、公式サイトから集めた品目・工程・材料（列14 pf.t、tools/profiles.py）を足す。Nori 2026-11-15「各社がどんな情報が必要なのかをもっと具体的に」 */
+/* 会社の文：社名・説明に、公式サイトから集めた品目・工程・材料（列14 pf.t、tools/profiles.py）を足す。運営者 2026-11-15「各社がどんな情報が必要なのかをもっと具体的に」 */
 const relText=r=>((r[0]||'')+' '+(r[11]||'')).normalize('NFKC').toLowerCase();
 function relIndex(){if(GDB.__lc)return GDB.__lc;return GDB.__lc=GDB.c.map(relText)}
 function relBuild(text,name,kw){const LC=relIndex(),N=LC.length,df={},idf=u=>{if(df[u]===undefined){const k=u.toLowerCase();let n=0;for(const h of LC)if(relHas(h,k))n++;df[u]=n}const n=df[u];return n&&n<=N*.08?Math.log(N/(n+1))-2:0};
@@ -3874,7 +3874,7 @@ function mctxBuild(A,qmax){const t=denyStrip(String(S.idea||''));let p=null;try{
 /* 工程の並び（rankFor）・一社案・完成品メーカーの並びに足す点 */
 function fitOf(r,M){if(!M)return 0;const[n,ct,pref,city,web,caps,proto,nodraw,ml,mat,lv,sum]=r;const x=r[14]||{};const txt=(n||'')+' '+(sum||'');let s=0;
   const rel=relOf(r,M.R);s+=Math.min(rel,14)*.8;
-  /* 衣料で、依頼が男女のどちらかを指定しているのに、会社がもう一方だけを書いているときは下げる（メンズのシャツの依頼に婦人服だけの会社など。Nori 2026-12-05 マッチング精度） */
+  /* 衣料で、依頼が男女のどちらかを指定しているのに、会社がもう一方だけを書いているときは下げる（メンズのシャツの依頼に婦人服だけの会社など。運営者 2026-12-05 マッチング精度） */
   if(M.fam&&M.fam.has('apparel')){const rqM=/メンズ|紳士|男性用/.test(M.tl),rqW=/レディース|ウィメンズ|婦人|女性用/.test(M.tl);
     if(rqM!==rqW){const cW=/レディース|ウィメンズ|婦人|女性用/.test(txt),cM=/メンズ|紳士|男性用/.test(txt);
       if(rqM&&cW&&!cM)s-=3;else if(rqW&&cM&&!cW)s-=3}}
@@ -3885,7 +3885,7 @@ function fitOf(r,M){if(!M)return 0;const[n,ct,pref,city,web,caps,proto,nodraw,ml
     if(pf.t&&M.R&&M.R.length&&M.tl){const h=pf.t.normalize('NFKC').toLowerCase(),has=x=>x.subs.some(([u])=>relHas(h,u));
       if(M.R.some(x=>x.subs.some(([u,w])=>u.length>=2&&w>=4&&M.tl.includes(u)&&relHas(h,u))))s+=1;
       else if(rel>0&&!M.R.slice(0,2).some(has))s-=1.5}}
-  /* 電子の無い依頼で、電子機器・基板を主に書いている会社は下げる（工程コードに電子が無くても。Nori 2026-11-15 プールのスロープに電子機器の組立会社が出た） */
+  /* 電子の無い依頼で、電子機器・基板を主に書いている会社は下げる（工程コードに電子が無くても。運営者 2026-11-15 プールのスロープに電子機器の組立会社が出た） */
   if(M.fam&&!M.hw&&/電子機器|電子部品|電子基板|基板|EMS|エレクトロニクス|PCB|IoT/i.test(sum||''))s-=2.5;
   if(ACC_RX.test(txt))s+=1.5;if(lv==='unk')s+=1;
   const nm=(txt.match(new RegExp(NOTMK_RX.source,'g'))||[]).length;if(nm&&(!MK_RX.test(txt)||nm>=3))s-=5;
@@ -3976,7 +3976,7 @@ function bindAxBar(re,src){const f=S.gf;
 /* 食品・化粧品のOEMの会社は、箱・容器・ラベルの手配もふつう受ける（中身を詰めて仕上げる）ので、包装の工程も受けるとみなす */
 const OEM_CAPS=['food.processed_oem','food.beverage_oem','food.pet_food','cosmetics.oem','cosmetics.household'];
 /* 衣料品OEM（縫製）の会社は、ブランドのタグ・下げ札・洗濯表示のラベル付けもふつう一緒に受ける。箱・容器は作らないのでラベルの工程だけ。
-   これが無いと「シャツ＋タグ付き」の依頼で縫製工場が全部1社の案から外れ、雑貨OEMなどが★になる（Nori 2026-12-05 マッチング精度） */
+   これが無いと「シャツ＋タグ付き」の依頼で縫製工場が全部1社の案から外れ、雑貨OEMなどが★になる（運営者 2026-12-05 マッチング精度） */
 const capCovers=(r,c)=>{const own=GDB.caps.indexOf(c),par=c.includes('.')?GDB.caps.indexOf(c.split('.').slice(0,-1).join('.')):-1;
   return r[5].includes(own)||(par>=0&&r[5].includes(par))||(/^packaging/.test(c)&&r[5].some(i=>OEM_CAPS.includes(GDB.caps[i])))
     ||(c==='packaging.label_print'&&r[5].includes(GDB.caps.indexOf('apparel.garment_oem')))};
@@ -4028,7 +4028,7 @@ function bindPlans(re){$$('[data-plan-pick]').forEach(b=>b.onclick=()=>{const k=
   const rows=k==='one'?P.oneRows:k==='combo'?P.combo:[...P.oneRows,...P.combo];S.gsel=[];S.gstep={};
   for(const x of rows){if(!x.r||S.gsel.includes(x.r[0])||S.gsel.length>=8)continue;S.gsel.push(x.r[0]);S.gstep[x.r[0]]=x.c?(CAPN[x.c]||x.c):'まとめて依頼'}
   S.planPick=k;track('choose_plan',{plan:k,companies:S.gsel.length});re().then?.(()=>{const el=$('#mCmp')||$('#mPlans');el&&el.scrollIntoView({block:'start'})})})}
-/* ---------- 整理した条件（Nori 2026-11-15 全面リニューアル「AIが依頼内容を整理する」＋「質問は任意にして」） ----------
+/* ---------- 整理した条件（運営者 2026-11-15 全面リニューアル「AIが依頼内容を整理する」＋「質問は任意にして」） ----------
    書いた文章から読み取った条件を、一覧の上に1つの箱で出す。何を・数量・大きさ・素材・仕上げ・時期・設計が要るか。
    確かさを印で分ける：あなたの入力（原文・回答）／推定（製品DB・参考品・図・似た製品の目安）／おまかせ（工場が提案）／未定。
    質問はしない。未定の項目は、開いた人だけが選べる（「未定」「相談したい」も選べる）。答えは工場向け仕様書（fsAns）と同じ所に入り、会社の並びは変えない */
@@ -4063,7 +4063,7 @@ function wireCond(){const el=$('#mCond');if(!el)return;const fa=fsAns();
   const keep=()=>{const y=el.getBoundingClientRect().top;renderMatch().then(()=>{const d=$('#mCond');if(d)window.scrollBy(0,d.getBoundingClientRect().top-y)})};
   el.querySelectorAll('[data-cda]').forEach(b=>b.onclick=()=>{const k=b.closest('[data-fk]').dataset.fk;fa[k]={v:[b.dataset.cda]};fsSave();S.folds.cdq=true;track('fspec_answer',{answered:Object.keys(fa).length,place:'cond'});keep()});
   el.querySelectorAll('[data-cdu]').forEach(b=>b.onclick=()=>{const k=b.closest('[data-fk]').dataset.fk;fa[k]={unk:1};fsSave();S.folds.cdq=true;track('fspec_answer',{answered:Object.keys(fa).length,unk:1,place:'cond'});keep()})}
-/* ---------- 会社を選ぶ前の確認（Nori 2026-11-15「フリーいれて次に進んだら、必要なことはちゃんと入力するようにUIUX組まないと」）----------
+/* ---------- 会社を選ぶ前の確認（運営者 2026-11-15「フリーいれて次に進んだら、必要なことはちゃんと入力するようにUIUX組まないと」）----------
    整理した条件で未定の点（品目ごとに FSPEC.core と用途が決める。大きさが「例：」の目安しかないときも）を、1問ずつ聞く。
    選択肢＋「わからない・相談したい」、数量と大きさは数字でも書ける。全部答える（わからないも可）と、会社の候補と送る画面に進む。
    答えは工場向け仕様書（fsAns）に入る。会社の並びは変えない（候補は裏で先に作っておく） */
@@ -4104,7 +4104,7 @@ async function renderMatch(){
   await pdbLoad();S.mctx=mctxBuild(A,qmax);if(S.mctx.pref&&!S.gf.to)S.gf.to=S.mctx.pref;
   const secs=secsOf(A,qmax);
   const total=new Set(secs.flatMap(s=>s.list.map(r=>r[0]))).size;
-  /* 「214社が候補」が「214社とも全部作れる」と読まれないよう（Nori 2026-11-13「214社も作れる？」）、
+  /* 「214社が候補」が「214社とも全部作れる」と読まれないよう（運営者 2026-11-13「214社も作れる？」）、
      工程ごとの候補の合計・全工程を1社で受けられる会社の数・数量と試作対応を確かめられた数と要確認の数を分けて出す */
   const cinfo=(()=>{const seen=new Map();secs.forEach(s=>s.list.forEach(r=>{if(!seen.has(r[0]))seen.set(r[0],r)}));
     const ix=secs.map(s=>{const own=GDB.caps.indexOf(s.c);const par=s.c.includes('.')?GDB.caps.indexOf(s.c.split('.').slice(0,-1).join('.')):-1;return [own,par]});
@@ -4155,7 +4155,7 @@ async function renderMatch(){
     const multi=secsP.length>=2;
     const recH=A.codes.length?(MKv?makerBox(MK):recBox(R3,secsP,qmax)+(multi&&R3&&R3.P&&!S.comboAS?planCmp(R3):'')+(MK?`<p class="mkback"><button type="button" class="glink" data-mkon>完成品のメーカーに1社で頼む案に戻る</button></p>`:'')):'';
     const dsH=DS?dsBox(DS):'';
-    /* 設計が要る内容は、送り先を「設計の相談先／作る工場／両方」から選ぶ（Nori 2026-11-15「選択できる方がいいね」）。最初は設計の相談先 */
+    /* 設計が要る内容は、送り先を「設計の相談先／作る工場／両方」から選ぶ（運営者 2026-11-15「選択できる方がいいね」）。最初は設計の相談先 */
     S.recSel=[...S.gsel];/* 精度テスト（match_eval）は、工場の★も含めた候補を採点する */
     const dsTo=DS?(S.dsTo||'ds'):'';
     if(DS&&S.autoPick!==false){const isD=n=>S.gstep[n]==='設計（図面・3Dデータ）';if(dsTo==='ds'){const d=S.gsel.find(n=>/設計/.test(S.gstep[n]||''));S.gsel=d?[d]:[]}else if(dsTo==='mk')S.gsel=S.gsel.filter(n=>!isD(n))}
@@ -4249,7 +4249,7 @@ function tBadges(r,qmax){const LIM=4;const[n,ct,pref,city,web,caps,proto,nodraw,
   (x.iso||[]).slice(0,2).forEach(c=>b.push(['',c]));if(x.sub)b.push(['','補助金の採択あり']);if(x.em)b.push(['','国の公開データあり']);
   if(nodraw)b.push(['','図面なしで相談可']);
   return `<div class="tbad">${b.slice(0,LIM).map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('')}</div>`}
-/* 一社か組み合わせかを、物の性質から決める（Nori 2026-11-14「ユーザにとって最善にしたい」。根拠は公開情報での検証：一社の会社も部品は外から買うが、
+/* 一社か組み合わせかを、物の性質から決める（運営者 2026-11-14「ユーザにとって最善にしたい」。根拠は公開情報での検証：一社の会社も部品は外から買うが、
    合わせ込み（採寸・試着・調整）と不具合の窓口は1社が持つ）。上から順に、最初に当てはまったもので決める。
    1 体・場所に合わせる → 一社　2 中身と容器の相性（化粧品・食品）→ 一社　3 試作の途中で図面なし → 一社　4 完成品メーカー（makersFor）
    5 全部の工程を1社で受けられる → 一社　6 図面・3Dデータがある、または100個以上 → 組み合わせ＋取りまとめ役　7 その他 → 組み合わせ。
@@ -4280,7 +4280,7 @@ function bindRlAsk(){$$('[data-rl]').forEach(b=>b.onclick=()=>{const fa=fsAns(),
 /* おすすめの頼み方を1つに決める。工程が2つ以上なら一社案か組み合わせ案（planRule）、1つならその工程の上位3社 */
 function recOf(secs,one,qmax){S.lastRL=null;
   if(secs.length>=2){const P=planOf(secs,one);S.plans=P;const RL=planRule(S.anal||{},secs,P,qmax);S.lastRL=RL;
-    /* 1社ですべての工程を受けられる会社がいれば、いつも一社案（Nori 2026-12-01「基本一社で請け負えるところを出して。パーツ別で複数に頼めるのはあくまでもセカンドオプション」） */
+    /* 1社ですべての工程を受けられる会社がいれば、いつも一社案（運営者 2026-12-01「基本一社で請け負えるところを出して。パーツ別で複数に頼めるのはあくまでもセカンドオプション」） */
     const kind=(RL.kind==='one'||P.full)&&P.top?'one':'combo';const rows=(kind==='one'?P.oneRows:P.combo).filter(x=>x.r);
     const W=[];if(RL_WHY[RL.id])W.push(RL_WHY[RL.id]);
     if(kind==='one')W.push(P.full?`${secs.length}つの工程をすべて1社で受けられそうな会社があります。窓口が1つで済み、不具合の責任もはっきりします。`:'すべての工程を受けられる会社は一覧にないため、いちばん多くの工程を受けられる会社を窓口にし、足りない工程は別の会社で補います。');
@@ -4290,14 +4290,14 @@ function recOf(secs,one,qmax){S.lastRL=null;
     return {kind,P,RL,why,win:winOf(kind,P),title:kind==='one'?'一社にまとめて頼む':'工程ごとに組み合わせて頼む',rows:rows.map(x=>({step:x.c?(CAPN[x.c]||x.c):(x.cov===secs.length?'すべての工程':'まとめて受ける工程'),r:x.r,key:x.c?(CAPN[x.c]||x.c):'まとめて依頼'}))}}
   const s0=secs[0];const rows=(s0?s0.list:[]).slice(0,3).map(r=>({step:CAPN[s0.c]||s0.c,r,key:CAPN[s0.c]||s0.c}));
   return {kind:'rec',P:null,why:'1つの工程で作れる内容です。条件に合う会社のうち、確かめられた情報が多い順に3社を選びました。3社に見積を頼むと比べられます。',title:'この3社に見積を頼む',rows}}
-/* 完成品メーカー（1社で完成まで受ける会社）。製品の種類ごとの一覧は tools/makers.py（Nori 2026-11-14「犬の補助輪とか普通一つの会社で作ってるよ」） */
+/* 完成品メーカー（1社で完成まで受ける会社）。製品の種類ごとの一覧は tools/makers.py（運営者 2026-11-14「犬の補助輪とか普通一つの会社で作ってるよ」） */
 const MAKERS=[{"k": "pet_wheelchair", "name": "犬・猫の車椅子・歩行器", "why": "ふつう1社が採寸・設計から完成まで作っています。窓口が1つで、合わないときの手直しもその会社が受けます。", "note": "多くは犬に合わせて1台ずつ作るオーダーメイドの工房です。自社ブランドで売るための製造（OEM）や新しい形を受けるかは、見積の依頼で確かめます。", "idea": "(犬|猫|ペット|老犬|愛犬|わんちゃん|ワンちゃん|シニアドッグ|動物).{0,30}(車椅子|車いす|車イス|くるまいす|補助輪|補助車|歩行器|歩行補助|カート)|(車椅子|車いす|車イス|補助輪|歩行器|歩行補助).{0,30}(犬|猫|ペット|老犬|愛犬)", "db": "(犬|猫|ペット|動物).{0,12}(車椅子|車いす|車イス)", "rows": [["ポチの車イス", "JP", "神奈川県", "厚木市", "https://pochinokurumaisu.com/", [], 1, 1, 1, null, "pub", "犬の車椅子・歩行器を採寸して自社の工房で製作。予約して来店すれば、多くは当日1〜3時間で持ち帰れる", "https://pochinokurumaisu.com/", "2026-11-14", {"mk": 1}], ["歩犬舎", "JP", "大阪府", "高槻市", "https://www.hokensya.com/", [], 1, 1, 1, null, "pub", "犬・猫の車椅子・歩行器を体に合わせてオーダー製作（2輪・4輪）。製作は10日程度、全国へ発送", "https://www.hokensya.com/", "2026-11-14", {"mk": 1}], ["工房スイーピー", "JP", "大阪府", "大阪市住吉区", "https://www.studio-sweepea.co.jp/", [], 1, 1, 1, null, "pub", "犬の車椅子（2輪・4輪）・歩行器を、犬の状態に合わせてオーダー製作。全国へ発送", "https://www.studio-sweepea.co.jp/", "2026-11-14", {"mk": 1}], ["adoworks（アドワークス）", "JP", "山梨県", "北杜市", "https://adoworks.com/", [], 1, 1, 1, null, "pub", "犬・猫の車椅子と犬の歩行器を、体の大きさ・状態に合わせて1台ずつ製作。状態が変わったときの手直しも受ける", "https://adoworks.com/", "2026-11-14", {"mk": 1}], ["わん・ステップ株式会社", "JP", "福岡県", "福岡市南区", "https://wan-step.co.jp/", [], 1, 1, 1, null, "pub", "2輪と4輪を切り替えられる犬の車椅子をオーダー製作。見積・採寸の依頼フォームあり", "https://wan-step.co.jp/", "2026-11-14", {"mk": 1}], ["ツトメギワークス", "JP", "広島県", "広島市東区", "https://www.tsutomegiworks.com/", [], 1, 1, 1, null, "pub", "犬の車椅子を、体の状態・暮らし方に合わせてオーダー製作", "https://www.tsutomegiworks.com/", "2026-11-14", {"mk": 1}], ["アニマルオルソジャパン（株式会社松本義肢製作所）", "JP", "愛知県", null, "http://animalorthojapan.jp/", [], 1, 1, 1, null, "unk", "義肢装具メーカーのペット部門。動物用の車椅子をオーダー製作（まとめ記事に掲載）", "https://inunavi.plan-b.co.jp/inunokurumaisu/", "2026-11-14", {"mk": 1}], ["はな工房", "JP", "岐阜県", null, "https://hana-kobo.jp/", [], 1, 1, 1, null, "unk", "犬の車椅子をオーダー製作（まとめ記事に掲載）", "https://inunavi.plan-b.co.jp/inunokurumaisu/", "2026-11-14", {"mk": 1}], ["天使の車輪（テンシノワ）", "JP", "愛知県", null, "https://tenshinowa.jp.net/", [], 1, 1, 1, null, "unk", "犬の車椅子をオーダー製作（まとめ記事に掲載）", "https://inunavi.plan-b.co.jp/inunokurumaisu/", "2026-11-14", {"mk": 1}], ["わんワーク", "JP", "大阪府", null, "https://wanwork.net/", [], 1, 1, 1, null, "unk", "犬の車椅子をオーダー製作（まとめ記事に掲載）", "https://inunavi.plan-b.co.jp/inunokurumaisu/", "2026-11-14", {"mk": 1}], ["ゲンキサクラ", "JP", "千葉県", null, "https://genkisakura.com/", [], 1, 1, 1, null, "unk", "犬の車椅子をオーダー製作（まとめ記事に掲載）", "https://inunavi.plan-b.co.jp/inunokurumaisu/", "2026-11-14", {"mk": 1}]]}, {"k": "pet_goods", "name": "犬・猫の首輪・ハーネス・服", "why": "ふつう1社が型紙・裁断から縫製・仕上げまで作っています。窓口が1つで、品質の責任もその会社が持ちます。", "note": "数量・素材・自社ブランドで売るための製造（OEM）を受けるかは、見積の依頼で確かめます。", "idea": "(犬|猫|ペット|愛犬|わんちゃん).{0,20}(首輪|ハーネス|リード|服|ウェア|洋服|バッグ|キャリー)", "not_codes": "^(sensing|electronics|software)", "db": "(犬|猫|ペット).{0,10}(首輪|ハーネス|リード|服|ウェア|洋服|用品)", "db_need": "製作|製造|縫製|OEM|ODM|工房", "rows": []}, {"k": "sign", "name": "看板・サイン", "why": "ふつう看板の会社が、デザイン・製作から取り付けまで1社で受けます。電気の配線や設置の手配も、その会社がまとめます。", "note": "大きさ・置く場所・電気工事が要るか・屋外広告物の許可は、見積の依頼で確かめます。", "idea": "看板|サインボード|電光(掲示|表示)|ネオンサイン|店舗サイン|案内サイン", "db": "看板|ネオン|サイン(ディスプレイ|製作|工事)", "db_need": "製作|製造|施工|設置|工事|デザイン|加工", "rows": []}, {"k": "light", "name": "照明器具", "why": "ふつうメーカー1社が、デザイン・設計から部品の手配、組立・検査まで受けます。", "note": "電気用品安全法（PSE）の対応、数量、自社ブランドで売るための製造（OEM）を受けるかは、見積の依頼で確かめます。", "idea": "照明|ランプ|ランタン|(デスク|卓上|スタンド|ペンダント|フロア|ベッドサイド|間接|LED)ライト|ライトスタンド", "db": "照明器具|LED照明|照明・|照明の", "db_need": "製造|製作|企画|開発|組立", "head": 1, "near": 0, "rows": []}, {"k": "elec_odm", "name": "電子機器（企画から量産まで）", "kind": "codes", "why": "設計・試作・量産・認証までを1社でまとめて受ける会社（ODM）があります。窓口が1つで、完成品の品質の責任もその会社が持ちます。", "note": "試作の数・量産の数・費用は、見積の依頼で確かめます。自社でできない部分の手配まで頼めるかも、あわせて確かめます。", "codes": "^(electronics|sensing)", "db": "ODM|ワンストップ|開発から量産|企画から(試作|量産)|設計(開発)?から.{0,12}(量産|製造)|受託開発.{0,2}製造|一貫", "caps_all": ["electronics.pcb_design"], "caps_any": ["manufacturing.assembly", "electronics.pcba"], "make": "製造|量産|自社工場", "near": 0, "rows": []}];
 const MKLV={pub:'公式サイトで確認',unk:'まとめ記事に掲載のみ',gov:'国の登録情報のみ'};
 const ELEC_RX=/コンセント|見える化|電気代|消費電力|知らせてくれる|充電式|電池式|スマートロック|遠隔操作|電子|IoT|センサ|基板|回路|充電|電池|バッテリー|Bluetooth|BLE|Wi-?Fi|無線|アプリ|スマホと|スマホに|デバイス|ガジェット|ウェアラブル|トラッカー|GPS|LED|測る|測れ|測定|計測|心拍|体温|記録する|通知|見守り/i;
 /* 工程ごとの候補（③の各工程の一覧） */
 function secsOf(A,qmax){return A.codes.map(c=>{let list=rankFor([c],{qmax});if(!list.length&&c.includes('.'))list=rankFor([c.split('.').slice(0,-1).join('.')],{qmax});return {c,list}})}
 /* ③の★：完成品メーカーに当たればその一覧、図面がなければ「まず設計」の相談先を別に出して作る工程だけで案（recOf）を作る。
-   サイトとAPI（api/build.mjs が取り出す。Nori 2026-11-15「MCPの候補がサイトの★と一致しない」）で同じ関数を使う */
+   サイトとAPI（api/build.mjs が取り出す。運営者 2026-11-15「MCPの候補がサイトの★と一致しない」）で同じ関数を使う */
 function siteTop(A,secs,one,qmax){
   const MK=A.codes.length?makersFor(A):null;const MKv=MK&&!(S.mkView&&S.mkView===ideaBase());
   const DS=A.codes.length&&!MKv?dsPlan(A,qmax):null;S.dsOn=!!DS;
@@ -4346,14 +4346,14 @@ function makerBox(MK){S.mkRows=MK.rows;const key=ideaBase();const def=MK.rows[0]
     <p class="whon" style="margin-top:8px">${esc(MK.note)}</p>
     <div class="qrow"><span class="rsel">選んだ会社に同じ内容で見積を依頼できます。</span></div>
     <div class="qrow"><button type="button" class="glink" data-mkoff>部品から作る案（工程ごとに会社を組み合わせる）を見る</button><button type="button" class="glink" data-recself>会社選びを担当者に任せる</button></div></section>`}
-/* 「完成させるには誰と誰に頼むか」と、パーツ（工程）ごとの比較（Nori 2026-11-13「全部完成させるのに誰と誰にたのまないといけないかをわかるように。各パーツごとに比較する会社もまとめて」）。
+/* 「完成させるには誰と誰に頼むか」と、パーツ（工程）ごとの比較（運営者 2026-11-13「全部完成させるのに誰と誰にたのまないといけないかをわかるように。各パーツごとに比較する会社もまとめて」）。
    工程ごとに、おすすめの会社1社＋比べる候補2社。「この会社にする」で工程ごとに入れ替えられる（S.stepPick） */
 function stepAssign(R3,secs){const P=R3.P;const key=ideaBase()+'|'+S.qty+'|'+(S.qn||0);if(!S.stepPick||S.stepPick.k!==key)S.stepPick={k:key,m:{}};
   return [...secs].sort((a,b)=>mphaseOf(a.c)-mphaseOf(b.c)).map(s=>{let def=null;if(R3.kind==='one'&&P&&P.top&&capCovers(P.top,s.c))def=P.top;else if(R3.kind==='one'&&P)def=(P.oneRows.find(x=>x.c===s.c)||{}).r||s.list[0]||null;else def=s.list[0]||null;
     const pick=S.stepPick.m[s.c]&&s.list.find(r=>r[0]===S.stepPick.m[s.c]);const r=pick||def;
     const cmp=[r,...s.list.filter(x=>r&&x[0]!==r[0])].filter(Boolean).slice(0,3);
     return {c:s.c,name:CAPN[s.c]||s.c,r,def,cmp,n:s.list.length,integ:s.c==='manufacturing.assembly'}}).concat(integOf(R3,secs)).sort((a,b)=>mphaseOf(a.c)-mphaseOf(b.c))}
-/* 組み合わせるときは、組立と品質の責任を持つ「取りまとめ役」の会社を必ず1社入れる（Nori 2026-11-14「複数社でホントに完成品作れる？」）。
+/* 組み合わせるときは、組立と品質の責任を持つ「取りまとめ役」の会社を必ず1社入れる（運営者 2026-11-14「複数社でホントに完成品作れる？」）。
    読み取った工程に組立がなければ「組立・検査（取りまとめ役）」を足す。既定は、チームの中で組立もできる会社、いなければ組立の候補の先頭 */
 function integOf(R3,secs){if(R3.kind==='one'||secs.some(s=>s.c==='manufacturing.assembly'))return [];
   /* 食品・化粧品・衣料など、OEMの会社が詰める・仕上げるものは、そのOEMの会社が取りまとめる（機械の組立会社は足さない） */
@@ -4364,7 +4364,7 @@ function integOf(R3,secs){if(R3.kind==='one'||secs.some(s=>s.c==='manufacturing.
   const list=[...(inT?[inT]:[]),...al.filter(x=>!inT||x[0]!==inT[0])];if(!list.length)return [];
   const c='manufacturing.assembly',def=list[0],r=(S.stepPick.m[c]&&list.find(x=>x[0]===S.stepPick.m[c]))||def;
   return [{c,name:CAPN[c]||c,r,def,cmp:[r,...list.filter(x=>x[0]!==r[0])].slice(0,3),n:list.length,integ:true,list}]}
-/* 工程を、ものづくりの順（設計→試作→部品をつくる→組立・検査→試験・認証→実証→包装）に並べる（Nori 2026-11-13「工程順があればそれ通りに」） */
+/* 工程を、ものづくりの順（設計→試作→部品をつくる→組立・検査→試験・認証→実証→包装）に並べる（運営者 2026-11-13「工程順があればそれ通りに」） */
 const MPHASE=[['設計',/^(mechanical\.industrial_design)$/],['設計',/^sensing|^electronics\.(pcb_design|low_power|wireless|firmware)$|^electronics$/],['設計',/^mechanical/],['設計',/^software/],
   ['試作',/^manufacturing\.rapid_proto$/],['部品をつくる',/^electronics\.(pcba|flexible)$|^manufacturing\.(injection_molding|silicone_molding|cnc|sheet_metal|textile)$|^apparel|^food|^cosmetics|^crafts|^packaging\.container$|^manufacturing$/],
   ['組立・検査',/^manufacturing\.assembly$/],['試験・認証',/^testing\.(radio_cert|battery_safety|environmental)$|^testing$/],['実証',/^testing\.(animal_trial|human_trial)$/],['包装',/^packaging/]];
@@ -4396,7 +4396,7 @@ function whoBox(AS,qmax){const by=new Map();for(const a of AS){if(!a.r)continue;
         const cur=a.cmp.filter(r=>a.r&&r[0]===a.r[0]),alt=a.cmp.filter(r=>!(a.r&&r[0]===a.r[0]));
         return cur.map(opt).join('')+(alt.length?`<details class="alts" data-pc="${esc(a.c)}" ${S.folds['pc_'+a.c]?'open':''}><summary><span>ほかの候補から選ぶ</span> <span>${fmt(alt.length)}社</span></summary><div class="altl">${alt.map(opt).join('')}</div></details>`:'')})():'<p class="whon" style="margin:0">この工程の会社は、まだ一覧にありません。担当者が探してお声がけします。</p>'}</li>`}).join('')}</ol>
     `}
-/* 一社で請け負える会社のカード：理由・所在地・最小ロット・試作のほか、カテゴリごとの項目（FCAT・fcMini）と会社の説明（Nori 2026-12-01「各社のカードの情報が少なすぎる」） */
+/* 一社で請け負える会社のカード：理由・所在地・最小ロット・試作のほか、カテゴリごとの項目（FCAT・fcMini）と会社の説明（運営者 2026-12-01「各社のカードの情報が少なすぎる」） */
 function oneOpt(r,on,rec,codes,qmax,name){const lot=FCF.lot[1](r);
   const why=['すべての工程を1社で受けられる',...recWhy(r,qmax,0).filter(t=>t!=='候補の中で、確かめられた情報がいちばん多い')].slice(0,3);
   const lvt=r[10]==='pub'?'公式サイト等で確認':r[10]==='gov'?'国の登録情報のみ':'要確認';
@@ -4438,7 +4438,7 @@ function recBox(R3,secs,qmax){S.whoN=0;S.comboAS=null;if(!R3||!R3.rows.length)re
     <div class="qrow">${picked?'<span class="rsel">✓ 選択中。下のボタンから送信内容を確認できます。</span>':'<button type="button" class="btn sm pri" data-plan-pick="rec">おすすめに戻す</button>'}</div>
     <div class="qrow"><button type="button" class="glink" data-recself>自分で選ばず、会社選びを担当者に任せる</button></div></section>`}
 /* ---------- 設計の相談先（tools/designers.py）----------
-   Nori 2026-11-14「設計を相談先もkatachiに入れましょう。ユーザの内容によってどこに相談したらいいかをレコメンドするようにして」。
+   運営者 2026-11-14「設計を相談先もkatachiに入れましょう。ユーザの内容によってどこに相談したらいいかをレコメンドするようにして」。
    図面がない依頼は、工場がそのまま作れる製作図がないので、③の最初に「まず設計」を出す。
    どの種類をすすめるかは物の性質（電子部品・大きさ・乗る重さ・素材・数量・個人か）で決める（dsPlan）。回帰テスト tools/tests/design_cases.js */
 const DESIGNERS=[{"k": "fab", "scope": "make", "name": "設計から作るまで受ける工場", "short": "設計込みの工場", "good": "形と寸法を決めるところから作るまで1社。直しが出ても同じ会社で済みます。", "gets": "図面・作り方の提案・見積", "db_re": "(設計|デザイン)[^。、]{0,8}(製作|製造|加工|組立|組み立て|量産|一貫)|設計製作|図面(なし|がなくても|が無くても|不要)|手書き|ポンチ絵|スケッチ(から|をもと)|アイデアを(形|カタチ)", "db_need": "受託|請負|オーダー|特注|別注|一品|1品|一点|1点|試作|要望|お客様|顧客|依頼|図面(なし|がなくても|が無くても|不要)|手書き|スケッチ|OEM|ODM|相談|設計製作|設計・製作", "db_not": "プラント|半導体製造装置|自動車部品|発電|変電|鉄骨|橋梁|建築|土木|医薬品|医療機器", "rows": [["株式会社フジムラ製作所", "JP", "埼玉県", "川口市", "https://www.fujimurass.com/", [], 1, 1, null, null, "unk", "個人向けのフルオーダー金属製品「デジタルストラクチャー」。図面がなくても手書きのラフや写真から、同社の設計者が図面を作り1点から製作（レーザー切断・曲げ・溶接・塗装）。相談はLINE・専用フォーム", "https://monoist.itmedia.co.jp/mn/spv/2512/24/news005.html", "2026-11-14", {"ds": 1, "ind": 1, "proc": ["manufacturing.sheet_metal", "crafts.metal_goods"]}], ["株式会社浜野製作所", "JP", "東京都", "墨田区", "https://hamano-products.co.jp/", [], 1, 1, null, null, "pub", "3次元CADでの機械設計・製作、構想段階から試作・量産までの筐体設計・製造。精密板金・切削・金型プレス。スタートアップや新規事業のものづくりを多く支援", "https://hamano-products.co.jp/", "2026-11-14", {"ds": 1, "proc": ["manufacturing.sheet_metal", "manufacturing.cnc", "mechanical", "manufacturing.assembly"]}], ["株式会社三松", "JP", "福岡県", "筑紫野市", "https://www.sanmatsu.com/", [], 1, 1, null, null, "pub", "技術営業・設計開発・機械加工・組立・品質保証まで。アイデアやスケッチからの依頼、1個からの注文に対応", "https://www.sanmatsu.com/", "2026-11-14", {"ds": 1, "proc": ["manufacturing.cnc", "manufacturing.sheet_metal", "manufacturing.assembly", "crafts.metal_goods"]}], ["株式会社ユーバー", "JP", "大阪府", "八尾市", "https://www.uber-corp.co.jp/", [], 1, 1, null, null, "pub", "筐体・ケースの機構設計を加工に詳しい専任スタッフが担当し、試作から量産まで1台から対応。電源・ファンなどの組込配線も", "https://pr.mono.ipros.com/uber-corp/product/detail/2000247159/", "2026-11-14", {"ds": 1, "proc": ["manufacturing.sheet_metal", "mechanical.enclosure_design", "manufacturing.assembly"]}], ["株式会社カブク（Kabuku Connect）", "JP", null, null, "https://www.kabuku.io/", [], 1, 1, null, null, "pub", "切削・旋削・板金・製缶（溶接）・3Dプリント（金属・樹脂）の受託。簡易設計・図面化・リバースエンジニアリングにも対応", "https://www.kabuku.io/", "2026-11-14", {"ds": 1, "proc": ["manufacturing.cnc", "manufacturing.sheet_metal", "manufacturing.rapid_proto", "crafts.metal_goods"]}]]}, {"k": "inst", "scope": "install", "name": "設計から設置工事まで受ける会社", "short": "工事もする会社", "good": "庭・家・お店・車に据え付ける物は、設計・製作・取り付け工事まで1社に頼むと、寸法の食い違いが起きません。", "gets": "図面・作り方の提案・設置工事を含む見積", "db_re": "(設計|製作|製造)[^。]{0,12}(施工|据付|据え付け|取付|取り付け|設置)|設計施工|設計・施工", "db_not": "プラント|半導体|自動車|発電|変電|鉄骨|橋梁|土木|ガス|水処理|廃棄物|医薬品|医療機器|製鋼|圧延|タンク|貯槽|生産設備|生産ライン|工作機械|農業|畜産", "rows": [], "links": [{"n": "ホームプロ（リフォーム会社の紹介）", "u": "https://www.homepro.jp/", "s": "外構・エクステリア（ウッドデッキなど）を含むリフォームの工事会社を、匿名・無料で紹介してもらえます", "src": "https://www.homepro.jp/", "q": 0}, {"n": "くらしのマーケット", "u": "https://curama.jp/", "s": "カーポート・宅配ボックスの設置や外構工事など、取り付け・設置の工事を地域の事業者に予約できます", "src": "https://curama.jp/", "q": 0}]}, {"k": "prod", "scope": "design", "name": "製品設計の会社（形・しくみ）", "short": "製品設計の会社", "good": "量産まで見すえて、形・しくみ・部品の分け方を決めます。あとで作り直しにくい物に向きます。", "gets": "3Dデータ・図面・部品表", "db_caps": ["mechanical.enclosure_design", "mechanical.industrial_design"], "rows": [["いなばテクノ・エボリューション株式会社", "JP", "鳥取県", "鳥取市", "https://it-evo.jp/", [], 1, 1, null, null, "pub", "機構・メカ設計（成形品・板金）、回路設計、ソフト開発、プロダクトデザイン。1台からの試作と評価、小ロットの量産", "https://mono.ipros.com/product/detail/2000813350", "2026-11-14", {"ds": 1}], ["株式会社フォルム", "JP", null, null, "https://form.co.jp/", [], 1, 1, null, null, "pub", "調査・企画、デザイン、CADでの設計（試作用の図面・金型に使える製品図面）、試作、金型・量産のサポートまで", "https://mono.ipros.com/product/detail/2000538616", "2026-11-14", {"ds": 1, "scope": "design"}], ["株式会社テクノラボ", "JP", "神奈川県", "横浜市", "https://www.techno-labo.com/", [], 1, 1, null, null, "unk", "プラスチック筐体の設計・試作・金型・量産。IoT機器のスタートアップ向けに、メカ・デザインの開発費を定価表で示す受託開発（2019年の発表）", "https://monoist.itmedia.co.jp/mn/articles/1908/29/news028.html", "2026-11-14", {"ds": 1}]]}, {"k": "elec", "scope": "make", "name": "電子機器の開発を受ける会社", "short": "電子機器の開発会社", "good": "回路・基板・中のソフトと、外の形を一緒に決めます。電子部品が入る物はここから。", "gets": "回路図・基板データ・ソフト・筐体の図面", "db_caps": ["electronics.pcb_design"], "db_need": "設計|開発", "rows": [["株式会社Braveridge", "JP", "福岡県", "福岡市", "https://www.braveridge.com/", [], 1, 1, null, null, "pub", "IoT機器の企画・開発・製造をワンストップで支援（OEM・ODM・EMS）。自社の糸島工場", "https://www.braveridge.com/", "2026-11-14", {"ds": 1}], ["大和エレテック．株式会社", "JP", "奈良県", "生駒郡三郷町", "https://www.daiwa-eletec.co.jp/", [], 1, 1, null, null, "pub", "電子機器の開発受託・実装・組立。開発設計から製造までの1工程からでも受ける", "https://www.ipros.com/company/detail/2064267/", "2026-11-14", {"ds": 1}], ["株式会社アレクソン", "JP", null, null, "https://www.alexon.co.jp/", [], 1, 1, null, null, "pub", "電子回路・プリント基板・組込みマイコン・筐体・アプリの受託開発。企画〜設計〜製造のワンストップでODM/OEM、試作から量産まで", "https://pr.mono.ipros.com/alexon/product/detail/2000542712/", "2026-11-14", {"ds": 1}], ["株式会社KYOWAエンジニアリング・ラボラトリー", "JP", null, null, "https://www.kywo.co.jp/", [], 1, 1, null, null, "pub", "基板設計・ソフトウェア開発・製品試作・3Dプリンタのモックアップ、試作品と小ロット製作", "https://mono.ipros.com/product/detail/2000407780", "2026-11-14", {"ds": 1}], ["JOHNAN DMS株式会社", "JP", null, null, "https://www.johnan.com/dms/", [], 1, 1, null, null, "pub", "電子部品・電子機器のアナログからデジタルまでの商品設計の技術支援。試作から量産まで一貫", "https://mono.ipros.com/product/detail/2001220551", "2026-11-14", {"ds": 1}], ["いなばテクノ・エボリューション株式会社", "JP", "鳥取県", "鳥取市", "https://it-evo.jp/", [], 1, 1, null, null, "pub", "回路設計（製品構想から試作・評価・量産まで）、機構・メカ設計、ソフト開発。1台からの試作", "https://mono.ipros.com/product/detail/2000813350", "2026-11-14", {"ds": 1}], ["P板.com（株式会社ピーバンドットコム）", "JP", null, null, "https://www.p-ban.com/", [], 1, 1, null, null, "pub", "プリント基板の製造・実装と、回路設計・基板設計のサービス。試作やスポットの案件にも対応", "https://www.p-ban.com/", "2026-11-14", {"ds": 1}]]}, {"k": "id", "scope": "design", "name": "工業デザインの事務所", "short": "工業デザイン", "good": "見た目・持ちやすさ・使い心地を決めます。売る商品で、見た目が大事なときに。", "gets": "デザイン案・外観の3Dデータ", "db_caps": ["mechanical.industrial_design"], "rows": [["株式会社フォルム", "JP", null, null, "https://form.co.jp/", [], 1, 1, null, null, "pub", "調査・企画、デザイン要件の整理、デザイン展開、設計・試作、金型・量産のサポートまで", "https://mono.ipros.com/product/detail/2000538616", "2026-11-14", {"ds": 1, "scope": "design"}]], "links": [{"n": "日本インダストリアルデザイン協会（JIDA）の会員", "u": "https://www.jida.or.jp/members", "s": "工業デザイナー・デザイン事務所の団体。会員の一覧から探せます", "src": "https://www.jida.or.jp/", "q": 0}]}, {"k": "pattern", "scope": "make", "name": "型紙（パターン）から受ける縫製工場", "short": "型紙からの縫製工場", "good": "服・布もの・バッグは、型紙づくりから縫製まで同じ工場で受けるのがふつうです。", "gets": "型紙・仕様書・サンプル", "db_caps": ["apparel.garment_oem", "apparel.leather"], "rows": []}, {"k": "free", "scope": "design", "name": "個人の設計者（ネットで頼む）", "short": "個人の設計者", "good": "小さな物・1点物の図面や3Dデータを、個人の設計者に頼めます。手軽に始めたいときに。", "gets": "3Dデータ・図面（工場の見積に使える形）", "rows": [], "links": [{"n": "ココナラ「製品設計・プロダクトデザイン」", "u": "https://coconala.com/categories/671", "s": "アイデア・手書きのスケッチ・写真から、工場で使える3Dデータや見積用の図面を作る出品があります", "src": "https://coconala.com/services/3696546", "q": 0}, {"n": "ランサーズ「プロダクトデザイン」", "u": "https://www.lancers.jp/menu/browse/graphics_design/product_design_services", "s": "3D CADでの試作品の設計・モデリング、3Dプリント用データの出品があります", "src": "https://www.lancers.jp/menu/browse/graphics_design/product_design_services/blender", "q": 0}]}, {"k": "pub", "scope": "advice", "name": "無料の公的な相談窓口", "short": "無料の公的窓口", "good": "作り方や頼み先を、まず無料で相談できます。費用をかける前に方向を決めたいときに。", "gets": "作り方・頼み先の助言", "rows": [], "links": [{"n": "工業技術センター（公設試）", "u": "https://www.google.com/search?q=", "s": "都道府県の技術の相談窓口。試作・設計・デザインの相談、機器の利用、試験。相談は基本無料（予約制）", "src": "https://www.kansai.meti.go.jp/2giki/sangiren/susume/2023kousetsushinosusume.pdf", "q": 1}, {"n": "よろず支援拠点", "u": "https://yorozu.smrj.go.jp/", "s": "国が47都道府県に置く経営の相談所。中小企業・小規模事業者・創業予定の人が何度でも無料で相談できます", "src": "https://yorozu.smrj.go.jp/", "q": 0}]}];
@@ -4459,7 +4459,7 @@ function dsFeat(A,qmax){const t=denyStrip(ideaBase()).toLowerCase(),head=denyStr
   const bigW=/スロープ|リフト|昇降|台車|カート|階段|架台|フレーム|ベンチ|棚|ラック|車椅子|車いす|車イス|柵|フェンス|小屋|ハウス|テーブル|机|椅子|ベッド|ゲート|遊具|ステージ|トレーラー|什器|屋台/;
   const big=R.kg>=30||dim>=900||bigW.test(head);
   const hard=codes.some(c=>/sheet_metal|cnc|metal_goods|wood_furniture|casting|welding/.test(c));
-  /* 庭・家・お店・車に据え付ける物（設置・取り付けの工事が要る）。Nori 2026-11-14「工事に相談できるところもあるよね？」 */
+  /* 庭・家・お店・車に据え付ける物（設置・取り付けの工事が要る）。運営者 2026-11-14「工事に相談できるところもあるよね？」 */
   const inst=/に付ける|に付けたい|什器|スロープ|手すり|手摺|柵|フェンス|ゲート|門扉|階段|デッキ|小屋|物置|カーポート|据え付け|据付|設置|取り付け|取付|埋め込|外構|エクステリア|庭に|壁に|床に|天井|店舗の|看板|車載|車に|クルマに|プール/.test(head);
   const indiv=/個人|趣味|自分用|自分で使|家族|うちの|我が家|わが家|愛犬|愛猫|うちの子/.test(t);
   const sell=/販売|売る|売りたい|ブランド|商品化|自社製品|自社商品|(?<![a-z])ec(?![a-z])|通販|ショップ|お店で/.test(t);
@@ -4498,7 +4498,7 @@ function dsRows(T,A,f){const rows=[...T.rows];const M=S.mctx;
   const near=r=>!to?0:r[2]===to?2:regionOf(r[2]||'')===regionOf(to)?1:0;
   /* 依頼の作る工程に合う会社を先に（手で集めた会社は列14の proc、DBの会社は工程で見る）。設計込みの工場で、木の物に金属の工場が先に出ないように */
   const mc=(A.codes||[]).filter(c=>mphaseOf(c)>3),pm=r=>{const x=r[14]||{};if(x.proc)return x.proc.some(p=>mc.some(c=>c===p||c.startsWith(p+'.')||p.startsWith(c+'.')))?1:0;return T.db_re&&mc.some(c=>{const i=GDB.caps.indexOf(c),j=GDB.caps.indexOf(c.split('.')[0]);return r[5].includes(i)||r[5].includes(j)})?1:0};
-  /* 依頼の品の言葉が説明に出る会社（財布の依頼で「財布」と書いた会社）を、確かさ・所在地より先に（Nori 2026-11-15「マッチング精度が命」） */
+  /* 依頼の品の言葉が説明に出る会社（財布の依頼で「財布」と書いた会社）を、確かさ・所在地より先に（運営者 2026-11-15「マッチング精度が命」） */
   return rows.filter(r=>r[1]==='JP'&&canOrder(r)&&!seen.has(r[0])&&seen.add(r[0])).map((r,i)=>[r,i,near(r),f.indiv&&(r[14]||{}).ind?1:0,M?Math.min(relOf(r,M.R),14):0,(r[14]||{}).ds?1:0,T.db_re?pm(r):0])
     .sort((a,b)=>(b[3]-a[3])||(b[6]-a[6])||((b[4]>=3)-(a[4]>=3))||(gv(a[0])-gv(b[0]))||(b[2]-a[2])||(b[5]-a[5])||((rk[a[0][10]]??1)-(rk[b[0][10]]??1))||(b[4]-a[4])||a[1]-b[1]).map(x=>x[0]).slice(0,12)}
 /* 受け持つ範囲：設計だけ／設計から製作まで／設置工事まで（行の列14 scope → 種類 → 概要の言葉） */
@@ -4608,7 +4608,7 @@ function laiApply(dec,upd){nextQuestion(S.anal.concept);delete S.chat.ans.ai;del
   const t=flowText();const A2=analyzeText(t);let c=pickConcept(t,A2);if(c&&S.lai&&S.lai.concept)c=laiConcept(c,S.lai.concept);
   if(!c){renderMatch();return}const before=LAI.snap;S.anal.concept=c;const card=$('#mConcept');if(card){card.outerHTML=conceptCard(c);wireConcept(S.anal)}
   LAI.chg=upd?laiDiff(before,laiSnap(c)):{};laiRender(c)}
-/* 素材の案（Nori 2026-11-14「素材のメリット・デメリットがわからない」「設計段階で提案してほしい」）。
+/* 素材の案（運営者 2026-11-14「素材のメリット・デメリットがわからない」「設計段階で提案してほしい」）。
    製品イメージ案の「主な素材」に出てくる素材ごとに、一般的な良い点・注意点を出す（金額は書かない。最終は工場・設計者の提案で決める） */
 const MATPC=[[/アルミ/,'アルミ','軽い・さびにくい','鉄より材料が高い・溶接に技術が要る'],[/ステンレス/,'ステンレス','さびにくく丈夫','重く、材料も加工も高め'],[/鋼|鉄|スチール/,'鉄・鋼','丈夫で材料が安い','重い・さびるので塗装やめっきが要る'],
   [/FRP/i,'FRP','軽くて強い・水に強い','手作業が多く、1個でも割高になりやすい'],[/樹脂|プラスチック|ABS|PP|HDPE|ポリカ|アクリル/i,'樹脂（プラスチック）','軽い・数が多いと安い','少ない数だと型代が割高（3Dプリントや削り出しで代わりに作る）・熱や日光に弱いものがある'],
@@ -4864,7 +4864,7 @@ document.addEventListener('change',e=>{const q=e.target;if(!q||q.id!=='estQ')ret
   track('estimate_qty',{qty_bucket:v<=10?'1-10':v<=100?'11-100':v<=1000?'101-1000':'1001+'});
   setTimeout(()=>{if(box.isConnected){box.outerHTML=estBox(codes,v,compact)}})});
 const estQ0=(codes,qmax,q)=>(S.estKey===JSON.stringify([...new Set(codes||[])])+(S.idea||'')+S.scen&&S.estQty)||(q>0?q:qmax==null?100:qmax>=1e6?1001:qmax);
-/* ②「イメージを確かめる」に出す概算費用（Nori 2026-11-13「概算費用って2の段階で出せないかな」）。
+/* ②「イメージを確かめる」に出す概算費用（運営者 2026-11-13「概算費用って2の段階で出せないかな」）。
    estimates.py の出典つきの数字だけで、試作1個・利用者の数量・小ロット100個の合計と1個あたりを出す。相場がない工程は「見積で確認」。
    案（内蔵AI・質問・AIの回答）で工程が変わると renderMatch が作り直すので、費用も一緒に変わる */
 function costPeek(A){const codes=[...new Set(A.codes||[])];if(!D.est||!codes.length)return '';
@@ -4876,7 +4876,7 @@ function costPeek(A){const codes=[...new Set(A.codes||[])];if(!D.est||!codes.len
     const out=known.filter(c=>!o.rows.some(x=>x.code===c)).length,below=o.rows.some(x=>x.below);
     return `<div class="c2r"><small><span>${lab}</span> <span>${fmt(q)}個</span></small>${o.rows.length?`<b>${rng(o.lo,o.hi,'yen')}</b>${q>1?`<span class="pu"><span>1個あたり</span> ${rng(Math.round(o.lo/q),Math.round(o.hi/q),'yen')}</span>`:''}${below?'<span class="pu">最低ロット分の金額です</span>':''}${out?`<span class="pu">この数量では、ほかに<span translate="no"> ${out} </span>工程が見積で確認</span>`:''}`:'<b>見積で確認</b>'}</div>`};
   if(!known.length)return `<div class="cost2"><h3>概算費用の目安 ${mk('ai','AIの目安')}</h3><p class="c2q">この内容の工程は、公開された相場が見つかっていません。費用は会社の見積で確かめます。</p></div>`;
-  /* 料金表の数字は手のひら〜数十cmの部品の相場。1m以上の大きなもの（スロープ・台・小屋など）に当てると桁が違うので出さない（Nori 2026-11-14 最初の依頼：約2mのスロープが「試作 3,110円〜」と出た） */
+  /* 料金表の数字は手のひら〜数十cmの部品の相場。1m以上の大きなもの（スロープ・台・小屋など）に当てると桁が違うので出さない（運営者 2026-11-14 最初の依頼：約2mのスロープが「試作 3,110円〜」と出た） */
   const fg=A.concept&&A.concept.fig;if(fg&&Math.max(+fg.w||0,+fg.l||0,+fg.h||0)>=1000)return `<div class="cost2"><h3>概算費用の目安 ${mk('ai','AIの目安')}</h3><p class="c2q">1m以上の大きなものは、公開されている料金表（小さな部品の相場）が当てはまりません。費用は会社の見積で確かめます。</p></div>`;
   return `<div class="cost2" id="mCost"><h3>概算費用の目安 ${mk('ai','AIの目安')}</h3>
     <div class="c2rows">${qs.map((q,i)=>cell(q,i)).join('')}</div>
@@ -5019,7 +5019,7 @@ async function sendForm(payload){lastSent=false;if(!FORM_URL||/claude(userconten
   try{await fetch(FORM_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});lastSent=true;return true}catch(e){return false}}
 // 見積依頼・相談は受付応答の番号を確認する。opaque な応答や欠落は成功扱いしない。
 // 依頼ごとの受付キー（rk）を付けるので、通信が切れたときに送り直しても受付は二重にならない（受付が同じ番号を返す）。
-// 3回送っても受付を確かめられなければ、依頼をこの端末に残して（outbox）、ページを開いたとき・通信が戻ったときに自動で送り直す（2026-12-23 Nori「申し込みが受け付けられない状態を撲滅」）。
+// 3回送っても受付を確かめられなければ、依頼をこの端末に残して（outbox）、ページを開いたとき・通信が戻ったときに自動で送り直す（2026-12-23 運営者「申し込みが受け付けられない状態を撲滅」）。
 async function postRfq(payload){
   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),25000);
   try{
@@ -5036,7 +5036,7 @@ async function sendRfq(payload,tries=3){
   for(let a=0;a<tries;a++){if(a)await new Promise(r=>setTimeout(r,a===1?2000:6000));const r=await postRfq(payload);if(r.id||r.bad)return r}
   return {};
 }
-/* 受付は依頼を記録したらすぐ受付番号を返す（2026-12-27 Nori「工場への依頼のサブミットがめっちゃ時間かかる」）。
+/* 受付は依頼を記録したらすぐ受付番号を返す（2026-12-27 運営者「工場への依頼のサブミットがめっちゃ時間かかる」）。
    工場へのメール・確認メールは、受付番号を受け取ったあとにこの呼び出しで送る（待たない。ページを閉じても受付の引き金が約2分後に送る）。返ってきたら受付の画面の届き具合を書き換える */
 function rfqAfter(rc,companies){if(!rc||!rc.id||!rc.after||!FORM_URL)return;
   fetch(FORM_URL,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'rfqafter',id:rc.id,t:rc.after})})
@@ -5057,13 +5057,13 @@ function allVals(r,qty){return RFQ(r,qty).flatMap(g=>g[1]).filter(f=>f[2]!=='not
   const v=f[2]==='cks'?[...el.querySelectorAll('input:checked')].map(i=>i.value).join('、'):el.value.trim();return {id:f[0],label:f[1],value:v}}).filter(x=>x&&x.value)}
 function rfqVals(r,qty){return RFQ(r,qty).flatMap(g=>g[1]).filter(f=>!PRIV.includes(f[0])).map(f=>{const el=$('#'+f[0]);if(!el)return null;
   const v=f[2]==='cks'?[...el.querySelectorAll('input:checked')].map(i=>i.value).join('、'):el.value.trim();return [f[1],v]}).filter(x=>x&&x[1])}
-/* ---------- 見積の依頼を1問ずつ（Nori 2026-11-14「UIに沿ってやっていったらできるって感じに。わざわざ説明を読んで理解して進めるのではなく」） ----------
+/* ---------- 見積の依頼を1問ずつ（運営者 2026-11-14「UIに沿ってやっていったらできるって感じに。わざわざ説明を読んで理解して進めるのではなく」） ----------
    工場が見積に要る点と連絡先だけを1問ずつ出し、「次へ」で進む。選ぶ項目は大きなボタンで、押すと次へ。最後に確かめて送る。
    任意の欄は最後の画面の「もっと詳しく伝える」に畳む（開かなくても送れる）。項目は RFQ() の必須（品目で材料・仕上げの聞き方が変わる）から作るので、製品ごとの手作業はない */
 const WZH={'f-sum':'最初に書いた文が入っています。そのままで大丈夫です。','f-qty':'1つだけなら「1個」。','mat':'わからなければ「おまかせ（工場の提案で）」。','f-size':'「幅60×長さ200×高さ80cmくらい」のように、だいたいで大丈夫です。測れなければ、置く場所や使う物の大きさを書いてください。','fin':'こだわりがなければ「そのまま」か「おまかせ」。','f-due':'「3月ごろ」「急がない」のような書き方で大丈夫です。','f-fix':'急がないほど、工場の空いた時期に入れてもらいやすくなります。','f-who':'','f-mail':'見積の返事が届きます。ほかの人には公開されません。'};
 const WZQ={"f-sum": "何を作りますか？", "f-qty": "何個ほしいですか？", "mat": "何でできていてほしいですか？", "f-size": "だいたいの大きさは？", "fin": "見た目の仕上げは？", "f-due": "いつまでにほしいですか？", "f-fix": "その時期は、ずれても大丈夫ですか？", "f-who": "個人ですか、会社ですか？", "f-mail": "見積の返事を受け取るメールアドレスは？"};
 const wzEmail=v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(v||'').trim());
-/* 文章で書いた依頼は、連絡先だけ入れて送る（Nori 2026-11-15「利用者がサブミットして終わり」、同日「しつもんとかしない」）。
+/* 文章で書いた依頼は、連絡先だけ入れて送る（運営者 2026-11-15「利用者がサブミットして終わり」、同日「しつもんとかしない」）。
    見積に要る点・仕様書・時期などの欄は「もっと詳しく伝える」に畳み、空けたまま送れる（相手の会社・担当者が確かめる）。図面ありの道（S.src==='draw'）は rfqWizard のまま */
 function rfqQuick(f){f.dataset.wz=1;const sh=f.closest('.sheet');sh&&sh.classList.add('qkon');
   const wrap=id=>{const el=f.querySelector('#'+id);if(!el)return null;let w=el;while(w.parentElement&&!w.parentElement.classList.contains('in'))w=w.parentElement;return w.parentElement?w:(el.closest('label')||el)};
@@ -5136,7 +5136,7 @@ function drawGo(name){const fn=S.files.map(f=>f.name).join('、');
   track('draw_start',{files:S.files.length,named:name?1:0});rfq([])}
 function coEnsure(n){if(D.companies[n])return;const r=(GDB&&GDB.c||[]).find(x=>x[0]===n)||extraRow(n);if(!r)return;
   D.companies[n]={name:n,country:r[1],pref:r[2],city:r[3],web:r[4],summary:r[11],level:r[10],src:r[12],checked:r[13],terms:{},caps:[],solved:[],certs:[]}}
-/* ---------- 似た会社にも一緒に問い合わせる（Nori 2026-12-25「スーモみたいに、フォーマット入力後でサブミットする前におすすめ類似事業者をサジェストして、一括で問い合わせできるように」） ----------
+/* ---------- 似た会社にも一緒に問い合わせる（運営者 2026-12-25「スーモみたいに、フォーマット入力後でサブミットする前におすすめ類似事業者をサジェストして、一括で問い合わせできるように」） ----------
    送る画面で、選んだ会社と同じ工程（一社案なら同じ工程をすべて）を受けられる会社を、②と同じ並び（rankFor：依頼への合い方・確かさ・数量）から出す。
    設計の相談先・完成品メーカーを選んだときは、②の同じ一覧の次の会社。国内・注文できる会社・同じ名前の会社が1つだけのものに限る。
    札は掲載情報・所在地から分かる事実だけ（点数・口コミは作らない）。はじめから選んだ状態で出し、外せば送らない。合わせて8社まで（RFQ_MAX） */
@@ -5320,9 +5320,9 @@ function consult(name){
     if(!ok&&!rc.preview){outboxAdd(cp);done('まだ受け付けられていません','<p class="muted" style="margin:0">通信がうまくいかず、受付に届いたことを確かめられませんでした。相談の内容はこの端末に残してあり、このページを開いたときや通信が戻ったときに自動で送り直します（二重には届きません）。受け付けると確認メールが届きます。</p>');return}
     const upr=ok&&upKey?await uploadWithUI(upKey,ups):null;done(ok?'相談を受け付けました':'プレビュー：送信されていません',(ok?'<p><b>受付番号</b> <span class="mono" translate="no">'+esc(rc.id)+'</span></p>':'')+'<p class="muted" style="margin:0">担当者が内容を確認し、答えられる工場や専門家に届けます。返事はメールでお知らせします。</p>'+(ok?upNote(upr,ups):''))};
 }
-/* ---------- メールで工場へ直接届ける（Nori 2026-11-15「依頼をメールで出せるところは、依頼を出せる作りにしてほしい」） ----------
+/* ---------- メールで工場へ直接届ける（運営者 2026-11-15「依頼をメールで出せるところは、依頼を出せる作りにしてほしい」） ----------
    受付（forms.gs の type:'mailable'）に、送り先のうち公開メールで届けられる国内の会社を聞く（アドレスは返ってこない）。
-   届けられる会社があれば「メールですぐ届ける」を出す。送ると受付がすぐ KATACHI の見積窓口から送る（Nori 2026-12-01「申し込みをうちのメールベースで送りつけよう」）。
+   届けられる会社があれば「メールですぐ届ける」を出す。送ると受付がすぐ KATACHI の見積窓口から送る（運営者 2026-12-01「申し込みをうちのメールベースで送りつけよう」）。
    依頼者のお名前・連絡先は、会社が「受ける」を選んだときだけその会社に伝える（同「事業者が受ける場合のみ個人情報を共有する」）。
    前の形の確認メールのボタン（?send=鍵）は、届いているメールのために残す。 */
 let ML=null;
@@ -5333,7 +5333,7 @@ async function mailOffer(names,vals){ML=null;const box=$('#mlBox');if(!box||!FOR
   if(j&&j.ok&&(j.stop||[]).length&&$('#mlBox')===box){/* KATACHIからの依頼の受け付けを止めた会社（配信停止）：送っても届けられないので、先に知らせる */
     j.stop.forEach(n=>{const li=$(`#rf li[data-co="${CSS.escape(n)}"] .chip`);li&&li.insertAdjacentHTML('beforebegin','<span class="chip">KATACHIから届けられない</span>')});
     const nb=document.createElement('p');nb.className='muted mlstop';nb.style.cssText='margin:0;font-size:13px';nb.innerHTML=`<span translate="no">${j.stop.map(esc).join('、')}</span><span>は、KATACHIからの依頼の受け付けを止めています。ほかの会社を選んでください（このまま送っても、この会社には届きません）。</span>`;$('#rfTo')?.appendChild(nb);track('mail_stop_shown',{companies:j.stop.length})}
-  if(j&&j.ok&&(j.pii||[]).length&&$('#mlBox')===box&&$('#piiBox')){/* 問い合わせフォームで届ける会社：フォームで電話番号・住所が必須のときだけ、依頼者の電話番号・住所を記入する（Nori 2026-12-23）。必要な会社が選ばれているときだけ欄を出す */
+  if(j&&j.ok&&(j.pii||[]).length&&$('#mlBox')===box&&$('#piiBox')){/* 問い合わせフォームで届ける会社：フォームで電話番号・住所が必須のときだけ、依頼者の電話番号・住所を記入する（運営者 2026-12-23）。必要な会社が選ばれているときだけ欄を出す */
     const tel=$('#f-tel')?.value||'';
     $('#piiBox').innerHTML=`<div class="blk"><h4>電話番号・住所（任意）</h4><p class="muted" style="margin:0;font-size:13px"><span translate="no">${j.pii.map(esc).join('、')}</span><span>には、問い合わせフォームから届けます。フォームで電話番号・住所が必須のときだけ、ここに入れた電話番号・住所をその会社のフォームに記入します（お名前・メールは書きません）。空けておくと、その会社には届けられないことがあります。</span></p>
       <div class="form" style="gap:10px"><label for="pii-tel"><span>電話番号</span><input type="tel" id="pii-tel" autocomplete="tel" value="${esc(tel)}"></label><label for="pii-addr"><span>住所（都道府県から）</span><input type="text" id="pii-addr" autocomplete="street-address" placeholder="例：東京都千代田区千代田1-1"></label></div></div>`;

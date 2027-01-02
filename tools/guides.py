@@ -560,22 +560,22 @@ def _bst_new():
     return list(_b.NEW)
 
 
-# 品目の記事に「法人・お店として頼むとき」を足す（tools/business.py、Nori 2026-11-14 集客は個人・売上は中小企業）
+# 品目の記事に「法人・お店として頼むとき」を足す（tools/business.py、運営者 2026-11-14 集客は個人・売上は中小企業）
 import sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import visuals as _V
 _bspec = _ilu.spec_from_file_location("business", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "business.py"))
 _biz = _ilu.module_from_spec(_bspec); _bspec.loader.exec_module(_biz); _biz.apply(ARTICLES, list(_ind.INTRO) + _bst_new(), _V.topic)
 
-# 品目の記事に「工場側の事情」を足す（tools/factory_side.py、Nori 2026-12-03「工場がわの事情とか」）
+# 品目の記事に「工場側の事情」を足す（tools/factory_side.py、運営者 2026-12-03「工場がわの事情とか」）
 _fspec = _ilu.spec_from_file_location("factory_side", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "factory_side.py"))
 _fsd = _ilu.module_from_spec(_fspec); _fspec.loader.exec_module(_fsd); _fsd.apply(ARTICLES, list(_ind.INTRO) + _bst_new(), _V.topic)
 
-# 検索で2ページ目の記事に、実際の検索語に答える章を足す（tools/boost.py、Nori 2026-12-03）
+# 検索で2ページ目の記事に、実際の検索語に答える章を足す（tools/boost.py、運営者 2026-12-03）
 _xspec = _ilu.spec_from_file_location("boost", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "boost.py"))
 _bst = _ilu.module_from_spec(_xspec); _xspec.loader.exec_module(_bst); _bst.apply(ARTICLES)
 
-# 品目・工程の記事に「KATACHIの企業DBで見た◯◯の会社」を足す（tools/db_section.py、Nori 2026-12-04）
+# 品目・工程の記事に「KATACHIの企業DBで見た◯◯の会社」を足す（tools/db_section.py、運営者 2026-12-04）
 _dspec = _ilu.spec_from_file_location("db_section", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "db_section.py"))
 _dbs = _ilu.module_from_spec(_dspec); _dspec.loader.exec_module(_dbs); _dbs.apply(ARTICLES, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), ".."))
 
@@ -583,10 +583,10 @@ _dbs = _ilu.module_from_spec(_dspec); _dspec.loader.exec_module(_dbs); _dbs.appl
 from oem_quote_intent import apply as _quote_intent
 _quote_intent(ARTICLES)
 
-# 表示があるのにクリックの少ない記事の title・description と、検索語に答える章（tools/meta_boost.py、Nori 2026-12-15「タイトル説明文の強化」）
+# 表示があるのにクリックの少ない記事の title・description と、検索語に答える章（tools/meta_boost.py、運営者 2026-12-15「タイトル説明文の強化」）
 _mspec = _ilu.spec_from_file_location("meta_boost", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "meta_boost.py"))
 _mb = _ilu.module_from_spec(_mspec); _mspec.loader.exec_module(_mb); _mb.apply(ARTICLES)
 
-# 品目の記事に、その品目を書いている実在の会社を企業DBから並べる（tools/item_companies.py、Nori 2026-12-27「SEO対策して。順位が低すぎる」）
+# 品目の記事に、その品目を書いている実在の会社を企業DBから並べる（tools/item_companies.py、運営者 2026-12-27「SEO対策して。順位が低すぎる」）
 _ispec = _ilu.spec_from_file_location("item_companies", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "item_companies.py"))
 _ic = _ilu.module_from_spec(_ispec); _ispec.loader.exec_module(_ic); _ic.apply(ARTICLES, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), ".."))

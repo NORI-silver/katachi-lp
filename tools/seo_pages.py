@@ -200,7 +200,7 @@ def idea_pages():
             if g.get("@type") == "Article":
                 g["image"] = SITE + img
         head = IDEAS_MOD.CSS + V.CSS + F.CSS + og(title, desc, url, "article", img) + ld({"@context": "https://schema.org", "@graph": graph})
-        # 濃くしてから公開（Nori 2026-11-14）：中身が足りない作例は検索に出さない（ideas.is_deep）
+        # 濃くしてから公開（運営者 2026-11-14）：中身が足りない作例は検索に出さない（ideas.is_deep）
         page(OUT, f"/idea/{x['k']}/", title, desc, body, head=head, full_title=True, noindex=not IDEAS_MOD.is_deep(x))
     title, desc, body, graph = IDEAS_MOD.index_html()
     page(OUT, "/idea/", title, desc, body, head=IDEAS_MOD.CSS + og(title + "｜KATACHI", desc, SITE + "/idea/", "website") + ld({"@context": "https://schema.org", "@graph": [ORG] + graph}))

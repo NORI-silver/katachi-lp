@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""[G]（AI-KIT。どの事業でも同じ）Nori さんの指摘の台帳（docs/ai/feedback.json）の点検（Nori 2026-11-22「同じような指摘を今後なくしたい」）。
+"""[G]（AI-KIT。どの事業でも同じ）運営者の指摘の台帳（docs/ai/feedback.json）の点検（運営者 2026-11-22「同じような指摘を今後なくしたい」）。
 
 使い方:
   python3 tools/feedback_check.py .          → 止めるしくみ（check）のない指摘・存在しないしくみの名前があれば終了コード1（PRごと）

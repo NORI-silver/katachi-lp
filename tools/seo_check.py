@@ -8,7 +8,7 @@ from html.parser import HTMLParser
 ROOT = sys.argv[1] if len(sys.argv) > 1 else "."
 SITE = "https://katachi.shiokonbu.com"
 # 本文に出してはいけない言葉（AGENTS.md）。取り扱わない分野を売り込むような言葉を止める。
-# 薄いページを出さない（Nori 2026-11-14「薄い記事は濃くしてから公開」「そもそも薄い記事作らないで」）。
+# 薄いページを出さない（運営者 2026-11-14「薄い記事は濃くしてから公開」「そもそも薄い記事作らないで」）。
 # 記事・作例・工場のページは <main> の本文（タグ・図を除く）がこの字数より少ないと NG。足りないなら濃くするか noindex にする。
 MIN_CHARS = 1800
 DEEP_DIRS = ("guide/", "idea/", "factory/")

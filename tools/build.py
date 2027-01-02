@@ -38,7 +38,7 @@ for key,f,pool,label,idea,qty in [('collar','collar_real.json',real,'実デー�
         if c['name'] in used: out['companies'][c['name']]=comp(c)
 import estimates
 out['est']=estimates.build(real,[p['requirement']['capability_code'] for r in out['scen'].values() for p in r['per_requirement']])
-# 国の登録情報（gBizINFO）だけの会社も社数に数える（Nori 2026-11-13。表示には出典「Gビズインフォ」(経済産業省)が要る。フッターに記載）
+# 国の登録情報（gBizINFO）だけの会社も社数に数える（運営者 2026-11-13。表示には出典「Gビズインフォ」(経済産業省)が要る。フッターに記載）
 import os as _os
 _gp=S+'/km/data/real/companies_gbiz_2026-11-12.json'
 out['realGov']=len(json.load(open(_gp))) if _os.path.exists(_gp) else 0

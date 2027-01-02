@@ -1,4 +1,4 @@
-// 工場に依頼するときの必要情報（定義表 tools/fspec.py の NEED）の回帰テスト（Nori 2026-11-16「必要情報への翻訳、追加取得」）
+// 工場に依頼するときの必要情報（定義表 tools/fspec.py の NEED）の回帰テスト（運営者 2026-11-16「必要情報への翻訳、追加取得」）
 // 文章 → 品目・読み取った項目・②の前の質問・工場に届く依頼の要点（fsText）を確かめる。どの製品でも同じ仕組みで動くかを、品目の違う製品で見る。
 // 使い方: リポジトリのルートで `python3 -m http.server 8765` を動かしてから
 //   node tools/tests/need_cases.js [http://localhost:8765/]
@@ -19,7 +19,7 @@ const cases=[
   {id:'nobat',text:'ステンレスで植木鉢を置くスタンドを作りたい。電池やセンサーは使わない',cats:['metal'],nocats:['elec','goods']},
   {id:'plant',text:'観葉植物の土が乾いたらスマホに知らせるセンサーを作りたい。電池で動かしたい。自社の商品として100個売りたい。',cats:['elec'],v:{power:'乾電池',comm:'スマホに知らせる',qf:'100個'},noask:['power','comm','qf']},
   {id:'shelf',text:'カフェに置く木の陳列棚を2台作りたい',cats:['wood'],v:{place:'店舗'},ask:['inst']},
-  // 電子部品の無い長い設計書・依頼書で、電源・通信を聞かない（Nori 2026-11-16「これもうなんかいもやってるからいい加減やめて」。見出し・否定・将来の節の言葉は証拠にしない）
+  // 電子部品の無い長い設計書・依頼書で、電源・通信を聞かない（運営者 2026-11-16「これもうなんかいもやってるからいい加減やめて」。見出し・否定・将来の節の言葉は証拠にしない）
   {id:'slope_spec',file:'pool_slope_spec.md',nocats:['elec'],noask:['power','comm']},
   {id:'bench_spec',file:'wood_bench_spec.md',nocats:['elec'],noask:['power','comm']},
   {id:'wheelchair_spec',file:'dog_wheelchair_spec.md',nocats:['elec'],noask:['power','comm']},

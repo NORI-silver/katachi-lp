@@ -1,4 +1,4 @@
-// 工場をカテゴリでさがす（#factories）のテスト。Nori 2026-11-30「登録されてる工場をカテゴリ別に分けて…各カテゴリのカードに表示するものを定義して」
+// 工場をカテゴリでさがす（#factories）のテスト。運営者 2026-11-30「登録されてる工場をカテゴリ別に分けて…各カテゴリのカードに表示するものを定義して」
 // 使い方: python3 -m http.server 8765 &  node tools/tests/fcat_cases.js [http://localhost:8765/]
 // 確かめること: 定義表（FCAT・FCF）の抜け、どの会社もどれかのカテゴリに入る、カードの「いつも出す項目」が全部並ぶ（無ければ「見積で確認」）、
 //   書いていない値を作らない（値はすべて会社の行から取れる）、絞り込みの件数、選んで見積の依頼書が開く、スマホで横にはみ出さない、英中で見出しが訳される
@@ -47,7 +47,7 @@ async function ctx(b,opt,lang){const c=await b.newContext(opt);
   const n1=await p.$eval('.fccnt',e=>parseInt(e.textContent.replace(/\D/g,'')));
   const n1c=await p.$eval('[data-fg="proto"] small',e=>parseInt(e.textContent.replace(/\D/g,'')));
   ok(n1>0&&n1<n0&&n1===n1c,`絞り込みの件数 ${n0}→${n1}（ボタンの件数 ${n1c}）`);
-  // カードの項目で絞る（Nori 2026-11-30「カードで表示する内容は、ユーザがつかうフィルターにも追加してよ」）：どのカテゴリでも、いつも出す項目の絞り込みがある
+  // カードの項目で絞る（運営者 2026-11-30「カードで表示する内容は、ユーザがつかうフィルターにも追加してよ」）：どのカテゴリでも、いつも出す項目の絞り込みがある
   const fg=await p.evaluate(()=>{const {FCAT}=window.__FC();const out=[];for(const c of FCAT)out.push(c.k);return out});
   for(const k of fg){await p.goto(BASE+'#factories/'+k);await p.waitForSelector('.fcc');
     const g=await p.$$eval('[data-fg]',a=>[...new Set(a.map(x=>x.dataset.fg))]);ok(g.includes('cap')&&g.length>=3,`${k} 絞り込みの項目が少ない ${g}`)}

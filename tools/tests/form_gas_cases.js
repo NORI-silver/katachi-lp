@@ -99,7 +99,7 @@ const run=(routes)=>{const log=[];ctx.UrlFetchApp={fetch:(u,o)=>{log.push({u,o})
     'https://a.jp/contact/form.html':()=>res(200,'<form method="post" action="/thanks"><p>メール<input name="m"></p><textarea name="b"></textarea></form>'),
     'POST https://a.jp/thanks':()=>res(200,'<p>送信しました。ありがとうございました。</p>')});
   ok('ページに入力欄が無ければ、同じサイトの「フォーム」へのリンクをたどる',ctx.formDeliverOne_('K1','A','https://a.jp/contact/','https://k/reply/?k=A','').st==='done'); }
-// ---- 電話番号・住所が必須のフォーム：依頼者が送るときに同意した電話番号・住所を、その欄にだけ記入する（Nori 2026-12-23） ----
+// ---- 電話番号・住所が必須のフォーム：依頼者が送るときに同意した電話番号・住所を、その欄にだけ記入する（運営者 2026-12-23） ----
 { const TF='<form method="post" action="/s"><p>お名前*<input name="n" required></p><p>電話番号*<input type="tel" name="tel" required></p><p>FAX<input name="fax"></p><p>ご住所<input name="addr"></p><p>メール*<input type="email" name="m" required></p><p>内容*<textarea name="b" required></textarea></p></form>';
   const mk=()=>{const log=run({'https://a.jp/contact/':()=>res(200,TF),'POST https://a.jp/s':()=>res(200,'<p>送信が完了しました</p>')});return log};
   let log=mk();let r=ctx.formDeliverOne_('K1','A','https://a.jp/contact/','https://k/reply/?k=A','',null);

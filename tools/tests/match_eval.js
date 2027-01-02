@@ -1,4 +1,4 @@
-// マッチング精度の回帰テスト（Nori 2026-11-15「マッチング精度が命」）
+// マッチング精度の回帰テスト（運営者 2026-11-15「マッチング精度が命」）
 // 依頼文ごとに、サイトの③で実際に出る会社（★の会社・完成品メーカー・工程ごとの候補）を取り出し、
 // 依頼ごとの「正解の基準」（tools/tests/match_cases.json の ok / ng / gold / code）で採点する。採点は match_judge.js。
 // 使い方: リポジトリのルートで `python3 -m http.server 8765` を動かしてから
@@ -10,7 +10,7 @@ const {chromium}=require('playwright');const fs=require('fs');const path=require
 const judge=require('./match_judge.js');
 const argv=process.argv.slice(2);const check=argv.includes('--check');const [base='http://localhost:8765/',out='']=argv.filter(a=>!a.startsWith('--'));
 let cases=JSON.parse(fs.readFileSync(process.env.CASES||path.join(__dirname,'match_cases.json'),'utf8'));
-// TEXT="依頼文" で1件だけ流し、サイトに出る会社をそのまま見る（会社名を人に答える前の確認用。Nori 2026-11-15「サイトの候補を確かめてから」）
+// TEXT="依頼文" で1件だけ流し、サイトに出る会社をそのまま見る（会社名を人に答える前の確認用。運営者 2026-11-15「サイトの候補を確かめてから」）
 if(process.env.TEXT)cases=[{id:'text',text:process.env.TEXT}];
 if(process.env.ONLY){const s=new Set(process.env.ONLY.split(','));cases=cases.filter(c=>s.has(c.id))}
 async function one(b,cs){const c=await b.newContext({viewport:{width:1280,height:900}});
@@ -22,7 +22,7 @@ async function one(b,cs){const c=await b.newContext({viewport:{width:1280,height
     body=body.replace('window.KATACHI_RL=()=>S.lastRL;','window.KATACHI_RL=()=>S.lastRL;window.__KM=()=>({S,GDB,makersFor,CAPN});');r.fulfill({response:resp,body})});
   const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(base);
   const text=cs.file?fs.readFileSync(path.join(__dirname,'specs',cs.file),'utf8'):cs.text;
-  /* prev: 先に別の依頼を出して②まで進め、トップに戻ってから本当の依頼を出す（前の依頼の残りが混ざらないかを見る。Nori 2026-11-15） */
+  /* prev: 先に別の依頼を出して②まで進め、トップに戻ってから本当の依頼を出す（前の依頼の残りが混ざらないかを見る。運営者 2026-11-15） */
   if(cs.prev){await p.fill('#idea',cs.prev);await p.evaluate(()=>document.querySelector('#idea').form.requestSubmit());
     await p.waitForSelector('#mFspec,#mNext,[data-gonext],#mPlans,.mstep,.stepnow',{timeout:30000}).catch(()=>{});await p.waitForTimeout(300);
     await p.evaluate(()=>{location.hash='co'});await p.waitForSelector('#mPlans,.mstep',{timeout:30000,state:'attached'}).catch(()=>{});await p.waitForTimeout(400);
@@ -55,7 +55,7 @@ async function one(b,cs){const c=await b.newContext({viewport:{width:1280,height
   if(process.env.TEXT){const r=res[0];console.log(`工程: ${(r.codes||[]).join(', ')}\n読んだ言葉: ${(r.words||[]).join(' ')}\n案: ${r.plan}`);for(const p of r.picked)console.log(`★ ${p.step} | ${p.n}（${p.pref||''}）${p.sum||''}`);
     if(r.maker)console.log('完成品メーカー: '+r.maker.rows.slice(0,8).map(x=>x.n).join('、'));for(const s of r.secs)console.log(`${s.name}（${s.n}社）: `+s.top.slice(0,5).map(x=>x.n).join('、'));return}
   console.log('\n'+judge.summaryText(J.sum));
-  // AI経由（API・MCP の search_companies）の上位が、サイトの③の★と同じ会社か（Nori 2026-11-15「MCPの候補がサイトの★と一致しない」）。
+  // AI経由（API・MCP の search_companies）の上位が、サイトの③の★と同じ会社か（運営者 2026-11-15「MCPの候補がサイトの★と一致しない」）。
   // 先に `node api/build.mjs` でサイトの JS を API 用に取り出しておく。API=0 で省く
   let apiBad=[],apiN=0;
   if(process.env.API!=='0'&&fs.existsSync(path.join(__dirname,'../../api/src/gen/site.js'))){const core=await import(path.join(__dirname,'../../api/src/core.js'));

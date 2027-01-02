@@ -1,4 +1,4 @@
-// Cloudflare Pages 用に1ファイル（dist/_worker.js）へまとめる。Nori 2026-11-14「katachi.shiokonbuだけを対象にしたい」
+// Cloudflare Pages 用に1ファイル（dist/_worker.js）へまとめる。運営者 2026-11-14「katachi.shiokonbuだけを対象にしたい」
 // Pages ならさくらのDNSに CNAME（api.katachi → katachi-api.pages.dev）を1件足すだけで独自ドメインが使え、shiokonbu.com 本体には触れない。
 // 使い方: node build.mjs && node pages.mjs （Pages のビルドコマンド。出力先は api/dist）
 import {readFileSync, writeFileSync, mkdirSync, rmSync} from 'node:fs';
